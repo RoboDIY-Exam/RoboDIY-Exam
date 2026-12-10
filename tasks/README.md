@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 44 tasks
+## 45 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -33,6 +33,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [open-the-pickle-jar](open-the-pickle-jar-standard/README.md) | Open the pickle jar | home | ×1 | the thread's friction torque (4.6-5.4 N m); the unlock angle (92-100 deg); whether the lid is greasy (mu 0.3) or clean (mu 1.0); the jar's mass | Yunbei Zhang |
 | [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [pull-bushing-with-two-arms](pull-bushing-with-two-arms-standard/README.md) | Pull the bushing with two arms | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 30-45 N; the hub weighs 4.4 N) | Yunbei Zhang |
 | [refit-keyed-control-box](refit-keyed-control-box-standard/README.md) | Refit a control box | electronics | ×2 | paper label spot on the old mounting plate; paper label spot on the new mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
 | [replace-the-blown-blade-fuse](replace-the-blown-blade-fuse-standard/README.md) | Replace the blown blade fuse | electronics | ×1 | the force it takes to pull the blown fuse out (15-35 N) | Yunbei Zhang |
@@ -61,4 +62,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 44 |
+| Yunbei Zhang | 45 |
