@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 31 tasks
+## 32 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [refit-keyed-control-box](refit-keyed-control-box-standard/README.md) | Refit a control box | electronics | ×2 | paper label spot on the old mounting plate; paper label spot on the new mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
+| [replace-the-blown-blade-fuse](replace-the-blown-blade-fuse-standard/README.md) | Replace the blown blade fuse | electronics | ×1 | the force it takes to pull the blown fuse out (15-35 N) | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [ring-out-of-sink-drain](ring-out-of-sink-drain-standard/README.md) | Ring out of the sink drain | home | ×1 | the drain pipe's depth (88-100 mm); where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported); the ring's mass and friction | Yunbei Zhang |
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
@@ -48,4 +49,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 31 |
+| Yunbei Zhang | 32 |
