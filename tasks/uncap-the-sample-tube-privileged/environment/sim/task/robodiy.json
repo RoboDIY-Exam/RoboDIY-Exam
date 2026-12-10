@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/uncap-the-sample-tube-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "cap loosening",
+  "cap unscrewed",
+  "cap off the tube",
+  "cap in the tray",
+  "done"
+ ],
+ "arms": 2,
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -1.1,
+   1.1
+  ],
+  "z": [
+   0.8,
+   1.5
+  ]
+ },
+ "platform": "0.4.0"
+}
