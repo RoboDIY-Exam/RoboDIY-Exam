@@ -6,13 +6,14 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 40 tasks
+## 41 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
 | [assemble-keyed-control-box](assemble-keyed-control-box-standard/README.md) | Assemble a control box | electronics | ×2 | paper label spot on the mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [ball-bearing-press-fit](ball-bearing-press-fit-standard/README.md) | Ball bearing press-fit | industrial | ×2 | press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face) | Yunbei Zhang |
 | [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
+| [bushing-out-of-the-bore](bushing-out-of-the-bore-standard/README.md) | Pull the bushing out of the bore | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 20-35 N) | Yunbei Zhang |
 | [cat-toy-behind-the-fridge](cat-toy-behind-the-fridge-standard/README.md) | Cat toy behind the fridge | home | ×1 | how deep the toy lies behind the fridge (90-140 mm) and so where the water line is: neither is reported | Yunbei Zhang |
 | [cook-tofu-then-cover-pan](cook-tofu-then-cover-pan-standard/README.md) | Tofu dinner | kitchen | ×3 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.3-17.0 kPa); the bump: 2-8 s after the tofu rests in the pan, toward -x +-25 deg, 30-50 mm | Yunbei Zhang |
 | [coverslip-off-the-slide](coverslip-off-the-slide-standard/README.md) | Lift the coverslip off the slide | lab | ×1 | how hard the water film holds the coverslip (lift-off force 0.4-1.2 N) | Yunbei Zhang |
@@ -57,4 +58,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 40 |
+| Yunbei Zhang | 41 |
