@@ -4,8 +4,8 @@
  "platform": "0.4.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T14:51:46",
- "finished": "2026-12-10T14:58:31",
+ "started": "2026-12-10T15:27:46",
+ "finished": "2026-12-10T15:34:10",
  "machine": {
   "gpu": "NVIDIA A10, 580.105.08",
   "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
@@ -40,7 +40,7 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.6
+   "trial_minutes": 1.4
   },
   {
    "label": "oracle2",
@@ -68,8 +68,8 @@
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.5
+   "trial_minutes": 1.4
   }
  ],
- "private_digest": "882dca167d3d6992e4d084f0e97ae06b65b2315eefc7453975af72b61b0f0357"
+ "private_digest": "0578f37429e20f53eafc96f8b4d85c32776e60b710a44e3d89d831d38b7d9c2b"
 }

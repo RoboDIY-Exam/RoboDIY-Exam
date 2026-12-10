@@ -41,7 +41,7 @@ FOOTER = "Tool change and 3D print = assumed black-box service (print time charg
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: which way the key unlocks and how hard it turns."
 BT = 0.78                                     # desk top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
-MAIN_CAM = ((1.25, -0.95, 1.40), (0.45, 0.0, 0.85), 28.0)
+MAIN_CAM = ((0.40, -1.20, 1.62), (0.47, 0.02, 0.86), 22.0)
 PIP_OFF = (-0.16, -0.24, 0.14)
 PIP_FOCAL = 34.0
 ART = ROOT + "/Mech/BoxArt"

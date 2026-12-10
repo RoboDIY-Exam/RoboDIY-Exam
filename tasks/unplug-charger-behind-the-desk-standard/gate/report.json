@@ -4,8 +4,8 @@
  "platform": "0.4.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T14:12:31",
- "finished": "2026-12-10T14:19:05",
+ "started": "2026-12-10T15:27:43",
+ "finished": "2026-12-10T15:34:32",
  "machine": {
   "gpu": "NVIDIA A10, 580.105.08",
   "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
@@ -68,8 +68,8 @@
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 1.6
   }
  ],
- "private_digest": "8912643ad1e1ddf33fb50518cf1728c3ed5674886b7df06f442a85e5ec1b447f"
+ "private_digest": "73dd686414bb49c7005c952aea3e10030763b114a9c8425563716550c15e538a"
 }

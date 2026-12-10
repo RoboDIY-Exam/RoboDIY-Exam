@@ -43,7 +43,7 @@ FOOTER = "Tool change and 3D print = assumed black-box service (print time charg
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: the force it takes to pull the charger out of the socket."
 BT = 0.78                                     # desk top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
-MAIN_CAM = ((1.05, -1.25, 1.45), (0.50, 0.0, 0.70), 28.0)
+MAIN_CAM = ((0.42, -1.25, 1.75), (0.50, 0.05, 0.80), 22.0)
 PIP_OFF = (-0.10, -0.30, 0.06)
 PIP_FOCAL = 30.0
 PARTS = {"charger": ROOT + "/Charger"}
