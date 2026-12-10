@@ -1,0 +1,50 @@
+# Tasks
+
+Two Harbor task folders per task, `tasks/<name>-standard/` and its derived twin `tasks/<name>-privileged/`
+([docs/task-format.md](../docs/task-format.md)). `harbor run -p tasks ...` runs all of them; `robodiy lint` checks
+all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+This file is written by `robodiy index` from the tasks' `task.toml`.
+
+## 30 tasks
+
+| Task | Title | Setting | DIY | Hidden property | Authors |
+|---|---|---|---|---|---|
+| [assemble-keyed-control-box](assemble-keyed-control-box-standard/README.md) | Assemble a control box | electronics | ×2 | paper label spot on the mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
+| [ball-bearing-press-fit](ball-bearing-press-fit-standard/README.md) | Ball bearing press-fit | industrial | ×2 | press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face) | Yunbei Zhang |
+| [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
+| [cat-toy-behind-the-fridge](cat-toy-behind-the-fridge-standard/README.md) | Cat toy behind the fridge | home | ×1 | how deep the toy lies behind the fridge (90-140 mm) and so where the water line is: neither is reported | Yunbei Zhang |
+| [cook-tofu-then-cover-pan](cook-tofu-then-cover-pan-standard/README.md) | Tofu dinner | kitchen | ×3 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.3-17.0 kPa); the bump: 2-8 s after the tofu rests in the pan, toward -x +-25 deg, 30-50 mm | Yunbei Zhang |
+| [fetch-remote-despite-the-cat](fetch-remote-despite-the-cat-standard/README.md) | Fetch the remote despite the cat | home | ×1 | when the cat bats the remote back (1-5 s after it first came out, once the tool is clear of it); how deep it bats it back (its centre 110-125 mm behind the front edge) | Yunbei Zhang |
+| [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
+| [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
+| [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
+| [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
+| [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
+| [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
+| [olives-from-the-stoneware-jar](olives-from-the-stoneware-jar-standard/README.md) | Olives from the stoneware jar | home | ×1 | the jar neck's inner diameter (38-44 mm); the olives' friction (mu 0.08-0.13); where the olives lie inside the opaque jar | Yunbei Zhang |
+| [open-the-paint-can](open-the-paint-can-standard/README.md) | Open the paint can | home | ×1 | the press fit: the number (3-5), places and strength (15-25 N each) of the lid's snap spots | Yunbei Zhang |
+| [open-the-pickle-jar](open-the-pickle-jar-standard/README.md) | Open the pickle jar | home | ×1 | the thread's friction torque (4.6-5.4 N m); the unlock angle (92-100 deg); whether the lid is greasy (mu 0.3) or clean (mu 1.0); the jar's mass | Yunbei Zhang |
+| [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
+| [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [refit-keyed-control-box](refit-keyed-control-box-standard/README.md) | Refit a control box | electronics | ×2 | paper label spot on the old mounting plate; paper label spot on the new mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
+| [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
+| [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [ring-out-of-sink-drain](ring-out-of-sink-drain-standard/README.md) | Ring out of the sink drain | home | ×1 | the drain pipe's depth (88-100 mm); where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported); the ring's mass and friction | Yunbei Zhang |
+| [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
+| [serve-pizza-under-warming-dome](serve-pizza-under-warming-dome-standard/README.md) | Serve the pizza under a warming dome | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.4-3.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
+| [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×2 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (3.5-8 N) | Yunbei Zhang |
+| [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [stir-bar-from-graduated-cylinder](stir-bar-from-graduated-cylinder-standard/README.md) | Stir bar from a graduated cylinder | lab | ×1 |  | Yunbei Zhang |
+| [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
+| [turn-the-steak-over](turn-the-steak-over-standard/README.md) | Turn the steak over | home | ×1 | none beyond the scene: the skillet's and the steak's places differ | Yunbei Zhang |
+| [tv-remote-under-the-sofa](tv-remote-under-the-sofa-standard/README.md) | TV remote under the sofa | home | ×1 | where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out | Yunbei Zhang |
+| [valve-service-with-vent-plug](valve-service-with-vent-plug-standard/README.md) | Valve service: vent plug, gasket and cover | industrial | ×4 | vent plug thread hand (right or left); each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); friction torques (screws 0.35-0.60 N m, vent plug 1.6-3.0 N m) | Yunbei Zhang |
+
+## Contributors
+
+Tasks authored, counting each author of a task with several.
+
+| Contributor | Tasks |
+|---|---|
+| Yunbei Zhang | 30 |

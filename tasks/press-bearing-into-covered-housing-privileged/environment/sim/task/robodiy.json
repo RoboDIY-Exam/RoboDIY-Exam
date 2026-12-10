@@ -1,0 +1,30 @@
+{
+ "task": "robodiy-exam/press-bearing-into-covered-housing-privileged",
+ "mode": "privileged",
+ "public_seed": 15,
+ "sim_budget_s": 900.0,
+ "max_prints": 4,
+ "stages": [
+  "screws loosened",
+  "bearing in the bore",
+  "bearing seated",
+  "cover closed",
+  "screws tight",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.86,
+   1.56
+  ]
+ },
+ "platform": "0.4.0"
+}

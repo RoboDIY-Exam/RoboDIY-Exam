@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/turn-the-steak-over-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 600.0,
+ "stages": [
+  "steak lifted",
+  "past vertical",
+  "turned over and flat in the skillet",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   -4.07,
+   -2.8
+  ],
+  "y": [
+   -13.45,
+   -12.0
+  ],
+  "z": [
+   0.89,
+   1.69
+  ]
+ },
+ "platform": "0.4.0"
+}

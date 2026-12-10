@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/smoke-detector-battery-swap-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "cover opened",
+  "old battery out",
+  "old battery in the bin",
+  "new battery seated and latched",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   -4.0,
+   -2.9
+  ],
+  "y": [
+   -0.2,
+   0.68
+  ],
+  "z": [
+   0.78,
+   1.4
+  ]
+ },
+ "platform": "0.4.0"
+}

@@ -1,0 +1,72 @@
+[
+ {
+  "t": 4.25833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_sock13"
+ },
+ {
+  "t": 11.39167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 12.39167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_sock13",
+  "name": "sock13",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/sock13/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 12.39167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_sock13",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_sock13"
+ },
+ {
+  "t": 27.625,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1321.7,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 5.79
+ },
+ {
+  "t": 59.425,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1567.95,
+  "stopped_by": "force",
+  "lag_mm": 0.16,
+  "held": [],
+  "remaining_mm": 1.25
+ }
+]

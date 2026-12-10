@@ -1,0 +1,566 @@
+[
+ {
+  "t": 3.75833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket"
+ },
+ {
+  "t": 11.84167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 12.84167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket",
+  "name": "socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 12.84167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 17.40833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket"
+ },
+ {
+  "t": 26.225,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 300.26,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 0.07
+ },
+ {
+  "t": 26.50833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1352.64,
+  "stopped_by": "force",
+  "lag_mm": 0.87,
+  "held": [],
+  "remaining_mm": 15.74
+ },
+ {
+  "t": 76.55834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket",
+  "to_tool": "D_blade"
+ },
+ {
+  "t": 85.65834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 86.65834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_blade",
+  "name": "blade",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/blade/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 86.65834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket",
+  "to_tool": "D_blade",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 90.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_blade"
+ },
+ {
+  "t": 101.35834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 79.17,
+  "stopped_by": "force",
+  "lag_mm": 0.77,
+  "held": [],
+  "remaining_mm": 0.69
+ },
+ {
+  "t": 208.73334,
+  "frame": 0,
+  "kind": "cover_clamp_released",
+  "phase": "program",
+  "screws_deg": [
+   721.2,
+   904.0
+  ],
+  "vent_deg": 701.9,
+  "label": "declared: vent plug open (>= 1 turn: line vacuum vented) and both screws backed out (>= 2 turns)"
+ },
+ {
+  "t": 220.44168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_blade",
+  "to_tool": "D_cup"
+ },
+ {
+  "t": 228.79168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 229.79168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cup",
+  "name": "cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 229.79168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_blade",
+  "to_tool": "D_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 234.02501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cup"
+ },
+ {
+  "t": 239.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.65,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [],
+  "remaining_mm": 1.17
+ },
+ {
+  "t": 239.82501,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 239.82501,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_21",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 245.97501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.26,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 8.34
+ },
+ {
+  "t": 245.97501,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_21"
+ },
+ {
+  "t": 245.97501,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 247.82501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_gasket_fingers"
+ },
+ {
+  "t": 254.92501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 255.92501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_gasket_fingers",
+  "name": "gasket_fingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/gasket_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 255.92501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_gasket_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 259.89168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_gasket_fingers"
+ },
+ {
+  "t": 267.05835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.8,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [],
+  "remaining_mm": 2.67
+ },
+ {
+  "t": 268.57501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 74.76,
+  "stopped_by": "force",
+  "lag_mm": 1.38,
+  "held": [],
+  "remaining_mm": 6.17
+ },
+ {
+  "t": 270.57501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 73.99,
+  "stopped_by": "force",
+  "lag_mm": 1.33,
+  "held": [],
+  "remaining_mm": 6.16
+ },
+ {
+  "t": 276.74168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.08,
+  "stopped_by": "force",
+  "lag_mm": 0.42,
+  "held": [],
+  "remaining_mm": 1.77
+ },
+ {
+  "t": 318.75835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_gasket_fingers",
+  "to_tool": "D_cup"
+ },
+ {
+  "t": 326.20835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 327.20835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_gasket_fingers",
+  "to_tool": "D_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 331.44168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cup"
+ },
+ {
+  "t": 338.79168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.22,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 0.73
+ },
+ {
+  "t": 338.79168,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 338.79168,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_40",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 343.47918,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "cover",
+  "drift_mm": 4.96
+ },
+ {
+  "t": 343.47918,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_40"
+ },
+ {
+  "t": 343.72502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 52.07,
+  "stopped_by": "force",
+  "lag_mm": 0.47,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 4.88
+ },
+ {
+  "t": 344.13335,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_44",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 344.34168,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_44"
+ },
+ {
+  "t": 344.34168,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 346.64168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_blade"
+ },
+ {
+  "t": 353.60835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 354.60835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_blade",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 358.84169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_blade"
+ },
+ {
+  "t": 450.60836,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.852,
+  "duration_s": 3.57
+ },
+ {
+  "t": 478.93336,
+  "frame": 0,
+  "kind": "cover_clamp_engaged",
+  "phase": "program",
+  "screws_deg": [
+   28.7,
+   -0.3
+  ],
+  "seat": {
+   "lat_mm": 0.115,
+   "dz_mm": 0.201,
+   "tilt_deg": 0.261,
+   "dyaw_deg": 1.941
+  },
+  "label": "declared: cover seated and both screws tightened to their seat"
+ },
+ {
+  "t": 481.24169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_blade",
+  "to_tool": "D_socket"
+ },
+ {
+  "t": 489.85836,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.6,
+   1.1
+  ]
+ },
+ {
+  "t": 490.85836,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_blade",
+  "to_tool": "D_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 495.37503,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket"
+ }
+]

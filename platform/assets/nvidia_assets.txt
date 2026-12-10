@@ -1,0 +1,17 @@
+# NVIDIA Isaac Sim 5.1 content the simulator image mirrors (paths under the public bucket
+# https://omniverse-content-production.s3-us-west-2.amazonaws.com/). Every file each entry references is mirrored
+# too. A task that needs another NVIDIA asset adds its line here in the same pull request (scene modules reach the
+# mirror through S.SKIES, S.SIMREADY and S.ISAAC_ROOT).
+
+# sky / room HDRIs (dome lights)
+Assets/Skies/Indoor/carpentry_shop_01_4k.hdr
+Assets/Skies/Indoor/autoshop_01_4k.hdr
+Assets/Skies/Indoor/hospital_room_4k.hdr
+Assets/Skies/Indoor/surgery_4k.hdr
+Assets/Skies/Indoor/old_bus_depot_4k.hdr
+Assets/Skies/Indoor/ZetoCG_com_WarehouseInterior2b.hdr
+
+# SimReady props used as visual backdrop
+Assets/simready_content/common_assets/props/industrialsteelshelving_a08/industrialsteelshelving_a08.usd
+Assets/simready_content/common_assets/props/tote_b02/tote_b02.usd
+Assets/simready_content/common_assets/props/steeldrum_a03/steeldrum_a03.usd

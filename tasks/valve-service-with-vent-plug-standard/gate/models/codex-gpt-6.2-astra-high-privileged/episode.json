@@ -1,0 +1,27 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 705.0584,
+ "n_actions": 603,
+ "n_looks": 2,
+ "prints": 4,
+ "tool_swaps": 7,
+ "wall_s": 998.0,
+ "stages_ok": [
+  "vent plug opened",
+  "screws loosened",
+  "old gasket in the bin",
+  "new gasket seated",
+  "cover closed",
+  "screws tight",
+  "vent plug closed",
+  "done"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

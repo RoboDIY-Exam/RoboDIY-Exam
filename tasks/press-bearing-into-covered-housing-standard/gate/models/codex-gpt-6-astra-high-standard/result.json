@@ -1,0 +1,154 @@
+{
+ "success": true,
+ "predicates": {
+  "bearing_seated": {
+   "ok": true,
+   "above_shoulder_mm": 0.055,
+   "axis_offset_mm": 0.019,
+   "tilt_deg": 0.011
+  },
+  "no_brinelling": {
+   "ok": true,
+   "inner_ring_axial_N_window_mean": 4.84,
+   "at_t": 311.53335,
+   "single_step_peak_N": 5.22,
+   "impulse_logged": true
+  },
+  "cover_closed": {
+   "ok": true,
+   "axis_offset_mm": 0.204,
+   "bottom_above_seat_mm": 0.0,
+   "tilt_deg": 0.0,
+   "yaw_off_deg": 0.09
+  },
+  "screws_tight": {
+   "ok": true,
+   "screw_deg": [
+    -0.3,
+    -0.3
+   ],
+   "screw_max_deg": [
+    889.87,
+    898.39
+   ],
+   "clamp_engaged": true,
+   "clamp_was_released": true
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": []
+  },
+  "still": {
+   "ok": true,
+   "lin_mps": 3e-05,
+   "ang_rps": 0.0
+  },
+  "hold_1s_final": {
+   "ok": true,
+   "window_s": 1.0,
+   "first_violation": null
+  },
+  "never_dropped": {
+   "ok": true,
+   "floor_contacts": []
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "bearing": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "cover": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": [
+    {
+     "path": "/World/Cell/Mech/CoverClamp",
+     "enabled": false,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/CoverClamp_1",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/SuctionJoint_31",
+     "enabled": false,
+     "declared": true,
+     "kind": "suction"
+    },
+    {
+     "path": "/World/SuctionJoint_46",
+     "enabled": false,
+     "declared": true,
+     "kind": "suction"
+    },
+    {
+     "path": "/World/SuctionJoint_50",
+     "enabled": false,
+     "declared": true,
+     "kind": "suction"
+    }
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "screws loosened",
+   "ok": true,
+   "t": 227.73335
+  },
+  {
+   "name": "bearing in the bore",
+   "ok": true,
+   "t": 325.20002
+  },
+  {
+   "name": "bearing seated",
+   "ok": true,
+   "t": 343.83335
+  },
+  {
+   "name": "cover closed",
+   "ok": true,
+   "t": 391.50002
+  },
+  {
+   "name": "screws tight",
+   "ok": true,
+   "t": 616.90003
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 625.13337
+  }
+ ],
+ "tolerances": {
+  "seat_mm": 0.3,
+  "axis_mm": 0.5,
+  "tilt_deg": 0.5,
+  "inner_ring_radius_mm": 16.0,
+  "inner_ring_axial_N": 40.0,
+  "inner_ring_window_s": 0.03333333333333333,
+  "cover_seat_mm": 0.4,
+  "cover_axis_mm": 1.0,
+  "cover_tilt_deg": 1.0,
+  "cover_yaw_deg": 4.0,
+  "screw_tight_deg": 30.0,
+  "still_lin_mps": 0.01,
+  "still_ang_rps": 0.1,
+  "hold_s": 1.0,
+  "floor_contact_N": 0.5,
+  "in_bore_axis_mm": 1.0
+ },
+ "final_time_s": 625.13337
+}

@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 225.525,
+ "n_actions": 57,
+ "n_looks": 9,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 467.1,
+ "stages_ok": [
+  "tool on the bolt head",
+  "bolt turned a quarter turn",
+  "bolt turned one full turn",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

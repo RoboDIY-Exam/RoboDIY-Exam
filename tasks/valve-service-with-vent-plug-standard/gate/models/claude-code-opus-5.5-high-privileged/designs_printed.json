@@ -1,0 +1,51 @@
+{
+ "socket": {
+  "id": "D:socket",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 38.27,
+   "mass_kg": 0.0387,
+   "bbox_mm": [
+    [
+     -17.0,
+     -22.0,
+     0.0
+    ],
+    [
+     17.0,
+     22.0,
+     100.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -0.0,
+    41.977
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.9216e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.8724e-05,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     3.602e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 173.1
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

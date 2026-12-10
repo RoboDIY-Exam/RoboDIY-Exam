@@ -1,0 +1,788 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_driver"
+ },
+ {
+  "t": 7.85833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_driver",
+  "name": "driver",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/driver/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_driver"
+ },
+ {
+  "t": 24.85833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.32,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 1.42
+ },
+ {
+  "t": 47.075,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.97,
+  "duration_s": 6.21
+ },
+ {
+  "t": 63.50834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.026,
+  "duration_s": 6.28
+ },
+ {
+  "t": 69.825,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.736,
+  "duration_s": 3.42
+ },
+ {
+  "t": 85.64167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.736,
+  "duration_s": 4.67
+ },
+ {
+  "t": 105.02501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.821,
+  "duration_s": 4.78
+ },
+ {
+  "t": 117.85834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.821,
+  "duration_s": 4.78
+ },
+ {
+  "t": 130.69167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.82,
+  "duration_s": 4.78
+ },
+ {
+  "t": 159.44167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.686,
+  "duration_s": 5.86
+ },
+ {
+  "t": 168.14168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.35,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 2.26
+ },
+ {
+  "t": 177.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.94,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 2.3
+ },
+ {
+  "t": 178.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.82,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 180.05834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.68,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 188.90834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.681,
+  "duration_s": 5.85
+ },
+ {
+  "t": 203.72501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.68,
+  "duration_s": 5.85
+ },
+ {
+  "t": 218.50834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.681,
+  "duration_s": 5.85
+ },
+ {
+  "t": 225.80835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.57,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 1.8
+ },
+ {
+  "t": 227.73335,
+  "frame": 0,
+  "kind": "cover_clamp_released",
+  "phase": "program",
+  "screws_deg": [
+   721.3,
+   878.3
+  ],
+  "label": "declared: both screws backed out (>= 2 turns)"
+ },
+ {
+  "t": 234.82501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_driver",
+  "to_tool": "D_cup"
+ },
+ {
+  "t": 243.44168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 244.44168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cup",
+  "name": "cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 244.44168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_driver",
+  "to_tool": "D_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 248.44168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cup"
+ },
+ {
+  "t": 252.37501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.786,
+  "duration_s": 4.73
+ },
+ {
+  "t": 259.10835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.16,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 0.82
+ },
+ {
+  "t": 259.10835,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 259.10835,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_31",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 271.95835,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_31"
+ },
+ {
+  "t": 271.95835,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 278.20835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_bearing"
+ },
+ {
+  "t": 285.55835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 286.55835,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bearing",
+  "name": "bearing",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/bearing/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 286.55835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_bearing",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 290.62502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bearing"
+ },
+ {
+  "t": 336.85835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.71,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 12.88
+ },
+ {
+  "t": 352.30835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_bearing",
+  "to_tool": "D_cup"
+ },
+ {
+  "t": 360.39169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 361.39169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_bearing",
+  "to_tool": "D_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 365.39169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cup"
+ },
+ {
+  "t": 379.37502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.61,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 1.53
+ },
+ {
+  "t": 379.37502,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 379.37502,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_46",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 391.46669,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "cover",
+  "drift_mm": 4.86
+ },
+ {
+  "t": 391.46669,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_46"
+ },
+ {
+  "t": 391.69169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.89,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 1.09
+ },
+ {
+  "t": 392.26669,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_50",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 392.74169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.86,
+  "stopped_by": "force",
+  "lag_mm": 0.03,
+  "held": [],
+  "remaining_mm": 0.54
+ },
+ {
+  "t": 392.74169,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_50"
+ },
+ {
+  "t": 392.74169,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 397.32502,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_driver"
+ },
+ {
+  "t": 404.74169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 405.74169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cup",
+  "to_tool": "D_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 409.97502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_driver"
+ },
+ {
+  "t": 533.29169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.87,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.26
+ },
+ {
+  "t": 547.55836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.29,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 548.97503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.08,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 2.03
+ },
+ {
+  "t": 550.35836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.62,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.34
+ },
+ {
+  "t": 551.77503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 36.09,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 1.98
+ },
+ {
+  "t": 553.15836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.04,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.34
+ },
+ {
+  "t": 554.57503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.72,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 1.85
+ },
+ {
+  "t": 555.9917,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.02,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 557.40836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 36.44,
+  "stopped_by": "force",
+  "lag_mm": 0.46,
+  "held": [],
+  "remaining_mm": 2.34
+ },
+ {
+  "t": 564.45836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.87,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.31
+ },
+ {
+  "t": 565.75836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.69,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 2.29
+ },
+ {
+  "t": 567.05836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.7,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 568.35836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.6,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.33
+ },
+ {
+  "t": 569.65836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.09,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 2.31
+ },
+ {
+  "t": 570.95836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.15,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 2.3
+ },
+ {
+  "t": 572.25836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.88,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.17
+ },
+ {
+  "t": 574.02503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.5,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 2.34
+ },
+ {
+  "t": 575.32503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.18,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.33
+ },
+ {
+  "t": 576.62503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.87,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [],
+  "remaining_mm": 2.35
+ },
+ {
+  "t": 577.92503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.37,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [],
+  "remaining_mm": 2.35
+ },
+ {
+  "t": 616.90003,
+  "frame": 0,
+  "kind": "cover_clamp_engaged",
+  "phase": "program",
+  "screws_deg": [
+   28.8,
+   -0.3
+  ],
+  "seat": {
+   "lat_mm": 0.204,
+   "dz_mm": 0.0,
+   "tilt_deg": 0.0,
+   "dyaw_deg": 0.09
+  },
+  "label": "declared: cover seated and both screws tightened to their seat"
+ }
+]

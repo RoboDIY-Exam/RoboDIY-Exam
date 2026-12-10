@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/ring-out-of-sink-drain-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "ring caught",
+  "out of the drain",
+  "in the dish",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   3.85,
+   4.8
+  ],
+  "y": [
+   8.38,
+   9.0
+  ],
+  "z": [
+   0.54,
+   1.4
+  ]
+ },
+ "platform": "0.4.0"
+}

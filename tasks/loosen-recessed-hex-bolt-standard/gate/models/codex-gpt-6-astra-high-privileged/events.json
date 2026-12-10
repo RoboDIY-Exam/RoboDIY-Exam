@@ -1,0 +1,267 @@
+[
+ {
+  "t": 2.975,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_deep_socket10"
+ },
+ {
+  "t": 10.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 11.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_deep_socket10",
+  "name": "deep_socket10",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/deep_socket10/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_deep_socket10",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_socket10"
+ },
+ {
+  "t": 29.65833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.09,
+  "stopped_by": "force",
+  "lag_mm": 3.25,
+  "held": [],
+  "remaining_mm": 5.14
+ },
+ {
+  "t": 34.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket10",
+  "to_tool": "D_deep_socket13"
+ },
+ {
+  "t": 42.05834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 43.05834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_deep_socket13",
+  "name": "deep_socket13",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/deep_socket13/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 43.05834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket10",
+  "to_tool": "D_deep_socket13",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 47.79167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_socket13"
+ },
+ {
+  "t": 60.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 45.38,
+  "stopped_by": "force",
+  "lag_mm": 1.57,
+  "held": [],
+  "remaining_mm": 5.05
+ },
+ {
+  "t": 62.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 46.84,
+  "stopped_by": "force",
+  "lag_mm": 2.67,
+  "held": [],
+  "remaining_mm": 4.32
+ },
+ {
+  "t": 66.575,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.93,
+  "stopped_by": "force",
+  "lag_mm": 1.01,
+  "held": [],
+  "remaining_mm": 2.75
+ },
+ {
+  "t": 67.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.48,
+  "stopped_by": "force",
+  "lag_mm": 0.39,
+  "held": [],
+  "remaining_mm": 1.75
+ },
+ {
+  "t": 68.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 36.59,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 1.75
+ },
+ {
+  "t": 69.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.84,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 1.75
+ },
+ {
+  "t": 70.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.01,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 1.76
+ },
+ {
+  "t": 71.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 38.84,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 1.76
+ },
+ {
+  "t": 72.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.7,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 1.76
+ },
+ {
+  "t": 73.65834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.0,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 1.75
+ },
+ {
+  "t": 79.25834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket13",
+  "to_tool": "D_clearance_socket"
+ },
+ {
+  "t": 86.525,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 87.525,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_clearance_socket",
+  "name": "clearance_socket",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/clearance_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 87.525,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket13",
+  "to_tool": "D_clearance_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 92.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_clearance_socket"
+ }
+]

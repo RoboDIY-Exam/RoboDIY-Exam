@@ -1,0 +1,198 @@
+{
+ "slot_driver": {
+  "id": "D:slot_driver",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 7.291,
+   "mass_kg": 0.0074,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     82.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -0.0,
+    16.056
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.746e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     4.463e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.023e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 49.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "vent_socket": {
+  "id": "D:vent_socket",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 6.37,
+   "mass_kg": 0.0064,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     84.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    13.11
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.012e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     3.729e-06,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.017e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 45.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "vent_socket_small": {
+  "id": "D:vent_socket_small",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 5.911,
+   "mass_kg": 0.006,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     84.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -0.0,
+    10.597
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.229e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.946e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.013e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 43.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "vent_socket_micro": {
+  "id": "D:vent_socket_micro",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 5.476,
+   "mass_kg": 0.0055,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     84.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    0.0,
+    7.945
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.467e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.184e-06,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.012e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 41.9
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

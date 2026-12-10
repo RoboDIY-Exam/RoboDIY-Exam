@@ -1,0 +1,85 @@
+{
+ "success": true,
+ "predicates": {
+  "bolt_loosened": {
+   "ok": true,
+   "net_rotation_deg": 412.14,
+   "max_rotation_deg": 412.14,
+   "direction": "clockwise seen from above (left-hand thread)",
+   "max_tilt_deg": 0.0
+  },
+  "pocket_undamaged": {
+   "ok": true,
+   "peak_force_N_0p1s_median": 77.59,
+   "at": {
+    "t": 64.63334,
+    "pair": "housing|tool:D_deep_socket13",
+    "z": 0.8174
+   },
+   "raw_single_row_max_N": 77.8
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": []
+  },
+  "still": {
+   "ok": true,
+   "angvel_rps": 0.0
+  },
+  "hold_1s_final": {
+   "ok": true,
+   "window_s": 1.0,
+   "first_violation": null
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "bolt": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": [
+    {
+     "path": "/World/Cell/BoltMech/ThreadJoint",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    }
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "tool on the bolt head",
+   "ok": true,
+   "t": 66.3
+  },
+  {
+   "name": "bolt turned a quarter turn",
+   "ok": true,
+   "t": 108.70001
+  },
+  {
+   "name": "bolt turned one full turn",
+   "ok": true,
+   "t": 133.40001
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 146.70001
+  }
+ ],
+ "tolerances": {
+  "rotation_deg": 360.0,
+  "housing_force_N": 150.0,
+  "force_window_s": 0.1,
+  "still_ang_rps": 0.1,
+  "hold_s": 1.0,
+  "quarter_turn_deg": 90.0,
+  "on_head_below_top_mm": 1.0
+ },
+ "final_time_s": 146.70001
+}

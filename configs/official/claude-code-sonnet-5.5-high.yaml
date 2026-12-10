@@ -1,0 +1,22 @@
+# Official RoboDIY Exam configuration (protocol robodiy/0.2): Claude Code 2.1.337 + Claude Sonnet 5.5, effort high.
+# Credentials: export ANTHROPIC_API_KEY=..., or a Claude subscription: export CLAUDE_CODE_OAUTH_TOKEN=... (from
+# `claude setup-token`) and CLAUDE_FORCE_OAUTH=1.
+# One task:  harbor run -c configs/official/claude-code-sonnet-5.5-high.yaml -p tasks/<name>-standard
+# The same with your account: robodiy run -m <model>; a contributor tests every official model: robodiy eval tasks/<name>-standard
+schema_version: 2
+job_name: claude-code-sonnet-5.5-high
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 1
+timeout_multiplier: 1.0
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-sonnet-5-5
+    kwargs:
+      version: "2.1.337"
+      reasoning_effort: high
+datasets:
+  - path: tasks

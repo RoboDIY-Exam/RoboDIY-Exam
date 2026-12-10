@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""./robot: drive the robot of this episode from the shell, one request at a time (robot_client.py does the same from
+Python). Every command prints the service's JSON reply. Every motion happens in the graded scene: there are no resets.
+
+  ./robot spec                                    the robot, cameras, sensors, tools, limits
+  ./robot observe                                 robot state + wrist force/torque (+ object poses in privileged mode)
+  ./robot look [CAM ...] [--no-depth] [--out DIR] images (+ depth, intrinsics, camera poses) saved to DIR (default views/<n>)
+  ./robot move_hand X Y Z [--yaw D] [--tilt D] [--speed V] [--stop N]
+  ./robot move_joints Q1 ... Q7 [--duration S]
+  ./robot set_jaws OPENING_M        ./robot set_vacuum on|off        ./robot wait SECONDS
+  ./robot request_tool T00|D:NAME                 D:NAME uploads designs/NAME/, prints it (once, minutes) and mounts it
+  ./robot caption "TEXT"                          ./robot finish   (ends the episode: do it once, at the end)
+  ./robot use_arm right|left                      two-arm tasks: the arm the next commands drive (default right)
+"""
+import argparse, json, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from robot_client import connect  # noqa: E402
+
+ap = argparse.ArgumentParser(prog="./robot", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+sp = ap.add_subparsers(dest="cmd", required=True)
+sp.add_parser("spec"); sp.add_parser("observe"); sp.add_parser("finish"); sp.add_parser("tools")
+p = sp.add_parser("look"); p.add_argument("cameras", nargs="*"); p.add_argument("--no-depth", action="store_true"); p.add_argument("--out")
+p = sp.add_parser("move_hand"); [p.add_argument(a, type=float) for a in ("x", "y", "z")]
+p.add_argument("--yaw", type=float, default=0.0); p.add_argument("--tilt", type=float, default=0.0)
+p.add_argument("--speed", type=float, default=0.10); p.add_argument("--stop", type=float, default=None, help="guarded move: stop on contact above N newtons")
+p = sp.add_parser("move_joints"); p.add_argument("q", type=float, nargs=7); p.add_argument("--duration", type=float, default=2.0)
+p = sp.add_parser("set_jaws"); p.add_argument("opening_m", type=float)
+p = sp.add_parser("set_vacuum"); p.add_argument("state", choices=["on", "off"])
+p = sp.add_parser("wait"); p.add_argument("seconds", type=float)
+p = sp.add_parser("request_tool"); p.add_argument("tool_id")
+p = sp.add_parser("caption"); p.add_argument("text")
+p = sp.add_parser("use_arm"); p.add_argument("arm", choices=["right", "left"])
+a = ap.parse_args()
+robot = connect()
+if a.cmd == "spec":
+    r = robot.spec()
+elif a.cmd == "tools":
+    r = robot.inspect_tools()
+elif a.cmd == "observe":
+    r = robot.observe()
+elif a.cmd == "look":
+    n = len(list(Path("views").glob("*"))) if Path("views").is_dir() else 0
+    r = robot.look(a.cameras or None, depth=not a.no_depth, save_dir=a.out or f"views/{n:03d}")
+elif a.cmd == "move_hand":
+    r = robot.move_hand(a.x, a.y, a.z, a.yaw, a.tilt, a.speed, a.stop)
+elif a.cmd == "move_joints":
+    r = robot.move_joints(a.q, a.duration)
+elif a.cmd == "set_jaws":
+    r = robot.set_jaws(a.opening_m)
+elif a.cmd == "set_vacuum":
+    r = robot.set_vacuum(a.state == "on")
+elif a.cmd == "wait":
+    r = robot.wait(a.seconds)
+elif a.cmd == "request_tool":
+    r = robot.request_tool(a.tool_id)
+elif a.cmd == "caption":
+    r = robot.caption(a.text)
+elif a.cmd == "use_arm":
+    r = robot.use_arm(a.arm)
+else:
+    r = robot.finish()
+print(json.dumps(r, indent=1))
+sys.exit(0 if (not isinstance(r, dict) or r.get("ok", True)) else 1)

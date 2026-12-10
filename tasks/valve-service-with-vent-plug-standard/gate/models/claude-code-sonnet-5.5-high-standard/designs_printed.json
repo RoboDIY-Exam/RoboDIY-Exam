@@ -1,0 +1,149 @@
+{
+ "hexdrv": {
+  "id": "D:hexdrv",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 30.045,
+   "mass_kg": 0.0303,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     90.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    37.646
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.2705e-05,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     2.2422e-05,
+     -0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     2.319e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 140.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "hexdrv2": {
+  "id": "D:hexdrv2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 39.821,
+   "mass_kg": 0.0402,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     90.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    39.475
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.9328e-05,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     2.9045e-05,
+     -0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     3.516e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 179.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "blade": {
+  "id": "D:blade",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 19.311,
+   "mass_kg": 0.0195,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    20.927
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.967e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.685e-06,
+     -0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     1.736e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 97.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

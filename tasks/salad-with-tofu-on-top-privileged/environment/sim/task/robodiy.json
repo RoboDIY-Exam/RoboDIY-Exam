@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/salad-with-tofu-on-top-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1500.0,
+ "stages": [
+  "mixing under way",
+  "mixed",
+  "tofu on the salad",
+  "lid seated on the bowl",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   -1.37,
+   0.03
+  ],
+  "y": [
+   -7.41,
+   -6.2
+  ],
+  "z": [
+   0.892,
+   1.68
+  ]
+ },
+ "platform": "0.4.0"
+}

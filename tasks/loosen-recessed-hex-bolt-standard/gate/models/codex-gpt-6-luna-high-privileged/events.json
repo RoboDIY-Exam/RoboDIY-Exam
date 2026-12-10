@@ -1,0 +1,457 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_multisize_socket"
+ },
+ {
+  "t": 7.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 8.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_multisize_socket",
+  "name": "multisize_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/multisize_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_multisize_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.25833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_multisize_socket"
+ },
+ {
+  "t": 32.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.92,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [],
+  "remaining_mm": 2.78
+ },
+ {
+  "t": 38.74167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket"
+ },
+ {
+  "t": 47.00834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 48.00834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wide_socket",
+  "name": "wide_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/wide_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 48.00834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 52.575,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wide_socket"
+ },
+ {
+  "t": 79.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.8,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [],
+  "remaining_mm": 1.51
+ },
+ {
+  "t": 88.74167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_socket17"
+ },
+ {
+  "t": 96.24167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 97.24167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket17",
+  "name": "socket17",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket17/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 97.24167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_socket17",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 101.80834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket17"
+ },
+ {
+  "t": 136.77501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket17",
+  "to_tool": "D_wide_socket"
+ },
+ {
+  "t": 144.50834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 145.50834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket17",
+  "to_tool": "D_wide_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 150.07501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wide_socket"
+ },
+ {
+  "t": 184.00834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.61,
+  "stopped_by": "force",
+  "lag_mm": 0.43,
+  "held": [],
+  "remaining_mm": 2.83
+ },
+ {
+  "t": 259.37501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_multisize_socket"
+ },
+ {
+  "t": 267.77501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 268.77501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_multisize_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 273.34168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_multisize_socket"
+ },
+ {
+  "t": 302.77502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1595.75,
+  "stopped_by": "force",
+  "lag_mm": 2.79,
+  "held": [],
+  "remaining_mm": 7.33
+ },
+ {
+  "t": 309.39168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket"
+ },
+ {
+  "t": 317.45835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 318.45835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 323.02502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wide_socket"
+ },
+ {
+  "t": 441.69169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_multisize_socket"
+ },
+ {
+  "t": 449.72502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 450.72502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_multisize_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 455.29169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_multisize_socket"
+ },
+ {
+  "t": 503.22503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1633.24,
+  "stopped_by": "force",
+  "lag_mm": 1.67,
+  "held": [],
+  "remaining_mm": 2.46
+ },
+ {
+  "t": 509.90836,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket"
+ },
+ {
+  "t": 518.47503,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 519.47503,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_multisize_socket",
+  "to_tool": "D_wide_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 524.04169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wide_socket"
+ },
+ {
+  "t": 585.1417,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 104.85,
+  "stopped_by": "force",
+  "lag_mm": 3.34,
+  "held": [],
+  "remaining_mm": 4.03
+ },
+ {
+  "t": 586.37503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 644.95,
+  "stopped_by": "force",
+  "lag_mm": 2.44,
+  "held": [],
+  "remaining_mm": 3.85
+ },
+ {
+  "t": 618.2417,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_socket17"
+ },
+ {
+  "t": 621.40837,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.921,
+  "duration_s": 1.15
+ },
+ {
+  "t": 628.17503,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 629.17503,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wide_socket",
+  "to_tool": "D_socket17",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 633.7417,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket17"
+ },
+ {
+  "t": 668.80837,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.593,
+  "duration_s": 5.74
+ },
+ {
+  "t": 697.07504,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.199,
+  "duration_s": 4.0
+ }
+]

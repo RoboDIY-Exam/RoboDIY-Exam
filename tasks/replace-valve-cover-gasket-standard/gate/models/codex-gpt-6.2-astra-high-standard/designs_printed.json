@@ -1,0 +1,151 @@
+{
+ "driver": {
+  "id": "D:driver",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 8.731,
+   "mass_kg": 0.0088,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     51.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    0.0,
+    8.032
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.235e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.821e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.593e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 54.9
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "lifter": {
+  "id": "D:lifter",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 19.593,
+   "mass_kg": 0.0237,
+   "bbox_mm": [
+    [
+     -26.75,
+     -26.75,
+     0.0
+    ],
+    [
+     26.75,
+     26.75,
+     45.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    0.0,
+    20.994
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     9.328e-06,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     8.826e-06,
+     -0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     6.576e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 98.4
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ },
+ "gasket_fingers": {
+  "id": "D:gasket_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 4.239,
+   "mass_kg": 0.0043,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     64.4
+    ]
+   ],
+   "com_mm": [
+    -0.245,
+    5.773,
+    15.921
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.26e-06,
+     -4e-09,
+     1.4e-08
+    ],
+    [
+     -4e-09,
+     1.237e-06,
+     1.9e-07
+    ],
+    [
+     1.4e-08,
+     1.9e-07,
+     1.96e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 37.0,
+   "grip_force_limit_N_per_jaw": 65.2,
+   "reach_below_carriage_mm": 64.4
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

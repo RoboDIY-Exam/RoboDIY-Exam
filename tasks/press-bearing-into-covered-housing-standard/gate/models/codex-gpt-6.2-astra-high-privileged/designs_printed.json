@@ -1,0 +1,200 @@
+{
+ "slot_driver": {
+  "id": "D:slot_driver",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.899,
+   "mass_kg": 0.012,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     70.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -0.0,
+    13.632
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.265e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     4.763e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.933e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 67.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "cover_cup": {
+  "id": "D:cover_cup",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 19.48,
+   "mass_kg": 0.0236,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    21.825
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.1489e-05,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0887e-05,
+     -0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     2.715e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 97.9
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ },
+ "ring_press": {
+  "id": "D:ring_press",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 39.133,
+   "mass_kg": 0.0474,
+   "bbox_mm": [
+    [
+     -22.6,
+     -22.6,
+     0.0
+    ],
+    [
+     22.6,
+     22.6,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    31.417
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.495e-05,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     2.4349e-05,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     6.924e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 176.5
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ },
+ "bore_grip": {
+  "id": "D:bore_grip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 6.043,
+   "mass_kg": 0.0073,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     60.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    6.166,
+    17.481
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.904e-06,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     1.885e-06,
+     2.43e-07
+    ],
+    [
+     0.0,
+     2.43e-07,
+     2.88e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 44.2,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 60.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

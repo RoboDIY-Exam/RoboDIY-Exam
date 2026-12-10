@@ -1,0 +1,18 @@
+# local runs and caches
+.robodiy/
+jobs/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+# a task's media (videos, poster, the models' agent logs) go to the media dataset on Hugging Face, not into git
+tasks/**/media/
+# hidden test seeds never enter a repository
+overlay/
+hidden/
+**/hidden_seeds*.json
+# agent credentials
+auth.json
+.env
+# the private part of every task (the reference, the controls, the gate's episodes) and its packages
+private/

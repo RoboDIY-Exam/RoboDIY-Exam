@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/mix-and-cover-the-salad-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "mixing under way",
+  "mixed",
+  "lid seated on the bowl",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   -1.21,
+   0.03
+  ],
+  "y": [
+   -7.41,
+   -6.2
+  ],
+  "z": [
+   0.892,
+   1.68
+  ]
+ },
+ "platform": "0.4.0"
+}

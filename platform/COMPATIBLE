@@ -1,0 +1,5 @@
+# Earlier platform versions that 0.4.0 runs identically (every later feature is opt-in): a task synced, gated and
+# run on one of them keeps its evidence. A version stays here only while `robodiy platform compat <task>` finds each
+# of its tasks' reference ending in its gate's final state on this platform (every part within 1 mm).
+0.2.0
+0.3.0

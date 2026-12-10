@@ -1,0 +1,548 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slot_driver"
+ },
+ {
+  "t": 7.85833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slot_driver",
+  "name": "slot_driver",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/slot_driver/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slot_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 12.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slot_driver"
+ },
+ {
+  "t": 116.56667,
+  "frame": 0,
+  "kind": "cover_clamp_released",
+  "phase": "program",
+  "screws_deg": [
+   729.8,
+   720.8
+  ],
+  "label": "declared: both screws backed out (>= 2 turns)"
+ },
+ {
+  "t": 118.05834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slot_driver",
+  "to_tool": "D_cover_cup"
+ },
+ {
+  "t": 126.55834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 127.55834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cover_cup",
+  "name": "cover_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/cover_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 127.55834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slot_driver",
+  "to_tool": "D_cover_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 131.62501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cover_cup"
+ },
+ {
+  "t": 140.67501,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 140.67501,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_12",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 141.25001,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "cover",
+  "drift_mm": 4.09
+ },
+ {
+  "t": 141.25001,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_12"
+ },
+ {
+  "t": 141.75834,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 143.10834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 143.10834,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_17",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 144.85834,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "cover",
+  "drift_mm": 4.02
+ },
+ {
+  "t": 144.85834,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_17"
+ },
+ {
+  "t": 144.99167,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 146.20834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cover_cup",
+  "to_tool": "D_ring_press"
+ },
+ {
+  "t": 153.20834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 154.20834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_ring_press",
+  "name": "ring_press",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/ring_press/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 154.20834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cover_cup",
+  "to_tool": "D_ring_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 158.27501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_press"
+ },
+ {
+  "t": 166.87501,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 166.87501,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_27",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 179.82501,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_27"
+ },
+ {
+  "t": 179.82501,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 188.00834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "bearing",
+   "reasons": [
+    "bearing surface under the cup is not sealable (ribbed/finned)",
+    "surface normal deviates > 10 deg from cup axis"
+   ]
+  }
+ },
+ {
+  "t": 188.30834,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 189.05834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "bearing",
+   "reasons": [
+    "bearing surface under the cup is not sealable (ribbed/finned)"
+   ]
+  }
+ },
+ {
+  "t": 189.35834,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 190.05834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "bearing",
+   "reasons": [
+    "bearing surface under the cup is not sealable (ribbed/finned)",
+    "surface normal deviates > 10 deg from cup axis"
+   ]
+  }
+ },
+ {
+  "t": 190.35834,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 191.15834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "bearing",
+   "reasons": [
+    "2/8 rim probes found no surface within 1.5 mm (cup not fully on a flat patch)",
+    "bearing surface under the cup is not sealable (ribbed/finned)",
+    "surface normal deviates > 10 deg from cup axis"
+   ]
+  }
+ },
+ {
+  "t": 191.45834,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 192.74168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_ring_press",
+  "to_tool": "D_bore_grip"
+ },
+ {
+  "t": 201.37501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 202.37501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bore_grip",
+  "name": "bore_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/bore_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 202.37501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_ring_press",
+  "to_tool": "D_bore_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 206.27501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bore_grip"
+ },
+ {
+  "t": 237.57501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_bore_grip",
+  "to_tool": "D_ring_press"
+ },
+ {
+  "t": 245.04168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 246.04168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_bore_grip",
+  "to_tool": "D_ring_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 250.10835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_press"
+ },
+ {
+  "t": 271.54168,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "cover",
+   "reasons": []
+  }
+ },
+ {
+  "t": 271.54168,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_48",
+  "check": {
+   "target": "cover",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 282.24168,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "cover",
+  "drift_mm": 4.45
+ },
+ {
+  "t": 282.24168,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "cover",
+  "joint": "/World/SuctionJoint_48"
+ },
+ {
+  "t": 282.45835,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 283.60835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_ring_press",
+  "to_tool": "D_slot_driver"
+ },
+ {
+  "t": 290.64168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 291.64168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_ring_press",
+  "to_tool": "D_slot_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 295.77502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slot_driver"
+ },
+ {
+  "t": 387.00002,
+  "frame": 0,
+  "kind": "cover_clamp_engaged",
+  "phase": "program",
+  "screws_deg": [
+   -0.3,
+   28.5
+  ],
+  "seat": {
+   "lat_mm": 0.286,
+   "dz_mm": 0.0,
+   "tilt_deg": 0.0,
+   "dyaw_deg": 0.971
+  },
+  "label": "declared: cover seated and both screws tightened to their seat"
+ }
+]

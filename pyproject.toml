@@ -1,0 +1,27 @@
+[project]
+name = "robodiy"
+version = "0.2.0"
+description = "RoboDIY Exam: a benchmark for AI agents that design, 3D-print and use their own robot tools"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+harbor = ["harbor==0.28.0"]
+media = ["huggingface_hub>=0.34"]
+
+[project.urls]
+Homepage = "https://robodiy-exam.github.io"
+Repository = "https://github.com/RoboDIY-Exam/RoboDIY-Exam"
+Media = "https://huggingface.co/datasets/RoboDIY-Exam/RoboDIY-Exam-media"
+
+[project.scripts]
+robodiy = "robodiy.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["robodiy"]

@@ -1,0 +1,20 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.125,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 209.2583,
+ "n_actions": 224,
+ "n_looks": 2,
+ "prints": 1,
+ "tool_swaps": 1,
+ "wall_s": 985.4,
+ "stages_ok": [
+  "vent plug opened"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

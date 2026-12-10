@@ -1,0 +1,131 @@
+[
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket13"
+ },
+ {
+  "t": 15.84167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 16.84167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket13",
+  "name": "socket13",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket13/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 16.84167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket13",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 21.525,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket13"
+ },
+ {
+  "t": 34.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 796.72,
+  "stopped_by": "force",
+  "lag_mm": 3.02,
+  "held": [],
+  "remaining_mm": 6.02
+ },
+ {
+  "t": 36.29167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.53,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 0.54
+ },
+ {
+  "t": 37.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.73,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 0.92
+ },
+ {
+  "t": 44.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket13",
+  "to_tool": "D_socket13_lead"
+ },
+ {
+  "t": 50.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 51.975,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket13_lead",
+  "name": "socket13_lead",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket13_lead/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 51.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket13",
+  "to_tool": "D_socket13_lead",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 56.70834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket13_lead"
+ }
+]

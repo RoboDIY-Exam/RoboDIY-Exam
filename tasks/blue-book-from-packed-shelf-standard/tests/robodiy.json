@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/blue-book-from-packed-shelf-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "blue book pulled out",
+  "out of the shelf",
+  "on the desk",
+  "lying flat",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   2.6,
+   3.95
+  ],
+  "y": [
+   -4.4,
+   -2.7
+  ],
+  "z": [
+   0.73,
+   1.5
+  ]
+ },
+ "platform": "0.4.0"
+}

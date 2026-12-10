@@ -1,0 +1,51 @@
+{
+ "sock13": {
+  "id": "D:sock13",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 52.659,
+   "mass_kg": 0.0532,
+   "bbox_mm": [
+    [
+     -21.0,
+     -22.0,
+     0.0
+    ],
+    [
+     21.0,
+     22.0,
+     105.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    39.893
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.7933e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     5.748e-05,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     6.023e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 230.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

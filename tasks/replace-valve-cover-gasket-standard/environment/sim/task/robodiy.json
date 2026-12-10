@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/replace-valve-cover-gasket-standard",
+ "mode": "standard",
+ "public_seed": 13,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "screws loosened",
+  "old gasket in the bin",
+  "new gasket seated",
+  "cover closed",
+  "screws tight",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.8,
+   1.5
+  ]
+ },
+ "platform": "0.4.0"
+}

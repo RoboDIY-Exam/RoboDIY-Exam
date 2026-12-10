@@ -1,0 +1,39 @@
+name: Result submission
+description: Submit your agent to be run on RoboDIY Exam's hidden scenes.
+title: "Result: "
+labels: ["result submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your agent operates the robot in a live episode, so we run your configuration ourselves on the hidden scenes of every task, in both modes. See [docs/running.md](https://github.com/RoboDIY-Exam/RoboDIY-Exam/blob/main/docs/running.md).
+  - type: input
+    id: entrant
+    attributes:
+      label: Agent / harness and model
+      placeholder: Codex CLI 0.174.0 + GPT-6.2 Astra (reasoning high)
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Versions and settings
+      description: RoboDIY Exam commit and platform version, Harbor version, agent kwargs, anything that differs from an official configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: jobs
+    attributes:
+      label: Configuration and job folders
+      description: The Harbor configuration we should run (agent, model, kwargs), and a link to your zipped job folders on the public scenes (jobs/<job>/).
+    validations:
+      required: true
+  - type: textarea
+    id: public
+    attributes:
+      label: Your numbers on the public scenes
+      description: The output of `robodiy report jobs/<job>`.
+  - type: input
+    id: contact
+    attributes:
+      label: Name and affiliation
