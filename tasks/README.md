@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 35 tasks
+## 36 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -32,6 +32,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
 | [replace-the-blown-blade-fuse](replace-the-blown-blade-fuse-standard/README.md) | Replace the blown blade fuse | electronics | ×1 | the force it takes to pull the blown fuse out (15-35 N) | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [reset-button-in-a-pinhole](reset-button-in-a-pinhole-standard/README.md) | Reset the router through the pinhole | electronics | ×1 | how deep the reset button sits in the pinhole (6-14 mm) | Yunbei Zhang |
 | [ring-out-of-sink-drain](ring-out-of-sink-drain-standard/README.md) | Ring out of the sink drain | home | ×1 | the drain pipe's depth (88-100 mm); where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported); the ring's mass and friction | Yunbei Zhang |
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
 | [serve-pizza-under-warming-dome](serve-pizza-under-warming-dome-standard/README.md) | Serve the pizza under a warming dome | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.4-3.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
@@ -52,4 +53,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 35 |
+| Yunbei Zhang | 36 |
