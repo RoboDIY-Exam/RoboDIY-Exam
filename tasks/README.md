@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 30 tasks
+## 31 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [stir-bar-from-graduated-cylinder](stir-bar-from-graduated-cylinder-standard/README.md) | Stir bar from a graduated cylinder | lab | ×1 |  | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
+| [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [turn-the-steak-over](turn-the-steak-over-standard/README.md) | Turn the steak over | home | ×1 | none beyond the scene: the skillet's and the steak's places differ | Yunbei Zhang |
 | [tv-remote-under-the-sofa](tv-remote-under-the-sofa-standard/README.md) | TV remote under the sofa | home | ×1 | where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out | Yunbei Zhang |
 | [valve-service-with-vent-plug](valve-service-with-vent-plug-standard/README.md) | Valve service: vent plug, gasket and cover | industrial | ×4 | vent plug thread hand (right or left); each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); friction torques (screws 0.35-0.60 N m, vent plug 1.6-3.0 N m) | Yunbei Zhang |
@@ -47,4 +48,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 30 |
+| Yunbei Zhang | 31 |

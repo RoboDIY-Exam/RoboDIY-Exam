@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/tofu-into-the-pan-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1200.0,
+ "stages": [
+  "pan oiled",
+  "tofu lifted",
+  "tofu in the pan",
+  "done"
+ ],
+ "simulator": "omnigibson",
+ "workspace_bounds": {
+  "x": [
+   3.05,
+   4.45
+  ],
+  "y": [
+   15.65,
+   17.65
+  ],
+  "z": [
+   0.875,
+   1.6
+  ]
+ },
+ "platform": "0.4.0"
+}
