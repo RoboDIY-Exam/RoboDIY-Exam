@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 53 tasks
+## 54 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [open-jar-with-two-arms](open-jar-with-two-arms-standard/README.md) | Open the jar with two arms | kitchen | ×1 | the lid's friction torque (1.4-2.4 N m) | Yunbei Zhang |
 | [open-the-paint-can](open-the-paint-can-standard/README.md) | Open the paint can | home | ×1 | the press fit: the number (3-5), places and strength (15-25 N each) of the lid's snap spots | Yunbei Zhang |
 | [open-the-pickle-jar](open-the-pickle-jar-standard/README.md) | Open the pickle jar | home | ×1 | the thread's friction torque (4.6-5.4 N m); the unlock angle (92-100 deg); whether the lid is greasy (mu 0.3) or clean (mu 1.0); the jar's mass | Yunbei Zhang |
+| [petri-dish-lid-off](petri-dish-lid-off-standard/README.md) | Take the lid off the petri dish | lab | ×1 | how hard the lid sticks to the dish, pulled (8-14 N beyond its weight); how hard it sticks, turned (35-55 mN m) | Yunbei Zhang |
 | [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [plate-from-the-packed-rack](plate-from-the-packed-rack-standard/README.md) | Take the blue-rimmed plate from the packed rack | kitchen | ×1 | how snugly the blue-rimmed plate sits in its slot (2-5 N) | Yunbei Zhang |
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
@@ -70,4 +71,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 53 |
+| Yunbei Zhang | 54 |
