@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 50 tasks
+## 51 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -27,6 +27,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
+| [loosen-nut-in-counterbore](loosen-nut-in-counterbore-standard/README.md) | Loosen the nut in the counterbore | industrial | ×1 | which way the nut loosens (its thread hand); the nut's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
 | [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
@@ -67,4 +68,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 50 |
+| Yunbei Zhang | 51 |
