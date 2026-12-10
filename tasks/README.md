@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 37 tasks
+## 38 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -35,6 +35,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [reset-button-in-a-pinhole](reset-button-in-a-pinhole-standard/README.md) | Reset the router through the pinhole | electronics | ×1 | how deep the reset button sits in the pinhole (6-14 mm) | Yunbei Zhang |
 | [ring-out-of-sink-drain](ring-out-of-sink-drain-standard/README.md) | Ring out of the sink drain | home | ×1 | the drain pipe's depth (88-100 mm); where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported); the ring's mass and friction | Yunbei Zhang |
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
+| [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [serve-pizza-under-warming-dome](serve-pizza-under-warming-dome-standard/README.md) | Serve the pizza under a warming dome | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.4-3.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×2 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (3.5-8 N) | Yunbei Zhang |
 | [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
@@ -54,4 +55,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 37 |
+| Yunbei Zhang | 38 |
