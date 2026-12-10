@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 49 tasks
+## 50 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -53,6 +53,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stir-salad-in-deep-bowl](stir-salad-in-deep-bowl-standard/README.md) | Stir the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
 | [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
+| [tube-from-the-full-rack](tube-from-the-full-rack-standard/README.md) | Take the red-capped tube from the full rack | lab | ×1 | how snugly the red-capped tube sits in its well (1.5-4 N) | Yunbei Zhang |
 | [turn-the-steak-over](turn-the-steak-over-standard/README.md) | Turn the steak over | home | ×1 | none beyond the scene: the skillet's and the steak's places differ | Yunbei Zhang |
 | [tv-remote-under-the-sofa](tv-remote-under-the-sofa-standard/README.md) | TV remote under the sofa | home | ×1 | where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out | Yunbei Zhang |
 | [uncap-the-sample-tube](uncap-the-sample-tube-standard/README.md) | Uncap the sample tube with two arms | lab | ×2 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
@@ -66,4 +67,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 49 |
+| Yunbei Zhang | 50 |
