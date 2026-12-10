@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 56 tasks
+## 57 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [olives-from-the-stoneware-jar](olives-from-the-stoneware-jar-standard/README.md) | Olives from the stoneware jar | home | ×1 | the jar neck's inner diameter (38-44 mm); the olives' friction (mu 0.08-0.13); where the olives lie inside the opaque jar | Yunbei Zhang |
 | [open-jar-with-two-arms](open-jar-with-two-arms-standard/README.md) | Open the jar with two arms | kitchen | ×1 | the lid's friction torque (1.4-2.4 N m) | Yunbei Zhang |
+| [open-the-child-locked-cabinet](open-the-child-locked-cabinet-standard/README.md) | Open the child-locked cabinet | home | ×1 | how far the latch tab must be pressed (3-6 mm); the tab spring's stiffness (1.0-1.5 N/mm) | Yunbei Zhang |
 | [open-the-paint-can](open-the-paint-can-standard/README.md) | Open the paint can | home | ×1 | the press fit: the number (3-5), places and strength (15-25 N each) of the lid's snap spots | Yunbei Zhang |
 | [open-the-pickle-jar](open-the-pickle-jar-standard/README.md) | Open the pickle jar | home | ×1 | the thread's friction torque (4.6-5.4 N m); the unlock angle (92-100 deg); whether the lid is greasy (mu 0.3) or clean (mu 1.0); the jar's mass | Yunbei Zhang |
 | [petri-dish-lid-off](petri-dish-lid-off-standard/README.md) | Take the lid off the petri dish | lab | ×1 | how hard the lid sticks to the dish, pulled (8-14 N beyond its weight); how hard it sticks, turned (35-55 mN m) | Yunbei Zhang |
@@ -73,4 +74,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 56 |
+| Yunbei Zhang | 57 |
