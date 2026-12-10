@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 43 tasks
+## 44 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
 | [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
+| [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [olives-from-the-stoneware-jar](olives-from-the-stoneware-jar-standard/README.md) | Olives from the stoneware jar | home | ×1 | the jar neck's inner diameter (38-44 mm); the olives' friction (mu 0.08-0.13); where the olives lie inside the opaque jar | Yunbei Zhang |
@@ -60,4 +61,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 43 |
+| Yunbei Zhang | 44 |
