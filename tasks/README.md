@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 95 tasks
+## 96 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -83,6 +83,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [seedling-from-the-cell-tray](seedling-from-the-cell-tray-standard/README.md) | Seedling from the cell tray | home | ×1 | how hard the marked seedling's roots hold its plug in the cell (3-6 N pushed up from below) | Yunbei Zhang |
 | [serve-pizza-under-warming-dome](serve-pizza-under-warming-dome-standard/README.md) | Serve the pizza under a warming dome | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.4-3.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [set-the-dip-switches](set-the-dip-switches-standard/README.md) | Set the DIP switches | electronics | ×1 | how deep the knobs' tops sit below the top face (2-3 mm); how hard each knob snaps over (detent 1.5-3.5 N) | Yunbei Zhang |
+| [slide-under-the-stage-clips](slide-under-the-stage-clips-standard/README.md) | Slide under the stage clips | lab | ×1 | how hard the stage clips press (their springy tips' stiffness, 2-5 N/mm) | Yunbei Zhang |
 | [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×2 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (3.5-8 N) | Yunbei Zhang |
 | [spoon-out-of-the-carafe](spoon-out-of-the-carafe-standard/README.md) | Spoon out of the carafe | kitchen | ×1 | which way the spoon leans inside the carafe (it can lean any way round) | Yunbei Zhang |
 | [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
@@ -112,4 +113,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 95 |
+| Yunbei Zhang | 96 |
