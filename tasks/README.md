@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 67 tasks
+## 68 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -50,6 +50,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [pull-bushing-with-two-arms](pull-bushing-with-two-arms-standard/README.md) | Pull the bushing with two arms | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 30-45 N; the hub weighs 4.4 N) | Yunbei Zhang |
 | [pulley-off-the-shaft](pulley-off-the-shaft-standard/README.md) | Pull the pulley off the shaft | industrial | ×1 | how hard the pulley is pressed on (50-75 N on top of its weight) | Yunbei Zhang |
+| [punch-pin-with-two-arms](punch-pin-with-two-arms-standard/README.md) | Punch the pin with two arms | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 12-20 N; the block weighs 4.7 N) | Yunbei Zhang |
 | [ram-stick-out-of-slot](ram-stick-out-of-slot-standard/README.md) | Take the memory module out of its slot | electronics | ×1 | how far both latch levers must open (12-20 deg); the levers' spring stiffness | Yunbei Zhang |
 | [refit-keyed-control-box](refit-keyed-control-box-standard/README.md) | Refit a control box | electronics | ×2 | paper label spot on the old mounting plate; paper label spot on the new mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
@@ -84,4 +85,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 67 |
+| Yunbei Zhang | 68 |
