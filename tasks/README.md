@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 100 tasks
+## 101 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -48,6 +48,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [muffin-tray-from-the-oven](muffin-tray-from-the-oven-standard/README.md) | Muffin tray from the oven | kitchen | ×1 | how hard the baked-on grease holds the tray on the rack while it slides (6-14 N on top of its friction) | Yunbei Zhang |
+| [nut-into-the-hex-pocket](nut-into-the-hex-pocket-standard/README.md) | Nut into the hex pocket | industrial | ×1 | how the hex pocket is turned (0-60 deg) | Yunbei Zhang |
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [olives-from-the-stoneware-jar](olives-from-the-stoneware-jar-standard/README.md) | Olives from the stoneware jar | home | ×1 | the jar neck's inner diameter (38-44 mm); the olives' friction (mu 0.08-0.13); where the olives lie inside the opaque jar | Yunbei Zhang |
 | [open-can-with-two-arms](open-can-with-two-arms-standard/README.md) | Open the can with two arms | kitchen | ×1 | how hard the lid's score holds (0.25-0.38 N m at the rivet) | Yunbei Zhang |
@@ -117,4 +118,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 100 |
+| Yunbei Zhang | 101 |
