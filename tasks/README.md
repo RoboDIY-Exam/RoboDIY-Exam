@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 60 tasks
+## 61 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [olives-from-the-stoneware-jar](olives-from-the-stoneware-jar-standard/README.md) | Olives from the stoneware jar | home | ×1 | the jar neck's inner diameter (38-44 mm); the olives' friction (mu 0.08-0.13); where the olives lie inside the opaque jar | Yunbei Zhang |
+| [open-can-with-two-arms](open-can-with-two-arms-standard/README.md) | Open the can with two arms | kitchen | ×1 | how hard the lid's score holds (0.25-0.38 N m at the rivet) | Yunbei Zhang |
 | [open-jar-with-two-arms](open-jar-with-two-arms-standard/README.md) | Open the jar with two arms | kitchen | ×1 | the lid's friction torque (1.4-2.4 N m) | Yunbei Zhang |
 | [open-the-child-locked-cabinet](open-the-child-locked-cabinet-standard/README.md) | Open the child-locked cabinet | home | ×1 | how far the latch tab must be pressed (3-6 mm); the tab spring's stiffness (1.0-1.5 N/mm) | Yunbei Zhang |
 | [open-the-paint-can](open-the-paint-can-standard/README.md) | Open the paint can | home | ×1 | the press fit: the number (3-5), places and strength (15-25 N each) of the lid's snap spots | Yunbei Zhang |
@@ -77,4 +78,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 60 |
+| Yunbei Zhang | 61 |
