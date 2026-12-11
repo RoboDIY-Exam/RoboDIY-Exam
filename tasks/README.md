@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 93 tasks
+## 94 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -99,6 +99,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [uncap-the-sample-tube](uncap-the-sample-tube-standard/README.md) | Uncap the sample tube with two arms | lab | ×2 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [unlock-and-open-cash-box](unlock-and-open-cash-box-standard/README.md) | Unlock and open the cash box | home | ×1 | which way the key unlocks; the key's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [unplug-charger-behind-the-desk](unplug-charger-behind-the-desk-standard/README.md) | Unplug the charger behind the desk | home | ×1 | the force it takes to pull the charger out of the socket (20-30 N) | Yunbei Zhang |
+| [unplug-the-network-cable](unplug-the-network-cable-standard/README.md) | Unplug the network cable | electronics | ×1 | how hard the jack grips the plug once its latch is pressed (12-22 N) | Yunbei Zhang |
 | [valve-service-with-vent-plug](valve-service-with-vent-plug-standard/README.md) | Valve service: vent plug, gasket and cover | industrial | ×4 | vent plug thread hand (right or left); each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); friction torques (screws 0.35-0.60 N m, vent plug 1.6-3.0 N m) | Yunbei Zhang |
 | [weight-onto-the-balance-pan](weight-onto-the-balance-pan-standard/README.md) | Weight onto the balance pan | lab | ×1 | how hard the draft shield's lid slides (3-8 N) | Yunbei Zhang |
 | [wing-nut-in-a-recess](wing-nut-in-a-recess-standard/README.md) | Wing nut in a recess | industrial | ×1 | which way the wing nut undoes (its thread hand); the wing nut's friction torque (0.8-1.2 N m) | Yunbei Zhang |
@@ -110,4 +111,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 93 |
+| Yunbei Zhang | 94 |
