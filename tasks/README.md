@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 83 tasks
+## 84 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [open-jar-with-two-arms](open-jar-with-two-arms-standard/README.md) | Open the jar with two arms | kitchen | ×1 | the lid's friction torque (1.4-2.4 N m) | Yunbei Zhang |
 | [open-the-child-locked-cabinet](open-the-child-locked-cabinet-standard/README.md) | Open the child-locked cabinet | home | ×1 | how far the latch tab must be pressed (3-6 mm); the tab spring's stiffness (1.0-1.5 N/mm) | Yunbei Zhang |
 | [open-the-paint-can](open-the-paint-can-standard/README.md) | Open the paint can | home | ×1 | the press fit: the number (3-5), places and strength (15-25 N each) of the lid's snap spots | Yunbei Zhang |
+| [open-the-panel-fuse-holder](open-the-panel-fuse-holder-standard/README.md) | Open the panel fuse holder | electronics | ×1 | how stiff the cap's push spring is (2-4 N per mm); how hard the cap turns on its bayonet (0.08-0.15 N m) | Yunbei Zhang |
 | [open-the-pickle-jar](open-the-pickle-jar-standard/README.md) | Open the pickle jar | home | ×1 | the thread's friction torque (4.6-5.4 N m); the unlock angle (92-100 deg); whether the lid is greasy (mu 0.3) or clean (mu 1.0); the jar's mass | Yunbei Zhang |
 | [open-the-snap-cap-tube](open-the-snap-cap-tube-standard/README.md) | Open the snap-cap tube | lab | ×1 | how hard the red lid's latch holds (2-5 N pushed up at the tab) | Yunbei Zhang |
 | [orange-egg-into-the-tray](orange-egg-into-the-tray-standard/README.md) | Orange egg into the tray | kitchen | ×1 | how hard the orange egg can be squeezed before its shell cracks (12-20 N, all robot/tool contacts together) | Yunbei Zhang |
@@ -100,4 +101,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 83 |
+| Yunbei Zhang | 84 |

@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/open-the-panel-fuse-holder-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 500.0,
+ "stages": [
+  "cap pushed in",
+  "cap turned",
+  "cap out",
+  "cap in the tray",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.775,
+   1.53
+  ]
+ },
+ "platform": "0.4.0"
+}
