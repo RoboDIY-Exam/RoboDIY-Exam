@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 86 tasks
+## 87 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -55,6 +55,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [petri-dish-lid-off](petri-dish-lid-off-standard/README.md) | Take the lid off the petri dish | lab | ×1 | how hard the lid sticks to the dish, pulled (8-14 N beyond its weight); how hard it sticks, turned (35-55 mN m) | Yunbei Zhang |
 | [phone-back-cover-off](phone-back-cover-off-standard/README.md) | Pry the back cover off the phone | electronics | ×1 | the snap clips: how many pairs (3-4), where along the phone and how strong each (15-22 N) | Yunbei Zhang |
 | [picture-onto-the-nail](picture-onto-the-nail-standard/README.md) | Picture onto the nail | home | ×1 | how high the nail is (300-360 mm above the desk) | Yunbei Zhang |
+| [pin-the-extended-table](pin-the-extended-table-standard/README.md) | Pin the extended table | industrial | ×1 | how hard the extension's spring pulls it in (30-50 N at the stop mark) | Yunbei Zhang |
 | [pizza-onto-the-board](pizza-onto-the-board-standard/README.md) | Pizza onto the board | kitchen | ×1 | the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [plate-from-the-packed-rack](plate-from-the-packed-rack-standard/README.md) | Take the blue-rimmed plate from the packed rack | kitchen | ×1 | how snugly the blue-rimmed plate sits in its slot (2-5 N) | Yunbei Zhang |
@@ -103,4 +104,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 86 |
+| Yunbei Zhang | 87 |
