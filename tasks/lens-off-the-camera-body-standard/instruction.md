@@ -1,0 +1,102 @@
+# Lens off the camera body
+
+You operate two simulated Franka Panda arms in a live episode: you drive them yourself, request by request, and you
+design their tools yourself. A 3D printer at each arm's tool station prints your designs and the station mounts them on
+that arm. Everything you do happens in the scene that is graded: there are no resets.
+
+## The task
+
+Take the lens off the camera body and stand it, mount down, on the lens pad.
+
+Two robot arms stand side by side on an electronics service bench in a maintenance bay (Isaac Sim 5.1, PhysX: real
+contacts, gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
+`use_arm left` selects the arm that the following requests drive (the right arm at the start); the other arm keeps its
+last pose and keeps squeezing whatever its jaws hold. The two arms are real bodies: keep them out of each other's way.
+
+- In front of the arms, between them, a mirrorless camera body (95 × 135 × 70 mm) lies on its back on a foam cradle;
+  neither moves. Its top is 90 mm above the bench. A lens (a mount flange 58 mm across and 6 mm tall under a barrel
+  62 mm across and 80 mm long; 0.4 kg) stands on its mount, front up, inside a 3 mm metal ring.
+- The lens is locked on its bayonet. It turns only counter-clockwise (seen from above), and only while the release
+  button beside the mount is held down at least 2 mm; once it has turned 8° the button can be let go. At 60° it stops,
+  and from 58° it lifts off. How hard it turns is not reported.
+- The release button (5.6 mm across) sits 4 mm down a square hole 8 mm wide in the body's top, 50 mm from the lens's
+  axis toward the left arm (+y). It goes down 3 mm against a spring; how stiff the spring is is not reported. Pressing
+  it harder than 25 N damages it.
+- In front of the right arm a cork lens pad stands on the bench: a disc 100 mm across and 3 mm thick with a rim 6 mm
+  high round a pocket 72 mm across.
+- Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the bench. Both
+  arms start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or
+  has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The
+  prints of both arms count toward one limit; a design used on both arms is printed twice.
+
+Success is judged on the episode:
+
+- **Lens on the pad:** at the end the lens stands on the pad, mount down: its middle within 8 mm of the pad's middle,
+  its underside within 3 mm of the pad's floor, tilted less than 10°.
+- **Button not forced:** the robots and their tools never press on the release button with more than 25 N (the median
+  over any 0.1 s of the 30 Hz contact log, all their contacts on it summed).
+- **Released and still:** for at least the last 1 s of the episode the lens is on the pad, nothing of either arm or its
+  tool touches it, and it is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
+- **Nothing dropped:** the lens never touches the bench or the floor.
+
+None of these conditions holds at the start (the lens is on the body).
+
+What differs from scene to scene: where the camera and the pad are, how hard the lens turns and how stiff the button's
+spring is (both hidden: they are not reported in either mode).
+
+Conventions:
+
+- Units: metres, seconds, degrees. World frame: z up; the bench top is at z = 0.80; the right arm's base is at
+  (0, −0.32, 0.812) and the left arm's at (0, +0.32, 0.812), each on a riser plate. Quaternions are (w, x, y, z).
+- `observe` reports the active arm in its usual fields (joints, TCP, hand pose, jaw opening, tool, wrist force/torque)
+  and both arms under `arms` (`right`, `left`); `arm` names the active one. In the contact names, the left arm's links
+  and tools are `robot:L.<link>` and `tool:L.<tool>`. Each hand carries a wrist camera: `wrist` (right) and
+  `wrist_left`.
+- `move_hand` moves the working point (TCP) of the active arm's mounted tool: for the stock fingers the centre between
+  the pads, for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's
+  axis). The tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; at
+  `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
+  yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
+  leans the tool's lower end toward (cos ψ, sin ψ, 0).
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
+  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
+  limited by the arm's joint ranges.
+- Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
+  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
+  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  limit; stopped by something while opening, they push outward the same way.
+- A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
+  it from above pointing down, its long axis along world x, with the jaws fully open. A tool that does not fit inside
+  that opening with the jaws open, or that reaches more than about 240 mm below the wrist flange, touches the box.
+
+## How you control the robot
+
+The robot is a service of this episode. In your shell, `./robot <command>` sends one request and prints the reply
+(`./robot --help`); in Python, `robot_client.connect()` returns an object with the same methods (`api_reference.md`),
+and `python3 run_program.py my_program.py` runs a program `run(api)` that uses them. The simulation advances only while
+a request runs: between requests the world stands still, however long you think.
+
+- Sensing: `./robot observe` returns the joint angles, the tool's working point (TCP), the jaw opening, the mounted
+  tool and the wrist force/torque. `./robot look` saves images, depth images, intrinsics and poses of the cameras
+  (the fixed cameras of the cell and `wrist`, on the hand; `./robot spec` lists them). The poses and sizes of the objects are not reported: find them with the cameras, the depth images and touch.
+- Acting: `./robot move_hand X Y Z` moves the TCP in a straight line (`--stop N`: a guarded move that stops when the
+  tool touches something with more than N newtons); `move_joints`, `set_jaws`, `set_vacuum`, `wait`.
+- Tools: `./robot request_tool T00` mounts the stock fingers; `./robot request_tool D:<name>` uploads
+  `designs/<name>/`, has the station print it (the first time) and mounts it. A print can take 15 minutes of wall
+  time: give the command a long timeout. If a command is cut off, its request still completes, and the next request
+  waits for it.
+  `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
+  design a tool.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
+  still for 2 s, and the state it ends in is judged.
+
+## Rules
+
+- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
+  simulated time.
+- Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
+
+## Time limit
+
+90 minutes of wall-clock time from the start of your session.
