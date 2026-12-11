@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 71 tasks
+## 72 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -20,6 +20,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [cap-off-the-bottle](cap-off-the-bottle-standard/README.md) | Cap off the bottle | kitchen | ×1 | the pull at which the crimp lets go (40-60 N) | Yunbei Zhang |
 | [cat-toy-behind-the-fridge](cat-toy-behind-the-fridge-standard/README.md) | Cat toy behind the fridge | home | ×1 | how deep the toy lies behind the fridge (90-140 mm) and so where the water line is: neither is reported | Yunbei Zhang |
 | [chip-out-of-the-socket](chip-out-of-the-socket-standard/README.md) | Pull the chip out of its socket | electronics | ×1 | how hard the pins grip the socket (pull-out force 10-20 N) | Yunbei Zhang |
+| [circlip-off-the-shaft](circlip-off-the-shaft-standard/README.md) | Circlip off the shaft | industrial | ×1 | how hard the circlip's lugs spring back (20-35 N at the spread that frees the ring) | Yunbei Zhang |
 | [clean-the-tube-inside](clean-the-tube-inside-standard/README.md) | Brush the inside of the test tube | lab | ×1 | how wide the bore is (12-14 mm); where along the tube the residue band lies (15-80 mm below the rim) | Yunbei Zhang |
 | [cook-tofu-then-cover-pan](cook-tofu-then-cover-pan-standard/README.md) | Tofu dinner | kitchen | ×3 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.3-17.0 kPa); the bump: 2-8 s after the tofu rests in the pan, toward -x +-25 deg, 30-50 mm | Yunbei Zhang |
 | [coverslip-off-the-slide](coverslip-off-the-slide-standard/README.md) | Lift the coverslip off the slide | lab | ×1 | how hard the water film holds the coverslip (lift-off force 0.4-1.2 N) | Yunbei Zhang |
@@ -88,4 +89,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 71 |
+| Yunbei Zhang | 72 |
