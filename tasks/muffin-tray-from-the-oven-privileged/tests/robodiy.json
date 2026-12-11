@@ -1,0 +1,27 @@
+{
+ "task": "robodiy-exam/muffin-tray-from-the-oven-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 400.0,
+ "stages": [
+  "tray moving",
+  "tray half out",
+  "tray out of the oven",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   1.0
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}
