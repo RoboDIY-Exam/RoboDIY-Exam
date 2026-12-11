@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 91 tasks
+## 92 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -26,6 +26,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [cook-tofu-then-cover-pan](cook-tofu-then-cover-pan-standard/README.md) | Tofu dinner | kitchen | ×3 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.3-17.0 kPa); the bump: 2-8 s after the tofu rests in the pan, toward -x +-25 deg, 30-50 mm | Yunbei Zhang |
 | [cork-out-of-the-bottle](cork-out-of-the-bottle-standard/README.md) | Cork out of the bottle | kitchen | ×1 | how hard the cork grips the glass (12-20 N) | Yunbei Zhang |
 | [coverslip-off-the-slide](coverslip-off-the-slide-standard/README.md) | Lift the coverslip off the slide | lab | ×1 | how hard the water film holds the coverslip (lift-off force 0.4-1.2 N) | Yunbei Zhang |
+| [cpu-into-the-socket](cpu-into-the-socket-standard/README.md) | CPU into the socket | electronics | ×1 | how hard the tray's foam grips the CPU (2-5 N) | Yunbei Zhang |
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Seat the cuvette in the spectrometer | lab | ×1 | how deep the holder is (the seated cuvette's top 4-10 mm below the face) | Yunbei Zhang |
 | [drawer-without-a-handle](drawer-without-a-handle-standard/README.md) | Open the drawer without a handle | home | ×1 | the drawer's break-away force (12-28 N) | Yunbei Zhang |
 | [eject-the-sim-tray](eject-the-sim-tray-standard/README.md) | Eject the SIM tray | electronics | ×1 | how far the eject button must go in before it clicks (0.8-1.6 mm) | Yunbei Zhang |
@@ -108,4 +109,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 91 |
+| Yunbei Zhang | 92 |
