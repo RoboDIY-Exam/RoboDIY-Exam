@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 90 tasks
+## 91 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -35,6 +35,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [flush-dowel-pin-out](flush-dowel-pin-out-standard/README.md) | Flush dowel pin out | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 30-50 N) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [gel-onto-the-transilluminator](gel-onto-the-transilluminator-standard/README.md) | Gel onto the transilluminator | lab | ×1 | how hard the gel sticks to the tray's floor (4-8 N) | Yunbei Zhang |
+| [gpu-out-of-the-slot](gpu-out-of-the-slot-standard/README.md) | GPU out of the slot | electronics | ×1 | how hard the slot grips the graphics card once its latch is pressed (12-20 N) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
@@ -107,4 +108,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 90 |
+| Yunbei Zhang | 91 |
