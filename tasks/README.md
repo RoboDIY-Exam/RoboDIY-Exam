@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 70 tasks
+## 71 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -80,6 +80,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [unlock-and-open-cash-box](unlock-and-open-cash-box-standard/README.md) | Unlock and open the cash box | home | ×1 | which way the key unlocks; the key's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [unplug-charger-behind-the-desk](unplug-charger-behind-the-desk-standard/README.md) | Unplug the charger behind the desk | home | ×1 | the force it takes to pull the charger out of the socket (20-30 N) | Yunbei Zhang |
 | [valve-service-with-vent-plug](valve-service-with-vent-plug-standard/README.md) | Valve service: vent plug, gasket and cover | industrial | ×4 | vent plug thread hand (right or left); each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); friction torques (screws 0.35-0.60 N m, vent plug 1.6-3.0 N m) | Yunbei Zhang |
+| [wing-nut-in-a-recess](wing-nut-in-a-recess-standard/README.md) | Wing nut in a recess | industrial | ×1 | which way the wing nut undoes (its thread hand); the wing nut's friction torque (0.8-1.2 N m) | Yunbei Zhang |
 
 ## Contributors
 
@@ -87,4 +88,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 70 |
+| Yunbei Zhang | 71 |
