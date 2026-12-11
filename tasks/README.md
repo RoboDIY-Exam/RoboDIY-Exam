@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 97 tasks
+## 98 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -89,6 +89,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [stir-bar-from-graduated-cylinder](stir-bar-from-graduated-cylinder-standard/README.md) | Stir bar from a graduated cylinder | lab | ×1 |  | Yunbei Zhang |
 | [stir-salad-in-deep-bowl](stir-salad-in-deep-bowl-standard/README.md) | Stir the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
+| [stockpot-onto-the-trivet](stockpot-onto-the-trivet-standard/README.md) | Stockpot onto the trivet | kitchen | ×1 | the full pot's mass (5.0-5.8 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [stopper-out-of-the-flask](stopper-out-of-the-flask-standard/README.md) | Stopper out of the flask | lab | ×1 | how hard the stopper sticks (0.6-0.9 N m) | Yunbei Zhang |
 | [swap-the-coin-cell](swap-the-coin-cell-standard/README.md) | Swap the coin cell | electronics | ×1 | how hard the holder's spring clip presses a cell (8-14 N) | Yunbei Zhang |
 | [swap-the-flashlight-battery](swap-the-flashlight-battery-standard/README.md) | Swap the flashlight battery | electronics | ×1 | how hard the corrosion holds the dead cell (1.5-4.0 N) | Yunbei Zhang |
@@ -114,4 +115,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 97 |
+| Yunbei Zhang | 98 |
