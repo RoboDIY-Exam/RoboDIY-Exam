@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 94 tasks
+## 95 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -39,6 +39,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [gpu-out-of-the-slot](gpu-out-of-the-slot-standard/README.md) | GPU out of the slot | electronics | ×1 | how hard the slot grips the graphics card once its latch is pressed (12-20 N) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
+| [key-under-the-herb-pot](key-under-the-herb-pot-standard/README.md) | Key under the herb pot | home | ×1 | which of the three herb pots the key is under | Yunbei Zhang |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
 | [lift-the-dewar-lid](lift-the-dewar-lid-standard/README.md) | Lift the dewar lid | lab | ×1 | how heavy the lid is (0.6-1.0 kg); how hard its seal holds it down (6-14 N more) | Yunbei Zhang |
 | [loosen-nut-in-counterbore](loosen-nut-in-counterbore-standard/README.md) | Loosen the nut in the counterbore | industrial | ×1 | which way the nut loosens (its thread hand); the nut's friction torque (0.15-0.35 N m) | Yunbei Zhang |
@@ -111,4 +112,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 94 |
+| Yunbei Zhang | 95 |
