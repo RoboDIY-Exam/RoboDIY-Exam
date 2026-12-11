@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 92 tasks
+## 93 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -89,6 +89,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stir-salad-in-deep-bowl](stir-salad-in-deep-bowl-standard/README.md) | Stir the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [stopper-out-of-the-flask](stopper-out-of-the-flask-standard/README.md) | Stopper out of the flask | lab | ×1 | how hard the stopper sticks (0.6-0.9 N m) | Yunbei Zhang |
 | [swap-the-coin-cell](swap-the-coin-cell-standard/README.md) | Swap the coin cell | electronics | ×1 | how hard the holder's spring clip presses a cell (8-14 N) | Yunbei Zhang |
+| [the-full-cryo-box](the-full-cryo-box-standard/README.md) | The full cryo box | lab | ×1 | which of the three cryo boxes holds the samples (0.50-0.62 kg; the empty ones 0.13-0.16 kg) | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
 | [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [tube-from-the-full-rack](tube-from-the-full-rack-standard/README.md) | Take the red-capped tube from the full rack | lab | ×1 | how snugly the red-capped tube sits in its well (1.5-4 N) | Yunbei Zhang |
@@ -109,4 +110,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 92 |
+| Yunbei Zhang | 93 |
