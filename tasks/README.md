@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 65 tasks
+## 66 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -27,6 +27,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [fetch-remote-despite-the-cat](fetch-remote-despite-the-cat-standard/README.md) | Fetch the remote despite the cat | home | ×1 | when the cat bats the remote back (1-5 s after it first came out, once the tool is clear of it); how deep it bats it back (its centre 110-125 mm behind the front edge) | Yunbei Zhang |
 | [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
+| [flush-dowel-pin-out](flush-dowel-pin-out-standard/README.md) | Flush dowel pin out | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 30-50 N) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
@@ -82,4 +83,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 65 |
+| Yunbei Zhang | 66 |
