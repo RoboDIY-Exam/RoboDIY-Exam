@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 98 tasks
+## 100 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -27,6 +27,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [cork-out-of-the-bottle](cork-out-of-the-bottle-standard/README.md) | Cork out of the bottle | kitchen | ×1 | how hard the cork grips the glass (12-20 N) | Yunbei Zhang |
 | [coverslip-off-the-slide](coverslip-off-the-slide-standard/README.md) | Lift the coverslip off the slide | lab | ×1 | how hard the water film holds the coverslip (lift-off force 0.4-1.2 N) | Yunbei Zhang |
 | [cpu-into-the-socket](cpu-into-the-socket-standard/README.md) | CPU into the socket | electronics | ×1 | how hard the tray's foam grips the CPU (2-5 N) | Yunbei Zhang |
+| [crucible-out-of-the-furnace](crucible-out-of-the-furnace-standard/README.md) | Crucible out of the furnace | lab | ×1 | how deep the furnace's well is (its floor 120-150 mm below the top) | Yunbei Zhang |
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Seat the cuvette in the spectrometer | lab | ×1 | how deep the holder is (the seated cuvette's top 4-10 mm below the face) | Yunbei Zhang |
 | [drawer-without-a-handle](drawer-without-a-handle-standard/README.md) | Open the drawer without a handle | home | ×1 | the drawer's break-away force (12-28 N) | Yunbei Zhang |
 | [eject-the-sim-tray](eject-the-sim-tray-standard/README.md) | Eject the SIM tray | electronics | ×1 | how far the eject button must go in before it clicks (0.8-1.6 mm) | Yunbei Zhang |
@@ -93,6 +94,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stopper-out-of-the-flask](stopper-out-of-the-flask-standard/README.md) | Stopper out of the flask | lab | ×1 | how hard the stopper sticks (0.6-0.9 N m) | Yunbei Zhang |
 | [swap-the-coin-cell](swap-the-coin-cell-standard/README.md) | Swap the coin cell | electronics | ×1 | how hard the holder's spring clip presses a cell (8-14 N) | Yunbei Zhang |
 | [swap-the-flashlight-battery](swap-the-flashlight-battery-standard/README.md) | Swap the flashlight battery | electronics | ×1 | how hard the corrosion holds the dead cell (1.5-4.0 N) | Yunbei Zhang |
+| [swap-the-worn-keycap](swap-the-worn-keycap-standard/README.md) | Swap the worn keycap | electronics | ×1 | how hard the stem holds the worn keycap (2.5-4.5 N); how hard the new keycap must be pressed on (4-8 N) | Yunbei Zhang |
 | [the-full-cryo-box](the-full-cryo-box-standard/README.md) | The full cryo box | lab | ×1 | which of the three cryo boxes holds the samples (0.50-0.62 kg; the empty ones 0.13-0.16 kg) | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
 | [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
@@ -115,4 +117,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 98 |
+| Yunbei Zhang | 100 |
