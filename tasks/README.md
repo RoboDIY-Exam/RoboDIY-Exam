@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 61 tasks
+## 62 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -67,6 +67,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [tube-from-the-full-rack](tube-from-the-full-rack-standard/README.md) | Take the red-capped tube from the full rack | lab | ×1 | how snugly the red-capped tube sits in its well (1.5-4 N) | Yunbei Zhang |
 | [turn-the-steak-over](turn-the-steak-over-standard/README.md) | Turn the steak over | home | ×1 | none beyond the scene: the skillet's and the steak's places differ | Yunbei Zhang |
 | [tv-remote-under-the-sofa](tv-remote-under-the-sofa-standard/README.md) | TV remote under the sofa | home | ×1 | where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out | Yunbei Zhang |
+| [uncap-the-crimped-vial](uncap-the-crimped-vial-standard/README.md) | Uncap the crimped vial | lab | ×1 | how hard the crimp holds the cap (30-45 N) | Yunbei Zhang |
 | [uncap-the-sample-tube](uncap-the-sample-tube-standard/README.md) | Uncap the sample tube with two arms | lab | ×2 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [unlock-and-open-cash-box](unlock-and-open-cash-box-standard/README.md) | Unlock and open the cash box | home | ×1 | which way the key unlocks; the key's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [unplug-charger-behind-the-desk](unplug-charger-behind-the-desk-standard/README.md) | Unplug the charger behind the desk | home | ×1 | the force it takes to pull the charger out of the socket (20-30 N) | Yunbei Zhang |
@@ -78,4 +79,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 61 |
+| Yunbei Zhang | 62 |
