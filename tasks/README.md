@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 116 tasks
+## 118 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -34,6 +34,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [drive-out-of-the-bay](drive-out-of-the-bay-standard/README.md) | Drive out of the bay | electronics | ×1 | how hard the sled's latch holds (8-14 N) | Yunbei Zhang |
 | [eject-the-sim-tray](eject-the-sim-tray-standard/README.md) | Eject the SIM tray | electronics | ×1 | how far the eject button must go in before it clicks (0.8-1.6 mm) | Yunbei Zhang |
 | [fetch-remote-despite-the-cat](fetch-remote-despite-the-cat-standard/README.md) | Fetch the remote despite the cat | home | ×1 | when the cat bats the remote back (1-5 s after it first came out, once the tool is clear of it); how deep it bats it back (its centre 110-125 mm behind the front edge) | Yunbei Zhang |
+| [filter-out-of-the-housing](filter-out-of-the-housing-standard/README.md) | Filter out of the housing | industrial | ×1 | how hard the O-ring holds the cartridge (2-4 N) | Yunbei Zhang |
 | [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
 | [flange-onto-the-studs](flange-onto-the-studs-standard/README.md) | Flange onto the studs | industrial | ×1 | how heavy the flange is (0.55-0.70 kg) | Yunbei Zhang |
@@ -73,6 +74,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [phone-back-cover-off](phone-back-cover-off-standard/README.md) | Pry the back cover off the phone | electronics | ×1 | the snap clips: how many pairs (3-4), where along the phone and how strong each (15-22 N) | Yunbei Zhang |
 | [picture-onto-the-nail](picture-onto-the-nail-standard/README.md) | Picture onto the nail | home | ×1 | how high the nail is (300-360 mm above the desk) | Yunbei Zhang |
 | [pin-the-extended-table](pin-the-extended-table-standard/README.md) | Pin the extended table | industrial | ×1 | how hard the extension's spring pulls it in (30-50 N at the stop mark) | Yunbei Zhang |
+| [pipe-onto-the-rack](pipe-onto-the-rack-standard/README.md) | Pipe onto the rack | industrial | ×1 | how heavy the pipe is (3.6-4.2 kg); which end is heavier and how much (its centre of mass up to 80 mm off its middle) | Yunbei Zhang |
 | [pizza-onto-the-board](pizza-onto-the-board-standard/README.md) | Pizza onto the board | kitchen | ×1 | the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [plate-from-the-packed-rack](plate-from-the-packed-rack-standard/README.md) | Take the blue-rimmed plate from the packed rack | kitchen | ×1 | how snugly the blue-rimmed plate sits in its slot (2-5 N) | Yunbei Zhang |
@@ -133,4 +135,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 116 |
+| Yunbei Zhang | 118 |
