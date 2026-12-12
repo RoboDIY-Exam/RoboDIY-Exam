@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 118 tasks
+## 119 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -77,6 +77,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [pipe-onto-the-rack](pipe-onto-the-rack-standard/README.md) | Pipe onto the rack | industrial | ×1 | how heavy the pipe is (3.6-4.2 kg); which end is heavier and how much (its centre of mass up to 80 mm off its middle) | Yunbei Zhang |
 | [pizza-onto-the-board](pizza-onto-the-board-standard/README.md) | Pizza onto the board | kitchen | ×1 | the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [pizza-service-clear-plate-cover](pizza-service-clear-plate-cover-standard/README.md) | Pizza service: clear the board, plate the pizza, cover it | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.1-2.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
+| [plant-pot-onto-the-shelf](plant-pot-onto-the-shelf-standard/README.md) | Plant pot onto the shelf | home | ×1 | how heavy the pot of wet soil is (1.3-1.9 kg) | Yunbei Zhang |
 | [plate-from-the-packed-rack](plate-from-the-packed-rack-standard/README.md) | Take the blue-rimmed plate from the packed rack | kitchen | ×1 | how snugly the blue-rimmed plate sits in its slot (2-5 N) | Yunbei Zhang |
 | [plate-into-the-reader](plate-into-the-reader-standard/README.md) | Plate into the reader | lab | ×1 | how hard the reader's drawer slides (2-5 N) | Yunbei Zhang |
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
@@ -135,4 +136,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 118 |
+| Yunbei Zhang | 119 |
