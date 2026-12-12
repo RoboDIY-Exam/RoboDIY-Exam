@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 109 tasks
+## 111 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -39,6 +39,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [flush-dowel-pin-out](flush-dowel-pin-out-standard/README.md) | Flush dowel pin out | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 30-50 N) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [gel-onto-the-transilluminator](gel-onto-the-transilluminator-standard/README.md) | Gel onto the transilluminator | lab | ×1 | how hard the gel sticks to the tray's floor (4-8 N) | Yunbei Zhang |
+| [glass-into-the-shadow-box](glass-into-the-shadow-box-standard/README.md) | Glass into the shadow box | home | ×1 | how hard the film of cleaning fluid holds the pane (1.5-3.0 N) | Yunbei Zhang |
 | [gpu-out-of-the-slot](gpu-out-of-the-slot-standard/README.md) | GPU out of the slot | electronics | ×1 | how hard the slot grips the graphics card once its latch is pressed (12-20 N) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [infuser-out-of-the-teapot](infuser-out-of-the-teapot-standard/README.md) | Infuser out of the teapot | kitchen | ×1 | how hard the wet leaves stick the infuser down (1.5-3.5 N) | Yunbei Zhang |
@@ -105,6 +106,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [swap-the-flashlight-battery](swap-the-flashlight-battery-standard/README.md) | Swap the flashlight battery | electronics | ×1 | how hard the corrosion holds the dead cell (1.5-4.0 N) | Yunbei Zhang |
 | [swap-the-worn-keycap](swap-the-worn-keycap-standard/README.md) | Swap the worn keycap | electronics | ×1 | how hard the stem holds the worn keycap (2.5-4.5 N); how hard the new keycap must be pressed on (4-8 N) | Yunbei Zhang |
 | [the-full-cryo-box](the-full-cryo-box-standard/README.md) | The full cryo box | lab | ×1 | which of the three cryo boxes holds the samples (0.50-0.62 kg; the empty ones 0.13-0.16 kg) | Yunbei Zhang |
+| [toast-out-of-the-toaster](toast-out-of-the-toaster-standard/README.md) | Toast out of the toaster | kitchen | ×1 | how hard the guard wires hold the slice (0.8-2.0 N) | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
 | [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
 | [tube-from-the-full-rack](tube-from-the-full-rack-standard/README.md) | Take the red-capped tube from the full rack | lab | ×1 | how snugly the red-capped tube sits in its well (1.5-4 N) | Yunbei Zhang |
@@ -126,4 +128,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 109 |
+| Yunbei Zhang | 111 |
