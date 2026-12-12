@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 102 tasks
+## 105 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -39,8 +39,10 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [gel-onto-the-transilluminator](gel-onto-the-transilluminator-standard/README.md) | Gel onto the transilluminator | lab | ×1 | how hard the gel sticks to the tray's floor (4-8 N) | Yunbei Zhang |
 | [gpu-out-of-the-slot](gpu-out-of-the-slot-standard/README.md) | GPU out of the slot | electronics | ×1 | how hard the slot grips the graphics card once its latch is pressed (12-20 N) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
+| [infuser-out-of-the-teapot](infuser-out-of-the-teapot-standard/README.md) | Infuser out of the teapot | kitchen | ×1 | how hard the wet leaves stick the infuser down (1.5-3.5 N) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
 | [key-under-the-herb-pot](key-under-the-herb-pot-standard/README.md) | Key under the herb pot | home | ×1 | which of the three herb pots the key is under | Yunbei Zhang |
+| [knobless-lid-onto-the-pot](knobless-lid-onto-the-pot-standard/README.md) | Knobless lid onto the pot | kitchen | ×1 | how hard the water film holds the lid (2.5-4.5 N) | Yunbei Zhang |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
 | [lift-the-dewar-lid](lift-the-dewar-lid-standard/README.md) | Lift the dewar lid | lab | ×1 | how heavy the lid is (0.6-1.0 kg); how hard its seal holds it down (6-14 N more) | Yunbei Zhang |
 | [loosen-nut-in-counterbore](loosen-nut-in-counterbore-standard/README.md) | Loosen the nut in the counterbore | industrial | ×1 | which way the nut loosens (its thread hand); the nut's friction torque (0.15-0.35 N m) | Yunbei Zhang |
@@ -80,6 +82,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [reset-button-in-a-pinhole](reset-button-in-a-pinhole-standard/README.md) | Reset the router through the pinhole | electronics | ×1 | how deep the reset button sits in the pinhole (6-14 mm) | Yunbei Zhang |
 | [ribbon-cable-out-of-connector](ribbon-cable-out-of-connector-standard/README.md) | Ribbon cable out of the connector | electronics | ×1 | which long edge the latch pivots on (back or front); how stiff the latch is (0.08-0.12 N m) | Yunbei Zhang |
 | [ring-out-of-sink-drain](ring-out-of-sink-drain-standard/README.md) | Ring out of the sink drain | home | ×1 | the drain pipe's depth (88-100 mm); where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported); the ring's mass and friction | Yunbei Zhang |
+| [ring-out-of-the-drain](ring-out-of-the-drain-standard/README.md) | Ring out of the drain | home | ×1 | how hard the hair holds the ring (0.5-1.5 N) | Yunbei Zhang |
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
 | [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [seedling-from-the-cell-tray](seedling-from-the-cell-tray-standard/README.md) | Seedling from the cell tray | home | ×1 | how hard the marked seedling's roots hold its plug in the cell (3-6 N pushed up from below) | Yunbei Zhang |
@@ -119,4 +122,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 102 |
+| Yunbei Zhang | 105 |
