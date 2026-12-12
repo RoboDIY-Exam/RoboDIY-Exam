@@ -6,12 +6,13 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 115 tasks
+## 116 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
 | [assemble-keyed-control-box](assemble-keyed-control-box-standard/README.md) | Assemble a control box | electronics | ×2 | paper label spot on the mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [ball-bearing-press-fit](ball-bearing-press-fit-standard/README.md) | Ball bearing press-fit | industrial | ×2 | press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face) | Yunbei Zhang |
+| [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×1 | how full, so how heavy, the beaker is (1.6-2.2 kg) | Yunbei Zhang |
 | [bearing-press-hidden-stub](bearing-press-hidden-stub-standard/README.md) | Bearing press, hidden stub | industrial | ×1 | how far the stub stands above the seated bearing (2-14 mm); how hard the bearing goes in (press force 40-60 N) | Yunbei Zhang |
 | [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
 | [bushing-out-of-the-bore](bushing-out-of-the-bore-standard/README.md) | Pull the bushing out of the bore | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 20-35 N) | Yunbei Zhang |
@@ -132,4 +133,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 115 |
+| Yunbei Zhang | 116 |
