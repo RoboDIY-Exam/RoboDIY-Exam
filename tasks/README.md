@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 111 tasks
+## 114 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
 | [flange-onto-the-studs](flange-onto-the-studs-standard/README.md) | Flange onto the studs | industrial | ×1 | how heavy the flange is (0.55-0.70 kg) | Yunbei Zhang |
+| [flask-out-of-the-bath](flask-out-of-the-bath-standard/README.md) | Flask out of the bath | lab | ×1 | how hard the clamp holds the flask (6-10 N) | Yunbei Zhang |
 | [flush-dowel-pin-out](flush-dowel-pin-out-standard/README.md) | Flush dowel pin out | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 30-50 N) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [gel-onto-the-transilluminator](gel-onto-the-transilluminator-standard/README.md) | Gel onto the transilluminator | lab | ×1 | how hard the gel sticks to the tray's floor (4-8 N) | Yunbei Zhang |
@@ -47,6 +48,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [key-under-the-herb-pot](key-under-the-herb-pot-standard/README.md) | Key under the herb pot | home | ×1 | which of the three herb pots the key is under | Yunbei Zhang |
 | [knobless-lid-onto-the-pot](knobless-lid-onto-the-pot-standard/README.md) | Knobless lid onto the pot | kitchen | ×1 | how hard the water film holds the lid (2.5-4.5 N) | Yunbei Zhang |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
+| [lid-off-the-coolant-tank](lid-off-the-coolant-tank-standard/README.md) | Lid off the coolant tank | industrial | ×1 | how hard the dried coolant holds the lid down (6-12 N) | Yunbei Zhang |
 | [lift-the-dewar-lid](lift-the-dewar-lid-standard/README.md) | Lift the dewar lid | lab | ×1 | how heavy the lid is (0.6-1.0 kg); how hard its seal holds it down (6-14 N more) | Yunbei Zhang |
 | [loosen-nut-in-counterbore](loosen-nut-in-counterbore-standard/README.md) | Loosen the nut in the counterbore | industrial | ×1 | which way the nut loosens (its thread hand); the nut's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
@@ -99,6 +101,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [spoon-out-of-the-carafe](spoon-out-of-the-carafe-standard/README.md) | Spoon out of the carafe | kitchen | ×1 | which way the spoon leans inside the carafe (it can lean any way round) | Yunbei Zhang |
 | [stir-bar-from-digestion-vessel](stir-bar-from-digestion-vessel-standard/README.md) | Stir bar from a digestion vessel | lab | ×3 | each screw's thread hand (right or left); label spot on the lid (centre, east or west); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [stir-bar-from-graduated-cylinder](stir-bar-from-graduated-cylinder-standard/README.md) | Stir bar from a graduated cylinder | lab | ×1 |  | Yunbei Zhang |
+| [stir-bar-from-the-flask](stir-bar-from-the-flask-standard/README.md) | Stir bar from the flask | lab | ×1 | how hard the stirrer's magnet holds the bar (0.5-1.5 N) | Yunbei Zhang |
 | [stir-salad-in-deep-bowl](stir-salad-in-deep-bowl-standard/README.md) | Stir the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [stockpot-onto-the-trivet](stockpot-onto-the-trivet-standard/README.md) | Stockpot onto the trivet | kitchen | ×1 | the full pot's mass (5.0-5.8 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [stopper-out-of-the-flask](stopper-out-of-the-flask-standard/README.md) | Stopper out of the flask | lab | ×1 | how hard the stopper sticks (0.6-0.9 N m) | Yunbei Zhang |
@@ -128,4 +131,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 111 |
+| Yunbei Zhang | 114 |
