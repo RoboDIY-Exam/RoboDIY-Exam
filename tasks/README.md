@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 105 tasks
+## 106 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -34,6 +34,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [fetch-remote-despite-the-cat](fetch-remote-despite-the-cat-standard/README.md) | Fetch the remote despite the cat | home | ×1 | when the cat bats the remote back (1-5 s after it first came out, once the tool is clear of it); how deep it bats it back (its centre 110-125 mm behind the front edge) | Yunbei Zhang |
 | [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
+| [flange-onto-the-studs](flange-onto-the-studs-standard/README.md) | Flange onto the studs | industrial | ×1 | how heavy the flange is (0.55-0.70 kg) | Yunbei Zhang |
 | [flush-dowel-pin-out](flush-dowel-pin-out-standard/README.md) | Flush dowel pin out | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 30-50 N) | Yunbei Zhang |
 | [gear-onto-the-keyed-shaft](gear-onto-the-keyed-shaft-standard/README.md) | Slide the gear onto the keyed shaft | industrial | ×1 | which way the shaft's key faces (0-360 deg) | Yunbei Zhang |
 | [gel-onto-the-transilluminator](gel-onto-the-transilluminator-standard/README.md) | Gel onto the transilluminator | lab | ×1 | how hard the gel sticks to the tray's floor (4-8 N) | Yunbei Zhang |
@@ -122,4 +123,4 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 105 |
+| Yunbei Zhang | 106 |
