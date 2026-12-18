@@ -1,0 +1,317 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_floor_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_floor_probe",
+  "name": "floor_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/floor_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_floor_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.65833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_floor_probe"
+ },
+ {
+  "t": 24.20833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.88,
+  "stopped_by": "force",
+  "lag_mm": 0.52,
+  "held": [],
+  "remaining_mm": 6.13
+ },
+ {
+  "t": 52.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.25,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 4.5
+ },
+ {
+  "t": 64.525,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_floor_probe",
+  "to_tool": "D_deep_probe"
+ },
+ {
+  "t": 73.54167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 74.54167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_deep_probe",
+  "name": "deep_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/deep_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 74.54167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_floor_probe",
+  "to_tool": "D_deep_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 78.74167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_probe"
+ },
+ {
+  "t": 87.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 52.28,
+  "stopped_by": "force",
+  "lag_mm": 0.26,
+  "held": [],
+  "remaining_mm": 5.12
+ },
+ {
+  "t": 150.49167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_transfer_cup"
+ },
+ {
+  "t": 159.87501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 160.87501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_transfer_cup",
+  "name": "transfer_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/transfer_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 160.87501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_transfer_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 164.84168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_transfer_cup"
+ },
+ {
+  "t": 176.10834,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 176.10834,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_19",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 177.03751,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.06
+ },
+ {
+  "t": 177.03751,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_19"
+ },
+ {
+  "t": 177.89168,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 185.22501,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 185.22501,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_24",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 192.09168,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.01
+ },
+ {
+  "t": 192.09168,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_24"
+ },
+ {
+  "t": 194.52501,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 196.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_transfer_cup",
+  "to_tool": "T00"
+ },
+ {
+  "t": 204.99168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 205.99168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_transfer_cup",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 209.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 219.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.55,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [],
+  "remaining_mm": 0.87
+ }
+]

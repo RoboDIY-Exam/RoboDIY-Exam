@@ -1,0 +1,53 @@
+{
+ "stylus2": {
+  "id": "D:stylus2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 22.978,
+   "mass_kg": 0.0278,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     205.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    6.194,
+    82.793
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     8.2251e-05,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     8.2163e-05,
+     7.12e-07
+    ],
+    [
+     0.0,
+     7.12e-07,
+     6.76e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 111.9,
+   "grip_force_limit_N_per_jaw": 20.5,
+   "reach_below_carriage_mm": 205.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.2,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 855.0084,
+ "n_actions": 328,
+ "n_looks": 5,
+ "prints": 3,
+ "tool_swaps": 5,
+ "wall_s": 3114.8,
+ "stages_ok": [
+  "one groove inspected"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

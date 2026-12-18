@@ -1,0 +1,957 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_groove_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_groove_probe",
+  "name": "groove_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/groove_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_groove_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_groove_probe"
+ },
+ {
+  "t": 30.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.27,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [],
+  "remaining_mm": 65.49
+ },
+ {
+  "t": 41.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 69.0,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 69.11
+ },
+ {
+  "t": 52.49167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 54.85,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.14
+ },
+ {
+  "t": 63.54167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1.17,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.15
+ },
+ {
+  "t": 74.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 62.12,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.14
+ },
+ {
+  "t": 85.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 54.68,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 96.72501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 39.13,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 106.94167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.64,
+  "stopped_by": "force",
+  "lag_mm": 0.16,
+  "held": [],
+  "remaining_mm": 85.03
+ },
+ {
+  "t": 116.62501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.87,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 85.38
+ },
+ {
+  "t": 126.17501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1393.88,
+  "stopped_by": "force",
+  "lag_mm": 0.71,
+  "held": [],
+  "remaining_mm": 85.54
+ },
+ {
+  "t": 136.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.88,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 85.17
+ },
+ {
+  "t": 137.67501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_groove_probe",
+  "to_tool": "D_groove_probe_slim"
+ },
+ {
+  "t": 147.45834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 148.45834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_groove_probe_slim",
+  "name": "groove_probe_slim",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/groove_probe_slim/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 148.45834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_groove_probe",
+  "to_tool": "D_groove_probe_slim",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 152.95834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_groove_probe_slim"
+ },
+ {
+  "t": 178.64168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.76,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 60.51
+ },
+ {
+  "t": 189.89168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.35,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 201.83334,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.21,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 213.77501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1.92,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 224.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.71,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.13
+ },
+ {
+  "t": 236.76668,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.01,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 69.14
+ },
+ {
+  "t": 248.74168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.2,
+  "stopped_by": "force",
+  "lag_mm": 0.69,
+  "held": [],
+  "remaining_mm": 69.12
+ },
+ {
+  "t": 261.51668,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.0,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [],
+  "remaining_mm": 60.51
+ },
+ {
+  "t": 272.49168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.84,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 85.51
+ },
+ {
+  "t": 283.06668,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.15,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 85.5
+ },
+ {
+  "t": 293.67502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.27,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [],
+  "remaining_mm": 85.47
+ },
+ {
+  "t": 304.25002,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.28,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 85.5
+ },
+ {
+  "t": 314.82502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.41,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 85.5
+ },
+ {
+  "t": 324.30835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.46,
+  "stopped_by": "force",
+  "lag_mm": 0.48,
+  "held": [],
+  "remaining_mm": 85.35
+ },
+ {
+  "t": 333.59168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.44,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 85.5
+ },
+ {
+  "t": 344.92502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.9,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 356.60835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.57,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 369.34169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.97,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 380.75835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.26,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 392.14169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.33,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 403.52502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.86,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 414.90835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.59,
+  "stopped_by": "force",
+  "lag_mm": 0.22,
+  "held": [],
+  "remaining_mm": 65.23
+ },
+ {
+  "t": 426.69169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.97,
+  "stopped_by": "force",
+  "lag_mm": 0.22,
+  "held": [],
+  "remaining_mm": 65.24
+ },
+ {
+  "t": 534.82503,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_groove_probe_slim",
+  "to_tool": "D_plate_cup"
+ },
+ {
+  "t": 544.22503,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 545.22503,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_plate_cup",
+  "name": "plate_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/plate_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 545.22503,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_groove_probe_slim",
+  "to_tool": "D_plate_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 549.5917,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_plate_cup"
+ },
+ {
+  "t": 564.2417,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": null,
+   "reasons": [
+    "8/8 rim probes found no surface within 1.5 mm (cup not fully on a flat patch)"
+   ]
+  }
+ },
+ {
+  "t": 570.5667,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_50",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 571.22503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.72,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [],
+  "remaining_mm": 0.54
+ },
+ {
+  "t": 571.22503,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_50"
+ },
+ {
+  "t": 571.22503,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 571.52503,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 571.52503,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_55",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 572.12503,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.85
+ },
+ {
+  "t": 572.12503,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_55"
+ },
+ {
+  "t": 572.92503,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 577.27503,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 577.27503,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_60",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 577.99586,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.04
+ },
+ {
+  "t": 577.99586,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_60"
+ },
+ {
+  "t": 578.62503,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 580.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.43,
+  "stopped_by": "force",
+  "lag_mm": 0.05,
+  "held": [],
+  "remaining_mm": 0.54
+ },
+ {
+  "t": 580.17503,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 580.17503,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_66",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 581.33753,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.02
+ },
+ {
+  "t": 581.33753,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_66"
+ },
+ {
+  "t": 585.4917,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 585.7917,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_plate_cup",
+  "to_tool": "T00"
+ },
+ {
+  "t": 594.92503,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 595.92503,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_plate_cup",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 599.6917,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 630.8917,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 89.7,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 9.35
+ },
+ {
+  "t": 638.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.86,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [],
+  "remaining_mm": 9.35
+ },
+ {
+  "t": 638.17503,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_plate_cup"
+ },
+ {
+  "t": 646.80837,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 647.80837,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_plate_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 652.1417,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_plate_cup"
+ },
+ {
+  "t": 666.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.8,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [],
+  "remaining_mm": 0.53
+ },
+ {
+  "t": 666.17503,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 666.17503,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_82",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 667.15003,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.02
+ },
+ {
+  "t": 667.15003,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_82"
+ },
+ {
+  "t": 668.23337,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_85",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 668.5292,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.01
+ },
+ {
+  "t": 668.5292,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_85"
+ },
+ {
+  "t": 669.52503,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 669.82503,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "plate",
+   "reasons": [
+    "7/8 rim probes found no surface within 1.5 mm (cup not fully on a flat patch)"
+   ]
+  }
+ },
+ {
+  "t": 670.12503,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 671.17504,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 671.17504,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_92",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 671.95837,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.03
+ },
+ {
+  "t": 671.95837,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_92"
+ }
+]

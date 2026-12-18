@@ -1,0 +1,241 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_probe",
+  "name": "probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.825,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_probe"
+ },
+ {
+  "t": 24.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.27,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 1.51
+ },
+ {
+  "t": 63.70834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "D_slim_probe"
+ },
+ {
+  "t": 72.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 73.975,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim_probe",
+  "name": "slim_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/slim_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 73.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "D_slim_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 78.24167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim_probe"
+ },
+ {
+  "t": 87.225,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 52.58,
+  "stopped_by": "force",
+  "lag_mm": 0.46,
+  "held": [],
+  "remaining_mm": 10.08
+ },
+ {
+  "t": 151.42501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.28,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 4.21
+ },
+ {
+  "t": 192.40834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slim_probe",
+  "to_tool": "D_suction"
+ },
+ {
+  "t": 202.22501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 203.22501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_suction",
+  "name": "suction",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/suction/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 203.22501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slim_probe",
+  "to_tool": "D_suction",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 207.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_suction"
+ },
+ {
+  "t": 218.22501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.86,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 1.05
+ },
+ {
+  "t": 218.22501,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 218.22501,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_20",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 230.84168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.0,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 0.7
+ },
+ {
+  "t": 230.84168,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_20"
+ },
+ {
+  "t": 230.84168,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ }
+]

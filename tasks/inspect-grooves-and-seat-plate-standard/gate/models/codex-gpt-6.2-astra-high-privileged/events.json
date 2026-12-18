@@ -1,0 +1,390 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_floor_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_floor_probe",
+  "name": "floor_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/floor_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_floor_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.725,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_floor_probe"
+ },
+ {
+  "t": 27.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.36,
+  "stopped_by": "force",
+  "lag_mm": 0.42,
+  "held": [],
+  "remaining_mm": 4.23
+ },
+ {
+  "t": 65.3,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.42,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 8.15
+ },
+ {
+  "t": 100.98334,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_floor_probe",
+  "to_tool": "D_transfer_cup"
+ },
+ {
+  "t": 109.93334,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 110.93334,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_transfer_cup",
+  "name": "transfer_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/transfer_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 110.93334,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_floor_probe",
+  "to_tool": "D_transfer_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 114.86667,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_transfer_cup"
+ },
+ {
+  "t": 125.60001,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 125.60001,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_13",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 132.25001,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.79
+ },
+ {
+  "t": 132.25001,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_13"
+ },
+ {
+  "t": 134.81667,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 146.38334,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_transfer_cup",
+  "to_tool": "D_reach_cup"
+ },
+ {
+  "t": 154.23334,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 155.23334,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_reach_cup",
+  "name": "reach_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/reach_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 155.23334,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_transfer_cup",
+  "to_tool": "D_reach_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 160.28334,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_reach_cup"
+ },
+ {
+  "t": 177.90001,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 177.90001,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_23",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 178.59584,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.16
+ },
+ {
+  "t": 178.59584,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_23"
+ },
+ {
+  "t": 179.76668,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 181.80001,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 181.80001,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_28",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 183.04584,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.02
+ },
+ {
+  "t": 183.04584,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_28"
+ },
+ {
+  "t": 183.35001,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 187.50001,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 187.50001,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_33",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 188.66668,
+  "frame": 0,
+  "kind": "vacuum_seal_lost",
+  "phase": "program",
+  "part": "plate",
+  "drift_mm": 4.01
+ },
+ {
+  "t": 188.66668,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_33"
+ },
+ {
+  "t": 219.03334,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 220.11668,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": true,
+   "target": "plate",
+   "reasons": []
+  }
+ },
+ {
+  "t": 220.11668,
+  "frame": 0,
+  "kind": "vacuum_seal_ok_attach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_38",
+  "check": {
+   "target": "plate",
+   "reasons": []
+  },
+  "label": "modeled vacuum: declared attach after measured seal check"
+ },
+ {
+  "t": 252.01668,
+  "frame": 0,
+  "kind": "vacuum_release_detach",
+  "phase": "program",
+  "part": "plate",
+  "joint": "/World/SuctionJoint_38"
+ },
+ {
+  "t": 252.01668,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ }
+]

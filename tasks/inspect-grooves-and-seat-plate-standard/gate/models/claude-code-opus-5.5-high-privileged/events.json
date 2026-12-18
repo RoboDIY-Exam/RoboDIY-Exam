@@ -1,0 +1,118 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stylus2"
+ },
+ {
+  "t": 7.95833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 8.95833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_stylus2",
+  "name": "stylus2",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/stylus2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.95833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stylus2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.00833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stylus2"
+ },
+ {
+  "t": 23.175,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.35,
+  "stopped_by": "force",
+  "lag_mm": 0.52,
+  "held": [],
+  "remaining_mm": 7.23
+ },
+ {
+  "t": 38.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.03,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [],
+  "remaining_mm": 37.5
+ },
+ {
+  "t": 40.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 137.95,
+  "stopped_by": "force",
+  "lag_mm": 7.16,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 44.15
+ },
+ {
+  "t": 45.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.7,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [],
+  "remaining_mm": 17.2
+ },
+ {
+  "t": 62.075,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.9,
+  "stopped_by": "force",
+  "lag_mm": 0.57,
+  "held": [],
+  "remaining_mm": 5.99
+ },
+ {
+  "t": 83.40834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.99,
+  "stopped_by": "force",
+  "lag_mm": 0.63,
+  "held": [],
+  "remaining_mm": 13.13
+ }
+]

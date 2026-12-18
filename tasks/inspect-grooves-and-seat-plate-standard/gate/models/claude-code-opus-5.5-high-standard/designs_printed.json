@@ -1,0 +1,102 @@
+{
+ "probe": {
+  "id": "D:probe",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 8.885,
+   "mass_kg": 0.009,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     62.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    0.0,
+    5.527
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.47e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     1.046e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.539e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 55.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "longgrip": {
+  "id": "D:longgrip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 42.624,
+   "mass_kg": 0.0516,
+   "bbox_mm": [
+    [
+     -12.0,
+     0.0,
+     0.0
+    ],
+    [
+     12.0,
+     16.0,
+     214.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    5.588,
+    101.993
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000220768,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     0.000221609,
+     2.836e-06
+    ],
+    [
+     0.0,
+     2.836e-06,
+     2.12e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 190.5,
+   "grip_force_limit_N_per_jaw": 20.5,
+   "reach_below_carriage_mm": 214.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

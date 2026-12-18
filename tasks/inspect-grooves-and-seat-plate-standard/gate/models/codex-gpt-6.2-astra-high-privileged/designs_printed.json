@@ -1,0 +1,149 @@
+{
+ "floor_probe": {
+  "id": "D:floor_probe",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 24.067,
+   "mass_kg": 0.0243,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     70.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    11.613
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.694e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.652e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     3.98e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 116.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "transfer_cup": {
+  "id": "D:transfer_cup",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 38.756,
+   "mass_kg": 0.0469,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     55.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    18.649
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.3284e-05,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.1476e-05,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     7.443e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 175.0
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ },
+ "reach_cup": {
+  "id": "D:reach_cup",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 108.681,
+   "mass_kg": 0.1315,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     160.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    55.325
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000226545,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     0.00022191,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.9671e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 454.7
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ }
+}

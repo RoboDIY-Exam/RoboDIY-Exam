@@ -1,0 +1,35 @@
+[
+ {
+  "t": 9.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.99,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 39.04
+ },
+ {
+  "t": 15.04167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 47.54,
+  "stopped_by": "force",
+  "lag_mm": 0.74,
+  "held": [],
+  "remaining_mm": 14.35
+ },
+ {
+  "t": 21.85833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.94,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 4.34
+ }
+]
