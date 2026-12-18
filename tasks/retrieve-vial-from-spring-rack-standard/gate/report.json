@@ -1,0 +1,65 @@
+{
+ "task": "robodiy-exam/retrieve-vial-from-spring-rack-standard",
+ "ok": true,
+ "platform": "0.4.0",
+ "protocol": "robodiy/0.2",
+ "public_seed": 11,
+ "started": "2026-12-17T18:57:13",
+ "finished": "2026-12-17T19:03:20",
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 3090, 575.51.03",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "cpus": "11",
+  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "harbor": "0.28.0"
+ },
+ "checks": {
+  "lint": {
+   "ok": true
+  },
+  "reference solution (privileged): succeeds twice, same final state": {
+   "ok": true
+  },
+  "nothing done (Harbor nop, standard): fails": {
+   "ok": true
+  },
+  "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control stock_only.py (privileged): fails": {
+   "ok": true
+  }
+ },
+ "lint": [],
+ "trials": [
+  {
+   "label": "oracle1",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 1.9
+  },
+  {
+   "label": "oracle2",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 1.9
+  },
+  {
+   "label": "nop",
+   "check": "nothing done (Harbor nop, standard): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 0.8
+  },
+  {
+   "label": "stock_only",
+   "check": "control stock_only.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.3
+  }
+ ],
+ "private_digest": "d6cca9e2428e004c5693808c34f1bfd4a5a68dc8703ca764e8be13d7c910e09f"
+}
