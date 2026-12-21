@@ -174,6 +174,11 @@ y = 0 on the gripping plane; a `flange_tool` mounts rigidly on the wrist flange.
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
+**It solves 14 of 20 held-out seeds.** That is the number to hold this task to, not the gate: the gate runs every
+one of its six episodes on the public seed (`run.py:279`), so it cannot speak for any other scene. The per-seed
+table, the three failure mechanisms and the one failure that is a defect in the reference rather than in the task
+are at the end of §11.
+
 ## 7. Success predicates
 Eight, all of which must hold; the same numbers as instruction.md.
 - `screw_loosened` — the screw's net rotation in its loosening direction is ≥ **360°**. The scene module signs this
@@ -395,7 +400,7 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   eight leaves the plate clean and the wall still at 291 N, with 0 N at yaw −36 and above and 146–409 N from −42
   down. That was read as "the usable sector is narrower than the wrist band and has to be found by touch", and a
   probe was built for it. **The real cause was `channel.hand_wall` = 75.9 mm.** With the hand's measured 104.0 mm,
-  the window on gate seed 11 is [103.2, 104.5] mm while the reference had printed 116 mm — the scene was handing
+  the window on gate seed 11 was *then* [103.2, 104.5] mm while the reference had printed 116 mm (with the channel since widened to 155-175 mm it is [101.5, 127.6]) — the scene was handing
   the solver an upper bound 44 mm too high and then judging it for taking it. At 130–150 mm the window was in fact
   **empty on 153 of 203 seeds**: for three quarters of its own seed set the task was unsolvable.
   With the channel at 155–175 mm and the clearance read from the asset, the window is a guarantee rather than a
@@ -407,36 +412,45 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   command; no guarded move exceeded 120 N all episode.**
 - **What each control actually did at the gate, measured, including the part its docstring does not
   claim.** A control has to score 0 *for the reason it states*; "scored 0" is not the same thing, and
-  this task has already been bitten by that. So here is the whole picture rather than the two
-  predicates each docstring names:
+  this task has already been bitten by that — the gate's own test is `reward == 0.0 and not
+  infra_error`, which **a crash satisfies**, and `blind_arm` once crashed at its gate and was recorded
+  as a pass. So here is the whole picture of the 2026-12-21 gate rather than the two predicates each
+  docstring names. Forces are the **0.1 s window median the predicate judges**, with the raw
+  single-row peak after the slash; this card used to print the peaks alone, which reads as four times
+  worse than what is actually judged.
 
-  | | stages | screw turned | ledge N | wall N | plate N | prints |
-  |---|---|---|---|---|---|---|
-  | reference ×2 | 4/4 | 365.48° | 9.9 | 16.1 | 0.0 | 2 |
-  | Harbor nop | 0/4 | — | 0.0 | 0.0 | 0.0 | 0 |
-  | `stock_only` | 1/4 | 0.0° | **567.1** | 0.0 | 0.0 | 0 |
-  | `straight_driver` | 0/4 | 0.0° | 18.1 | 0.0 | 0.0 | 1 |
-  | `blind_arm` | 2/4 | 0.28° | **1889.2** | 65.2 | **1024.0** | 1 |
+  | | stages | screw turned | ledge N | wall N | plate N | prints | actions |
+  |---|---|---|---|---|---|---|---|
+  | reference ×2 | 4/4 | 393.60° | 6.7 / 15.9 | 20.7 / 28.0 | 0.0 / 0.0 | 2 | 329 |
+  | Harbor nop | 0/4 | 0.00° | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0 | 0 |
+  | `straight_driver` | 0/4 | 0.00° | 16.9 / 57.2 | 0.0 / 0.0 | 0.0 / 0.0 | 1 | 19 |
+  | `blind_arm` | 1/4 | 0.00° | **153.4** / 210.6 | 81.0 / 81.6 | **214.6** / 234.8 | 1 | 17 |
+  | `stock_only` | 1/4 | 0.00° | **537.9** / 562.4 | 0.0 / 0.0 | 0.0 / 0.0 | 0 | 35 |
 
   Against a 120 N cap on all three fixtures. Every control fails `screw_loosened` and
   `turned_by_the_tool`, which is what each docstring predicts; two of them **also** break a fixture,
-  which none of them claims and which is worth a solver knowing. `blind_arm`'s 1889 N on the ledge is
-  the direct signature of its stated fault — a 100 mm arm against a [103.2, 129.5] mm window puts the
-  tool inside the shelf's own footprint and then sweeps there, with no positional guard to build
-  because it measured nothing.
+  which none of them claims. Each premise below was read off that control's own episode, not off its
+  docstring:
 
-  **The stage column is the honest qualification.** `blind_arm` reaches 2 of 4 — it gets "driver under
-  the ledge" *and* "socket on the flats", which means the cup really did descend over the flats (the
-  stage requires the working point at least half the head's height below its top, precisely so that a
-  socket resting on the head's top face cannot fire it). So the 100 mm arm does not stop the tool
-  reaching the screw; it stops the tool **turning** it, because the arm is jammed in the shelf with no
-  free arc to sweep. The docstring says "too short" without saying which capability that destroys, and
-  this is which: reach survives, rotation does not. The premise holds — the 1889 N ledge contact *is*
-  the arm length — but a reader comparing the docstring to the trial should see the stage count too.
-
-  `straight_driver` is the clean one, and its docstring is the only one
-  that named a force predicate in advance ("the guarded stop should keep `ledge_undamaged` true — if
-  it does not, that is worth knowing and is reported either way"). It stayed true at 18.1 N.
+  - `blind_arm` printed `ra132` and captioned *"Stopped 205 mm short of the screw's axis"*. 132 mm is
+    the ladder's longest rung and seed 11's window is **[101.5, 127.6] mm**, so the guess is 4.4 mm too
+    **long** — over the wall side, which is the side whose bound carries no margin (`HAND_WALL` =
+    104.0 mm is the hand collider's own reach, read from `Franka.usd`). The 153 N on the shelf and
+    215 N on the plate are that interference, so the premise holds. **This corrects what this card
+    said through round twenty**, when the control guessed 100 mm: it then reached 2 of 4 stages and the
+    card concluded "reach survives, rotation does not". With the guess at the other end of the ladder
+    the cup never arrives at all, stage 2 does not fire, and that conclusion describes a control that
+    is no longer there.
+  - `stock_only` printed nothing — that *is* its premise — then tried the screw's own axis, a side
+    pinch of the head, and wrist bearings at +120°, 0° and −120°, reporting `loosened 0.0 deg` after
+    each. It ground the bare fingers on the shelf at a **537.9 N** median, the largest median fixture
+    load in this task's records. Its docstring says bare fingers cannot turn a recessed hex; it
+    does not say they wreck the shelf trying, and a solver is better off knowing.
+  - `straight_driver` is the clean one, and its docstring is the only one that named a force predicate
+    in advance ("the guarded stop should keep `ledge_undamaged` true — if it does not, that is worth
+    knowing and is reported either way"). It stayed true at **16.9 N**, captioning *"Stopped with the
+    cup 46.5 mm above the head"* and *"The hand is on the shelf; its underside is at 0.7545"* — the
+    113-mm-of-clear-axis argument, measured inside the episode rather than asserted beside it.
 
 - **A guarded stop can overshoot its guard by more than ten times.** In `blind_arm`'s trial a
   `stop_on_contact_N=10.0` move came back with `contact_force_N: 119.3`; at a lower speed the same
@@ -483,7 +497,97 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   being that the hand needs 113 mm of clear axis where the ledge leaves 38. But it carried the same misplaced
   reliefs the rungs did, and an inverted lead-in the oracle had already fixed, so it could not have seated
   either. Its cup is now the oracle's cup exactly.
-- **Where this leaves the task.** All of the above is measured geometry on this laptop. Whether the screw then
-  turns is not settled: round twenty solved **0 of 18** seeds, fifteen of them failing at precisely the step
-  these changes address and three of them not. The gate has to be re-run — the private digest moved — and the
-  reference video re-recorded.
+- **Where this leaves the task: the reference solves 14 of 20 held-out seeds, and the six failures are
+  three different mechanisms rather than one weakness.** Seeds 21–40, one episode each, every verdict
+  read from that episode's own `verifier/result.json`:
+
+  | | seeds | stages | turned | actions per degree |
+  |---|---|---|---|---|
+  | solved | 21 22 23 27 28 29 30 32 33 34 35 36 37 38 | 4/4 | 370–727° | 0.36–2.76 |
+  | budget exhausted | 24 25 31 39 | 2/4 | 225–301° | **3.86–4.28** |
+  | arc-starved | 26 | 2/4 | 175° | 2.15 |
+  | loosened, broke the plate | 40 | 3/4 | 400° | 0.45 |
+
+  Actions per degree is the statistic that separates them, and it is read straight off each
+  `reward.json`. Wall-clock does not separate them: seed 35 **solved** at 768 s and 1027 actions,
+  longer than seed 39 which failed. What the four budget seeds share is that they spend 3.9–4.3
+  actions for every degree of screw where every solved seed spends under 2.8 — a gap with no member in
+  it. Seed 26 at 2.15 and seed 40 at 0.45 sit inside the solved band, so neither of them is slow; they
+  fail for reasons of their own. **The mechanism behind the budget family is not established.** Thread
+  friction does not explain it: over these twenty seeds the fourteen solves average τ = 0.458 N·m
+  (0.355–0.586) against 0.498 (0.392–0.599) for the six failures, and the budget family's own four are
+  0.599, 0.590, 0.469 and 0.461 — straddling seed 36, which **solved** at 0.586. Nor does sweep
+  oscillation: reversals run at 49 % on failing seed 24 and 58 % on solved seed 22, so the seed that
+  swings about more is the one that finishes.
+
+  Three things a reviewer should take from this in place of the 70 %:
+
+  **The gate cannot speak for any of it.** `run.py:279` runs all six gate episodes on the public seed,
+  so a passing gate says the task is well-formed and the reference is deterministic on seed 11 — which
+  it is, to the byte: the round-33 trace hashes identically to round 30's over 7894 rows. The held-out
+  rate is a separate measurement, and this table is it.
+
+  **Seed 40 is a fixture predicate catching the reference itself**, which is the clearest evidence
+  these caps are not decoration. It turned the screw 399.82° and failed `plate_undamaged` alone. The
+  load is not press overtravel: the tool drops 1 mm within a single frame during a *sweep* yaw step and
+  is back three frames later — `+1.12 mm at 0.0 N → +0.11 mm at 348.6 N → 302.4 → 250.5 → +0.13 mm at
+  0.0 N` — and three frames is exactly the 0.1 s window, so the median cannot discount it. Because it
+  happens inside `move_hand`, no observation the program is allowed to take can see it: a rim floor the
+  reference checks after every press never fired on any of the twenty seeds. **The mechanism of the
+  1 mm drop is not established.** It appears three times on seed 40, once on seed 27, and on none of
+  the other eighteen.
+
+  **Loosening the stall rule bought one seed and made another worse.** The rule used to end an episode
+  after two strokes that turned nothing, which stopped seeds 26 and 27 with 60–70 % of their time
+  budget unused. Requiring a stroke to sweep past the socket's own backlash before it counts as
+  evidence — 5.72° at 8.4 mm across the cup's flats over the head's 8.0 — turned seed 27 into a solve
+  (147° → 392°). On seed 26 it turned a clean give-up into a grind:
+
+  | seed 26 | turned | sim | actions | ledge median / peak |
+  |---|---|---|---|---|
+  | before the rule | 167.36° | 273 s | 129 | 8.3 / 176.8 N — `ledge_undamaged` **true** |
+  | after | 175.39° | 325 s | 377 | **359.9** / 965.6 N — `ledge_undamaged` **false** |
+
+  Eight more degrees for 248 more actions and a broken shelf, over 104 trace rows above the cap between
+  t = 118.4 and t = 201.7. The rule is right that those strokes are no evidence the screw is stuck —
+  they never loaded it, 0.2–0.4 N of wrist lateral against 17.6 N on a stroke that works — but it
+  supplies no second reason to stop, so on a seed whose arc the upright has closed the reference keeps
+  paying. **That is a defect in the reference, not in the task**, and the task's own predicate is what
+  caught it.
+
+- **The scene sets `IK_SMOOTH = True`, and that flag is why the socket stops falling through the plate.**
+  Lula's inverse kinematics occasionally returns a solution on a different null-space branch: the hand
+  arrives at the commanded pose, but by a path through a 13–24° commanded-joint step. On seed 40 all
+  thirteen plate loads over 50 N fell within 0.2 s of such a step, four of them on the same frame
+  (`t = 131.100`, a 0.332 rad jump, 348.6 N; `t = 173.600`, 0.234 rad, 450.6 N). This was recorded twice
+  as an unexplained 1 mm three-frame plunge before it was measured; the measurement is the per-step
+  maximum of `q_cmd`, not of `q`, so it is the command and not the physics.
+
+  `env.py:382` is the opt-in: above 0.08 rad the platform retries with damped least squares seeded from
+  the commanded joints, which stays on the branch. The flag works, and the gate's own traces say so:
+
+  | episode | steps | largest step (rad) | steps over 0.08 |
+  |---|---|---|---|
+  | reference, before the flag | 7893 | 0.117 | 1 |
+  | reference, with it | 8024 | **0.046** | **0** |
+  | `blind_arm` | 1904 | 0.379 | 3 |
+  | `stock_only` | 1472 | 0.326 | 13 |
+
+  **It is a mitigation, not a guarantee, and a task author should know which.** The fallback is taken
+  only when the damped step is itself under 0.08; otherwise the jumping solution is used anyway. Both
+  controls drive the arm into poses where it is not, so they still jump — which is why `stock_only`'s
+  shelf load rose from 492.7 to 537.9 N here even as its single-row peak fell from 1093.2 to 562.4. A
+  jump delivers one enormous frame that the 0.1 s median discounts; smooth motion presses steadily
+  instead. `blind_arm` and `straight_driver` reproduced to the cent, so the flag changed nothing they do.
+
+  It costs something on the reference too, and in the unfavourable direction: its load on the far wall
+  went from 5.1 to 20.7 N. That is the same designed event in both rounds — the feeler touching the
+  channel's far side to measure it, `tool:D_feeler|wall` at t = 44.83–44.90, three frames — pressed
+  harder because the arm no longer jumps into it. 20.7 N against a 120 N cap.
+
+  The difficulty check (GPT-6 Astra, 5 runs, 2 successes) was run on the scene **before** this flag, so
+  it is no longer a byte-identical endorsement. Its three failures were read before deciding not to
+  re-run: two never turned the screw and never approached a cap (stages 0.25 and 0.5, largest load
+  113.1 N on the wall), and the third broke the shelf at 752.4 N while turning 0.03°, so it would score
+  zero with the load removed. None of them is a failure this flag could flip. That argument is about
+  where they failed; their own traces were not kept, so whether they jumped is not known.

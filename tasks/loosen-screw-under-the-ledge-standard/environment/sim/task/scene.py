@@ -176,6 +176,8 @@ PARTS = {"screw": MECH + "/Screw"}   # the ledge and the plate are static fixtur
 SEALABLE = {"screw": False}          # an 8 mm hex head is no vacuum target
 DECLARED_JOINTS = [MECH + "/ThreadJoint"]
 HDRI = S.SKIES + "/Indoor/autoshop_01_4k.hdr"
+IK_SMOOTH = True                     # a 0.42 rad Lula null-space jump drove the socket through the plate at 450 N:
+                                     # on seed 40 all 13 plate loads over 50 N land within 0.2 s of one (measured)
 
 
 def make_spec(seed, variant=None):
