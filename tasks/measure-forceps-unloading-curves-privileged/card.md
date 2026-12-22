@@ -86,7 +86,8 @@ geometry and poses only.
 
 The bench, sensor and instrument use original procedural geometry
 (CC BY 4.0). The platform supplies the robot, tool station and printer.
-No additional asset files are required.
+The built-in NVIDIA Skies hospital_room_4k.hdr lights the bench under
+the NVIDIA Isaac Sim additional software and materials terms.
 
 ## 11. Risks
 

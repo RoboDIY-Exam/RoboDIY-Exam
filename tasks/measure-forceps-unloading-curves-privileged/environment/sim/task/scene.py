@@ -16,9 +16,10 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT
 TOP = 0.872
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
-MAIN_CAM = ((1.24, -1.03, 1.62), (0.31, -0.09, 1.0), 27.0)
-PIP_OFF = (0.10, -0.18, 0.21)
-PIP_FOCAL = 49.0
+MAIN_CAM = ((0.71, -0.94, 1.37), (0.27, -0.125, 1.065), 30.0)
+PIP_OFF = (-0.128, -0.220, 0.09)
+PIP_FOCAL = 43.5
+HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 PARTS = {k: ROOT + "/Instrument/" + k for k in ("jawA", "armA", "jawB", "armB")}
 SEALABLE = dict.fromkeys(PARTS, False)
 DECLARED_JOINTS = [ROOT + "/Mechanism/"]
@@ -229,12 +230,19 @@ def add_lights(A, spec):
     return S.add_rect_lights(
         A,
         [
-            ("High", (0.3, 0.1, 3.2), (1.8, 0.5), 1500.0, 6200.0),
-            ("Key", (1.9, -1.2, 2.0), (1.2, 0.9), 550.0, 5600.0),
-            ("Fill", (-0.9, 0.9, 1.9), (1.0, 0.6), 400.0, 4300.0),
+            ("High", (0.3, 0.1, 3.2), (1.8, 0.5), 4200.0, 6200.0),
+            ("Key", (1.9, -1.2, 2.0), (1.2, 0.9), 2100.0, 5600.0),
+            ("Fill", (-0.9, 0.9, 1.9), (1.0, 0.6), 1600.0, 4800.0),
+            ("Bench", (0.19, -0.45, 1.40), (0.5, 0.32), 1350.0, 5300.0),
         ],
         (0.4, 0, 0.95),
+        dome=(HDRI, 650.0, 60.0),
     )
+
+
+def pip_focus(env):
+    # The video inset stays on the instrument while the hand moves above it.
+    return point(env.spec, 46, 0, 5)
 
 
 def CAMERAS(spec):
