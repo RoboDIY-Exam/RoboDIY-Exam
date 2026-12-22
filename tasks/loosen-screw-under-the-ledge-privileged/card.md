@@ -559,9 +559,17 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   Lula's inverse kinematics occasionally returns a solution on a different null-space branch: the hand
   arrives at the commanded pose, but by a path through a 13–24° commanded-joint step. On seed 40 all
   thirteen plate loads over 50 N fell within 0.2 s of such a step, four of them on the same frame
-  (`t = 131.100`, a 0.332 rad jump, 348.6 N; `t = 173.600`, 0.234 rad, 450.6 N). This was recorded twice
-  as an unexplained 1 mm three-frame plunge before it was measured; the measurement is the per-step
-  maximum of `q_cmd`, not of `q`, so it is the command and not the physics.
+  (`t = 131.100`, a 0.332 rad jump, 348.6 N; `t = 173.600`, 0.234 rad, 450.6 N). Those are single trace
+  rows, the same quantity `raw_single_row_max_N_diagnostic_only` reports, not the 0.1 s window median the
+  predicate scores. Scored, that episode reads **`plate_undamaged` 302.36 N against a 120 N cap** — so the
+  branch switch is not a spike the window discounts but a load that survives it, two and a half times over.
+  This was recorded twice as an unexplained 1 mm three-frame plunge before it was measured; the measurement
+  is the per-step maximum of `q_cmd`, not of `q`, so it is the command and not the physics.
+
+  The same episode carries the counter-example, which is why the caps are judged on a window at all: its
+  `ledge_undamaged` raw peak is **641.46 N**, eighty-two times its own window median of 7.80 N, and the
+  predicate passed it. One frame of 641 N on the fixture is forgiven; a tenth of a second at 302 N on the
+  plate is not. A card that quoted raw peaks would have called the first a catastrophe and the second mild.
 
   `env.py:382` is the opt-in: above 0.08 rad the platform retries with damped least squares seeded from
   the commanded joints, which stays on the branch. The flag works, and the gate's own traces say so:
