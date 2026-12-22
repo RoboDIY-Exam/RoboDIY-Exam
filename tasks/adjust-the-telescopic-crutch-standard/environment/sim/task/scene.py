@@ -1,6 +1,6 @@
 """Hospital maintenance bench for a two-button telescoping crutch. SI units in USD."""
 
-from math import cos, sin, sqrt, acos
+from math import acos, cos, sin, sqrt, tau
 import numpy as np
 from pxr import Gf, UsdPhysics, PhysxSchema
 from robodiy_sim import author as S
@@ -17,7 +17,9 @@ PARTS = {
     n: RIG + "/" + n for n in ("shaft", "buttonA", "buttonB", "pinA", "pinB", "plate")
 }
 SEALABLE = {n: False for n in PARTS}
-DECLARED_JOINTS = [JOINTS, RIG + "/LegGuide"]
+LEG_GUIDE = RIG + "/LegGuide"
+PIN_GUIDE = RIG + "/PusherGuide"
+DECLARED_JOINTS = [JOINTS, LEG_GUIDE, PIN_GUIDE]
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((0.92, -0.84, 1.56), (0.39, 0.0, 0.96), 35.0)
 PIP_OFF = (0.045, -0.16, 0.14)
@@ -25,6 +27,12 @@ PIP_FOCAL = 45.0
 SIDES = (("A", 1), ("B", -1))
 MM = 0.001
 BT = 0.864
+# Millimetres along the tube from the first pair of holes.
+GUIDE_START = 120
+GUIDE_END = 170
+GUIDE_BORE_RADIUS = 13.5
+GUIDE_OUTER_RADIUS = 23
+GUIDE_SEGMENTS = 24
 
 
 def make_spec(seed, variant=None):
@@ -59,31 +67,30 @@ def metres(vec):
     return tuple(float(x) * MM for x in vec)
 
 
-def add_leg_guide(A, origin):
-    """Use reduced coordinates so the two loaded buttons cannot spin in their guides."""
-    art = A.xform(RIG + "/LegGuide").GetPrim()
+def add_guide(A, path, origin):
+    """Anchor a group of prismatic slides without free transverse motion."""
+    art = A.xform(path).GetPrim()
     UsdPhysics.ArticulationRootAPI.Apply(art)
     solver = PhysxSchema.PhysxArticulationAPI.Apply(art)
     solver.CreateEnabledSelfCollisionsAttr(False)
     solver.CreateSolverPositionIterationCountAttr(64)
     solver.CreateSolverVelocityIterationCountAttr(8)
-    root = RIG + "/LegGuide/GuideBase"
+    root = path + "/GuideBase"
     base = A.xform(root, origin).GetPrim()
     UsdPhysics.RigidBodyAPI.Apply(base)
     mass = UsdPhysics.MassAPI.Apply(base)
     mass.CreateMassAttr(0.5)
     mass.CreateDiagonalInertiaAttr(Gf.Vec3f(0.0001))
-    fixed = UsdPhysics.FixedJoint.Define(A.stage, RIG + "/LegGuide/FixtureMount")
+    fixed = UsdPhysics.FixedJoint.Define(A.stage, path + "/FixtureMount")
     fixed.CreateBody1Rel().SetTargets([root])
     fixed.CreateLocalPos0Attr(Gf.Vec3f(*origin))
 
 
-def slide(A, name, at, axis, limits, stiffness, damping, target, parent=None):
+def slide(A, name, axis, limits, stiffness, damping, target, *, base=None, world=None):
     j = UsdPhysics.PrismaticJoint.Define(A.stage, JOINTS + "/" + name)
-    if name == "shaft":
-        j.CreateBody0Rel().SetTargets([RIG + "/LegGuide/GuideBase"])
-    elif parent:
-        j.CreateBody0Rel().SetTargets([PARTS[parent]])
+    if base is not None:
+        j.CreateBody0Rel().SetTargets([base])
+    at = world if world is not None else (0, 0, 0)
     j.CreateBody1Rel().SetTargets([PARTS[name]])
     j.CreateLocalPos0Attr(Gf.Vec3f(*at))
     j.CreateLocalPos1Attr(Gf.Vec3f(0))
@@ -140,6 +147,27 @@ def shell(A, path, radii, start, end, holes, h, mat, pm):
     return colliders
 
 
+def add_support_bearing(A, path):
+    """Build a hollow guide on the fixed fixture at the loaded end of the leg."""
+    A.xform(path)
+    colour = A.mat("BearingBlock", (0.12, 0.31, 0.36), 0.4, 0.42)
+    material = A.pmat("BearingHousing", 0.35, 0.28)
+    # Separate convex sectors keep the bore open. The shaft runs on its slide.
+    for i in range(GUIDE_SEGMENTS):
+        vertices = [
+            metres((x, r * cos(t), r * sin(t)))
+            for x in (GUIDE_START, GUIDE_END)
+            for t in (tau * i / GUIDE_SEGMENTS, tau * (i + 1) / GUIDE_SEGMENTS)
+            for r in (GUIDE_BORE_RADIUS, GUIDE_OUTER_RADIUS)
+        ]
+        arc = A.hull(path + f"/Arc{i}", vertices, colour)
+        A.make_collider(arc, material, 0.00012)
+    center = metres(((GUIDE_START + GUIDE_END) / 2, 0, -59))
+    size = metres((GUIDE_END - GUIDE_START, 36, 76))
+    A.box(path + "/Foot", center, size, colour, 0.00035)
+    A.collider_box(path + "/FootCol", center, size, material, 0.00012)
+
+
 def build_scene(A, spec, backdrop=True):
     origin = spec["origin"]
     steel = A.mat("Sleeve", (0.26, 0.35, 0.44), 0.31, 0.60)
@@ -185,8 +213,10 @@ def build_scene(A, spec, backdrop=True):
     shell(A, PARTS["shaft"] + "/Insert", (10.5, 12.5), -12, 12, [0], 4.2, metal, grip)
     rod(PARTS["shaft"] + "/Tail", (-33.5, 0, 0), 12.5, 43, "X", metal, grip)
     rod(PARTS["shaft"] + "/Leg", (93.5, 0, 0), 12.5, 163, "X", metal, grip)
-    add_leg_guide(A, origin)
-    slide(A, "shaft", (0, 0, 0), "X", (0, 62), 0, 5, 0)
+    # The leg and the pushers must collide, so use independent roots.
+    add_guide(A, LEG_GUIDE, origin)
+    add_guide(A, PIN_GUIDE, origin)
+    slide(A, "shaft", "X", (0, 62), 0, 5, 0, base=LEG_GUIDE + "/GuideBase")
     for label, s in SIDES:
         pin = "pin" + label
         key = "button" + label
@@ -211,10 +241,10 @@ def build_scene(A, spec, backdrop=True):
             A.pmat("Cap", 0.25, 0.20),
         )
         limits = (-7.25, 0) if s == 1 else (0, 7.25)
-        slide(A, pin, origin, "Y", limits, 120, 3, s * 9.2)
+        slide(A, pin, "Y", limits, 120, 3, s * 9.2, base=PIN_GUIDE + "/GuideBase")
         body(key, 0.005)
         rod(PARTS[key] + "/Head", (0, 12.5 * s, 0), 4, 9, "Y", brass, glide)
-        slide(A, key, (0, 0, 0), "Y", limits, 720, 30, s * 3.5, "shaft")
+        slide(A, key, "Y", limits, 720, 30, s * 3.5, base=PARTS["shaft"])
     # A spring follower bears against the bare end. No joint ties the follower to the leg.
     body("plate", 0.035)
     rod(PARTS["plate"] + "/Disk", (178, 0, 0), 18, 6, "X", orange, glide)
@@ -230,8 +260,19 @@ def build_scene(A, spec, backdrop=True):
         axis="X",
     )
     rod(fixed + "/SpringHousing", (233, 0, 0), 9, 28, "X", ink, pm)
-    slide(A, "plate", origin, "X", (-12, 60), 160, 2, -spec["preload_N"] * 1000 / 160)
-    return {"station": S.add_station(A, spec), "mechanism": RIG}
+    slide(
+        A,
+        "plate",
+        "X",
+        (-12, 60),
+        160,
+        2,
+        -spec["preload_N"] * 1000 / 160,
+        world=origin,
+    )
+    station = S.add_station(A, spec)
+    add_support_bearing(A, fixed + "/SupportBearing")
+    return {"station": station, "mechanism": RIG}
 
 
 def add_lights(A, spec):
@@ -288,6 +329,10 @@ def privileged_observation(env):
             "shaft_end_x_m": 0.175,
             "outer_radius_m": 0.015,
             "outer_end_x_m": 0.039,
+            "guide_start_x_m": GUIDE_START * MM,
+            "guide_end_x_m": GUIDE_END * MM,
+            "guide_bore_radius_m": GUIDE_BORE_RADIUS * MM,
+            "guide_outer_radius_m": GUIDE_OUTER_RADIUS * MM,
             "station": env.spec["station"],
         },
     }
