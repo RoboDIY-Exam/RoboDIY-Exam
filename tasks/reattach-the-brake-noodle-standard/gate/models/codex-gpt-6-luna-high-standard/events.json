@@ -1,0 +1,162 @@
+[
+ {
+  "t": 22.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.02,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 1.2
+ },
+ {
+  "t": 23.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.24,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 5.05
+ },
+ {
+  "t": 28.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.91,
+  "stopped_by": "force",
+  "lag_mm": 0.26,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 0.6
+ },
+ {
+  "t": 54.025,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.62,
+  "stopped_by": "force",
+  "lag_mm": 0.16,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 7.34
+ },
+ {
+  "t": 54.825,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_guide"
+ },
+ {
+  "t": 62.25834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 63.25834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim_guide",
+  "name": "slim_guide",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/slim_guide/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 63.25834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 67.05834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim_guide"
+ },
+ {
+  "t": 102.87501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.89,
+  "stopped_by": "force",
+  "lag_mm": 0.73,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 4.03
+ },
+ {
+  "t": 110.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.34,
+  "stopped_by": "force",
+  "lag_mm": 4.5,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 17.1
+ },
+ {
+  "t": 111.65834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.06,
+  "stopped_by": "force",
+  "lag_mm": 0.87,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 37.58
+ },
+ {
+  "t": 125.57501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.484,
+  "duration_s": 3.1
+ },
+ {
+  "t": 132.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.08,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 9.29
+ }
+]

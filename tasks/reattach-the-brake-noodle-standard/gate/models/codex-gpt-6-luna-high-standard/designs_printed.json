@@ -1,0 +1,53 @@
+{
+ "slim_guide": {
+  "id": "D:slim_guide",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 1.992,
+   "mass_kg": 0.002,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     46.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    4.367,
+    15.464
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.36e-07,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     5.27e-07,
+     7.6e-08
+    ],
+    [
+     -0.0,
+     7.6e-08,
+     7.1e-08
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 28.0,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 46.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

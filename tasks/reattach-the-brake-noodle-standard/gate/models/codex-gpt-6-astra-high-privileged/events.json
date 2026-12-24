@@ -1,0 +1,237 @@
+[
+ {
+  "t": 19.94167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim"
+ },
+ {
+  "t": 26.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 27.975,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim",
+  "name": "slim",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/slim/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 27.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 32.125,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim"
+ },
+ {
+  "t": 56.99167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slim",
+  "to_tool": "D_funnel"
+ },
+ {
+  "t": 64.45834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 65.45834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_funnel",
+  "name": "funnel",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/funnel/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 65.45834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slim",
+  "to_tool": "D_funnel",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 69.90834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_funnel"
+ },
+ {
+  "t": 82.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.26,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 14.1
+ },
+ {
+  "t": 92.24167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_funnel",
+  "to_tool": "D_shelf_grip"
+ },
+ {
+  "t": 99.17501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 100.17501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_shelf_grip",
+  "name": "shelf_grip",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/shelf_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 100.17501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_funnel",
+  "to_tool": "D_shelf_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 104.57501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_shelf_grip"
+ },
+ {
+  "t": 129.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 583.95,
+  "stopped_by": "force",
+  "lag_mm": 13.16,
+  "held": [],
+  "remaining_mm": 24.79
+ },
+ {
+  "t": 166.02501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.13,
+  "stopped_by": "force",
+  "lag_mm": 0.25,
+  "held": [],
+  "remaining_mm": 16.86
+ },
+ {
+  "t": 179.57501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.03,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [],
+  "remaining_mm": 6.86
+ },
+ {
+  "t": 180.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.68,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [],
+  "remaining_mm": 7.12
+ },
+ {
+  "t": 191.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.15,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [],
+  "remaining_mm": 22.88
+ },
+ {
+  "t": 210.94168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.47,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [],
+  "remaining_mm": 1.66
+ },
+ {
+  "t": 487.95836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1187.23,
+  "stopped_by": "force",
+  "lag_mm": 21.62,
+  "held": [
+   "guide",
+   "holder"
+  ],
+  "remaining_mm": 29.4
+ }
+]

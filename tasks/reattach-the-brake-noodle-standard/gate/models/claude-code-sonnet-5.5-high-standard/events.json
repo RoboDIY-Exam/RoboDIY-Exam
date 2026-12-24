@@ -1,0 +1,165 @@
+[
+ {
+  "t": 46.64167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.492,
+  "duration_s": 4.37
+ },
+ {
+  "t": 51.05834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 59.50834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 60.50834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip",
+  "name": "vgrip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/vgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 60.50834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 64.825,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ },
+ {
+  "t": 69.15834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.389,
+  "duration_s": 5.49
+ },
+ {
+  "t": 104.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_lgrip"
+ },
+ {
+  "t": 112.80834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 113.80834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lgrip",
+  "name": "lgrip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/lgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 113.80834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_lgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 118.12501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lgrip"
+ },
+ {
+  "t": 121.39167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.019,
+  "duration_s": 6.27
+ },
+ {
+  "t": 153.22501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.689,
+  "duration_s": 5.86
+ },
+ {
+  "t": 162.00834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lgrip",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 169.77501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 170.77501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_lgrip",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 175.09168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ }
+]

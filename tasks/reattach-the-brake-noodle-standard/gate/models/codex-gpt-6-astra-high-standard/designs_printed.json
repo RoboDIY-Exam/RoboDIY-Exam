@@ -1,0 +1,155 @@
+{
+ "slim": {
+  "id": "D:slim",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 6.768,
+   "mass_kg": 0.0082,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    10.44,
+    23.592
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.876e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.868e-06,
+     -1.14e-07
+    ],
+    [
+     -0.0,
+     -1.14e-07,
+     2.9e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 47.1,
+   "grip_force_limit_N_per_jaw": 66.7,
+   "reach_below_carriage_mm": 65.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "brake_press": {
+  "id": "D:brake_press",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 106.86,
+   "mass_kg": 0.1079,
+   "bbox_mm": [
+    [
+     -60.0,
+     0.0,
+     0.0
+    ],
+    [
+     30.0,
+     42.0,
+     85.0
+    ]
+   ],
+   "com_mm": [
+    -17.361,
+    27.473,
+    34.672
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     7.2001e-05,
+     -2.83e-07,
+     3.515e-06
+    ],
+    [
+     -2.83e-07,
+     0.000121879,
+     -1.4248e-05
+    ],
+    [
+     3.515e-06,
+     -1.4248e-05,
+     8.3489e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 447.4,
+   "grip_force_limit_N_per_jaw": 52.5,
+   "reach_below_carriage_mm": 85.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "brake_press_open": {
+  "id": "D:brake_press_open",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 111.6,
+   "mass_kg": 0.1127,
+   "bbox_mm": [
+    [
+     -65.0,
+     0.0,
+     0.0
+    ],
+    [
+     30.0,
+     42.0,
+     85.0
+    ]
+   ],
+   "com_mm": [
+    -19.386,
+    27.516,
+    34.567
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     7.5051e-05,
+     8.9e-08,
+     4.062e-06
+    ],
+    [
+     8.9e-08,
+     0.000132846,
+     -1.4927e-05
+    ],
+    [
+     4.062e-06,
+     -1.4927e-05,
+     9.3015e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 466.4,
+   "grip_force_limit_N_per_jaw": 52.5,
+   "reach_below_carriage_mm": 85.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}
