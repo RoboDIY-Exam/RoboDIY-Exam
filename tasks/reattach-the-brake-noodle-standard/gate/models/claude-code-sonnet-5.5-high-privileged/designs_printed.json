@@ -1,0 +1,53 @@
+{
+ "vgrip": {
+  "id": "D:vgrip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 8.946,
+   "mass_kg": 0.0108,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     80.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    5.121,
+    33.064
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.757e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     6.801e-06,
+     2.93e-07
+    ],
+    [
+     -0.0,
+     2.93e-07,
+     3.07e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 55.8,
+   "grip_force_limit_N_per_jaw": 61.8,
+   "reach_below_carriage_mm": 80.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

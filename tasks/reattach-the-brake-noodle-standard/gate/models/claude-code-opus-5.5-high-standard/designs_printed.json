@@ -1,0 +1,104 @@
+{
+ "vgrip": {
+  "id": "D:vgrip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 7.768,
+   "mass_kg": 0.0094,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     45.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    5.622,
+    21.476
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.795e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.975e-06,
+     5.5e-08
+    ],
+    [
+     -0.0,
+     5.5e-08,
+     3.68e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 51.1,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 45.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "cradle": {
+  "id": "D:cradle",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 6.975,
+   "mass_kg": 0.0084,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     73.4
+    ]
+   ],
+   "com_mm": [
+    -2.259,
+    5.948,
+    25.841
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.031e-06,
+     -8e-09,
+     1.42e-07
+    ],
+    [
+     -8e-09,
+     3.104e-06,
+     1.2e-08
+    ],
+    [
+     1.42e-07,
+     1.2e-08,
+     2.36e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 47.9,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 73.4
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

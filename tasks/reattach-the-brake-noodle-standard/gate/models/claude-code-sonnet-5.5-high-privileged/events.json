@@ -1,0 +1,109 @@
+[
+ {
+  "t": 2.54167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.3064607448553114,
+   -7.765188492214747e-08,
+   1.316921469461119
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     0.898
+    ],
+    [
+     true,
+     0.898
+    ],
+    [
+     true,
+     0.898
+    ],
+    [
+     true,
+     0.898
+    ]
+   ],
+   "target": [
+    0.3065,
+    -0.0,
+    1.3169
+   ],
+   "quat": [
+    -0.0,
+    0.9031,
+    0.0001,
+    0.4294
+   ],
+   "cmd": [
+    0.0,
+    -0.866,
+    -0.0,
+    -3.037,
+    0.0,
+    3.045,
+    0.785
+   ]
+  }
+ },
+ {
+  "t": 2.575,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.783,
+  "duration_s": 0.98
+ },
+ {
+  "t": 14.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 21.725,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 22.725,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip",
+  "name": "vgrip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/vgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 22.725,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 26.725,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ }
+]

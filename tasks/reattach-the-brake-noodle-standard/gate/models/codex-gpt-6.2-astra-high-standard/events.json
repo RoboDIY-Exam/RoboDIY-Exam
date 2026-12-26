@@ -1,0 +1,58 @@
+[
+ {
+  "t": 21.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_brake_cradle"
+ },
+ {
+  "t": 28.14167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 29.14167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_brake_cradle",
+  "name": "brake_cradle",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/brake_cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 29.14167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_brake_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 33.44167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_brake_cradle"
+ },
+ {
+  "t": 36.30834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.745,
+  "duration_s": 4.68
+ }
+]

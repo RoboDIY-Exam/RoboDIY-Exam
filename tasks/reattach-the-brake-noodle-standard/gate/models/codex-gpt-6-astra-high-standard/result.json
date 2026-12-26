@@ -1,0 +1,43 @@
+{
+ "success": true,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "held_seated": {
+   "ok": true,
+   "axial_mm": -0.0002613305777471077,
+   "depth_mm": 4.0002613299330445,
+   "radial_mm": 0.7064486997785557,
+   "angle_deg": 0.0010286966281565764
+  },
+  "released": {
+   "ok": true,
+   "seconds": 7.800000000000011
+  }
+ },
+ "tolerances": {
+  "depth_mm": 3.5,
+  "axial_mm": 0.25,
+  "radial_mm": 0.82,
+  "angle_deg": 3.0,
+  "hold_s": 0.15,
+  "jaw_span_mm": 0.2,
+  "release_s": 1.0,
+  "open_deg": 2.0,
+  "linear_m_s": 0.005,
+  "angular_rad_s": 0.1
+ },
+ "stages": [
+  {
+   "name": "held_seated",
+   "ok": true,
+   "t": 146.16667
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 159.03334
+  }
+ ]
+}

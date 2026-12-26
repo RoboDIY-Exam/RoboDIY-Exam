@@ -1,0 +1,298 @@
+[
+ {
+  "t": 12.725,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim"
+ },
+ {
+  "t": 19.725,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 20.725,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim",
+  "name": "slim",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/slim/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 20.725,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 24.65833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim"
+ },
+ {
+  "t": 54.475,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.55,
+  "stopped_by": "force",
+  "lag_mm": 0.45,
+  "held": [],
+  "remaining_mm": 1.32
+ },
+ {
+  "t": 64.65834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slim",
+  "to_tool": "D_brake_press"
+ },
+ {
+  "t": 71.75834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 72.75834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_brake_press",
+  "name": "brake_press",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/brake_press/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 72.75834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slim",
+  "to_tool": "D_brake_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 76.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_brake_press"
+ },
+ {
+  "t": 81.29167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.745,
+  "duration_s": 4.68
+ },
+ {
+  "t": 93.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.68,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [],
+  "remaining_mm": 19.21
+ },
+ {
+  "t": 96.45834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_brake_press",
+  "to_tool": "D_brake_press_open"
+ },
+ {
+  "t": 104.62501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 105.62501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_brake_press_open",
+  "name": "brake_press_open",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/brake_press_open/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 105.62501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_brake_press",
+  "to_tool": "D_brake_press_open",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 109.79167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_brake_press_open"
+ },
+ {
+  "t": 133.50834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.58,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [
+   "left",
+   "right"
+  ],
+  "remaining_mm": 1.57
+ },
+ {
+  "t": 133.85834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.16,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [
+   "guide",
+   "holder",
+   "left",
+   "right"
+  ],
+  "remaining_mm": 0.73
+ },
+ {
+  "t": 134.14167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.59,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [
+   "guide",
+   "holder",
+   "left",
+   "right"
+  ],
+  "remaining_mm": 0.3
+ },
+ {
+  "t": 136.05834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.3,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [
+   "left",
+   "right"
+  ],
+  "remaining_mm": 0.37
+ },
+ {
+  "t": 136.97501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.56,
+  "stopped_by": "force",
+  "lag_mm": 0.64,
+  "held": [
+   "guide",
+   "left",
+   "right",
+   "wire"
+  ],
+  "remaining_mm": 1.02
+ },
+ {
+  "t": 137.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.08,
+  "stopped_by": "force",
+  "lag_mm": 0.74,
+  "held": [
+   "guide",
+   "left",
+   "right",
+   "wire"
+  ],
+  "remaining_mm": 5.0
+ },
+ {
+  "t": 138.87501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.39,
+  "stopped_by": "force",
+  "lag_mm": 1.76,
+  "held": [
+   "guide",
+   "left",
+   "wire"
+  ],
+  "remaining_mm": 11.63
+ },
+ {
+  "t": 140.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.63,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [
+   "guide",
+   "left",
+   "right"
+  ],
+  "remaining_mm": 13.7
+ }
+]
