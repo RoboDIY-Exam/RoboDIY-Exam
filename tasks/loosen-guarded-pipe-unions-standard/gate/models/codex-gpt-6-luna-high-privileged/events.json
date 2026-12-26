@@ -1,0 +1,232 @@
+[
+ {
+  "t": 6.35833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 112.43,
+  "stopped_by": "force",
+  "lag_mm": 8.89,
+  "held": [],
+  "remaining_mm": 231.56
+ },
+ {
+  "t": 9.40833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket26"
+ },
+ {
+  "t": 16.225,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 17.225,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket26",
+  "name": "socket26",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket26/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 17.225,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket26",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 21.35833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket26"
+ },
+ {
+  "t": 21.35833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket26",
+  "to_tool": "T00"
+ },
+ {
+  "t": 25.425,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 26.425,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket26",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 30.225,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 30.225,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_union_fingers"
+ },
+ {
+  "t": 34.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 35.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_union_fingers",
+  "name": "union_fingers",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/union_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 35.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_union_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 39.34167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_union_fingers"
+ },
+ {
+  "t": 61.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.72,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 117.67
+ },
+ {
+  "t": 75.25834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.27,
+  "stopped_by": "force",
+  "lag_mm": 1.44,
+  "held": [],
+  "remaining_mm": 94.23
+ },
+ {
+  "t": 79.375,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.6,
+  "stopped_by": "force",
+  "lag_mm": 2.14,
+  "held": [],
+  "remaining_mm": 131.48
+ },
+ {
+  "t": 85.175,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 120.53,
+  "stopped_by": "force",
+  "lag_mm": 1.26,
+  "held": [],
+  "remaining_mm": 36.25
+ },
+ {
+  "t": 86.65834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.42,
+  "stopped_by": "force",
+  "lag_mm": 0.67,
+  "held": [],
+  "remaining_mm": 298.56
+ },
+ {
+  "t": 92.225,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 162.4,
+  "stopped_by": "force",
+  "lag_mm": 1.53,
+  "held": [],
+  "remaining_mm": 31.92
+ },
+ {
+  "t": 97.35834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.57,
+  "stopped_by": "force",
+  "lag_mm": 2.24,
+  "held": [],
+  "remaining_mm": 365.19
+ },
+ {
+  "t": 103.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 191.98,
+  "stopped_by": "force",
+  "lag_mm": 14.98,
+  "held": [],
+  "remaining_mm": 96.3
+ }
+]

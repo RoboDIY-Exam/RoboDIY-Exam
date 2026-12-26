@@ -1,0 +1,102 @@
+{
+ "socket26": {
+  "id": "D:socket26",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 31.844,
+   "mass_kg": 0.0322,
+   "bbox_mm": [
+    [
+     -21.0,
+     -21.0,
+     0.0
+    ],
+    [
+     21.0,
+     21.0,
+     70.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    39.296
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.3258e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.2975e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.063e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 147.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "union_fingers": {
+  "id": "D:union_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 5.184,
+   "mass_kg": 0.0052,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     75.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    3.833,
+    32.75
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.958e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.968e-06,
+     1.36e-07
+    ],
+    [
+     -0.0,
+     1.36e-07,
+     1.1e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 40.7,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 75.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

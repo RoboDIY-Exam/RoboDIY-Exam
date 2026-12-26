@@ -1,0 +1,90 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_jaw"
+ },
+ {
+  "t": 7.825,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_jaw",
+  "name": "offset_jaw",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/offset_jaw/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_jaw",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_jaw"
+ },
+ {
+  "t": 20.00833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.25,
+  "duration_s": 0.5
+ },
+ {
+  "t": 20.55833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.42,
+  "duration_s": 0.53
+ },
+ {
+  "t": 21.14167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.048,
+  "duration_s": 1.31
+ },
+ {
+  "t": 22.49167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.529,
+  "duration_s": 0.66
+ },
+ {
+  "t": 23.35833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.785,
+  "duration_s": 0.98
+ }
+]

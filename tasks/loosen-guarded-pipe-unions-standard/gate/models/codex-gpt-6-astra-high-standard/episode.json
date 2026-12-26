@@ -1,0 +1,22 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.75,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 551.175,
+ "n_actions": 654,
+ "n_looks": 13,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 1549.1,
+ "stages_ok": [
+  "one union turns 90 degrees",
+  "one full turn",
+  "both unions loosened"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}
