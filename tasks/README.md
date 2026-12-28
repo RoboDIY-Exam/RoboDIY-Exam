@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 74 tasks
+## 75 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -55,6 +55,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [replace-the-phone-battery](replace-the-phone-battery-standard/README.md) | Phone battery change: back cover, connector and battery | electronics | ×6 | each screw's thread hand and friction torque (0.30-0.50 N m); the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close); which end of each battery its label covers; each strip's resistance (5-9 N) and release travel (45-70 mm); each connector's independent snap: 4-10 N to lift off, 8-14 N to press on | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [ribbon-cable-out-of-connector](ribbon-cable-out-of-connector-standard/README.md) | Ribbon cable out of the connector | electronics | ×1 | which long edge the latch pivots on (back or front); how stiff the latch is (0.08-0.12 N m) | Yunbei Zhang |
+| [route-six-sample-balls](route-six-sample-balls-standard/README.md) | Route six sample balls | industrial | ×2 | gate_damping_per_s; ball_friction | Han0726-coder |
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
 | [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [select-five-sample-containers](select-five-sample-containers-standard/README.md) | Select five sample containers | lab | ×1 | fill_mass_kg | Han0726-coder |
@@ -92,6 +93,6 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 61 |
-| Han0726-coder | 6 |
+| Han0726-coder | 7 |
 | Yuan Liu | 6 |
 | Cheng Wan | 1 |
