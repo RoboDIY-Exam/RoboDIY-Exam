@@ -21,12 +21,14 @@ Declared mechanisms (all joints under /World/Cell/Mech/):
     world -> ring with a stiffness along z (hidden), push it back up to 1.6 mm above its seat wherever it is not held down. It
     snaps home, and the springs are switched off, when at the same moment (any physics step) it is down to 0.5 mm at all six places and a tool presses
     on it in each sixth of the circle, either face up: pressed at one or two places, a real ring goes down there and comes up again elsewhere;
+  * FlapPivot: a return spring and a one-way revolute stop on the internal vent leaf;
   * PeaWedge: the pea's wedging, a breakable D6 joint world -> pea that resists a push down (hidden force);
   * PlateArt/NutTurn: the captive nut turns in the clamp plate (a revolute joint of a free articulation plate + nut) against a
     friction torque (hidden) while it is on the stud's thread, with a stop at its seat; off the thread it turns freely, without a stop;
   * PlateClamp_<n>: while the nut is on the thread the plate cannot come off the stud: a fixed joint world -> plate, released
-    when the nut has been loosened one full turn and made again when the plate is down over the stud again, at any yaw, and the nut has been turned
-    20 deg the closing way (the thread catches: its seat is then 340 deg further, however far the nut was turned while it was off).
+    when the nut reaches the end of this stud's engaged thread and made again when the plate is down over the stud again, at any yaw, and the nut has been turned
+    20 deg the closing way (the thread catches: its seat is then the remaining engaged travel further, however far the nut was turned while it was off).
+    After thread catch, NutTurn also models first washer contact and the crush travel of its dished rim.
     The nut's travel along the thread is not modelled.
 """
 import math
@@ -45,7 +47,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 73000
 FOOTER = "Tool change and 3D print = assumed black-box service · clips, sticking, wedging, thread = declared joints (forces hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: every holding force, the nut's torque, how deep the pea sits."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: holding forces, nut torque and engaged travel, pea depth and flap opening side."
 BT = 0.80                                     # counter top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.07, 0.74, 1.52), (0.46, -0.02, 0.86), 24.0)
@@ -54,11 +56,17 @@ PIP_FOCAL = 34.0
 MECH = ROOT + "/Mech"
 ART = MECH + "/PlateArt"
 PARTS = {"sieve_cap": ROOT + "/SieveCap", "clamp_plate": ART + "/Plate", "worn_ring": ROOT + "/WornRing", "new_ring": ROOT + "/NewRing",
-         "pea": ROOT + "/Pea"}
+         "vent_flap": ROOT + "/VentFlap", "pea": ROOT + "/Pea"}
 SEALABLE = {k: False for k in PARTS}
+# Spring joints supply ring seating displacement. NutTurn also models the dished
+# washer after thread engagement. Lip buckling, silicone tear and valve yield
+# latch from measured contacts. FlapPivot is the vent flap's one-way hinge.
+# Its spindle, the sieve skirt and the drawn plate collar yield under their documented loads.
+# PlateClamp and NutTurn share the same seeded length of engaged thread.
 DECLARED_JOINTS = [MECH + "/"]
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
+FRICTION_ANCHORS = True                     # include sideways friction on the valve
 IK_SMOOTH = True
 
 COUNTER_X0, COUNTER_X1 = -0.34, 1.08          # counter top: x and y
@@ -76,10 +84,10 @@ R_SKIN = 0.0002                               # its colliders are this much smal
 R_MASS = 0.050
 VENT_X = 0.030                                # the vent's axis
 VENT_R, BOSS_R, BOSS_H = 0.0035, 0.0145, 0.0095   # its hole, the raised boss round it
-VALVE_X, VALVE_R, VALVE_H = -0.012, 0.007, 0.025  # the safety valve (a post)
+VALVE_X, VALVE_Y, VALVE_R, VALVE_H = -0.038, -0.028, 0.0035, 0.035  # the safety valve (a post)
 # --- the sieve cap (frame: the middle of its top disc's underside, on the boss's top when seated)
 CAP_R, CAP_IN, CAP_T, CAP_SKIRT = 0.018, 0.0155, 0.0015, 0.0065
-CAP_MASS, CAP_MU = 0.060, 0.15
+CAP_MASS, CAP_MU = 0.012, 0.15
 CAP_UP = 0.0012                               # the clip's springs hold a loose cap this far above its seat
 # --- the clamp plate and its captive nut (frame: the middle of the stud hole, the plate's underside)
 STUD_X, STUD_R, STUD_H = -0.042, 0.0030, 0.0105
@@ -87,7 +95,11 @@ PLATE_X, PLATE_HW, PLATE_T, PLATE_HOLE = (-0.044, 0.016), 0.016, 0.004, 0.0036  
 COLLAR_RI, COLLAR_RO, COLLAR_H = 0.013, 0.015, 0.014   # the collar round the nut (above the plate)
 NUT_AF, NUT_H, NUT_GAP = 0.013, 0.007, 0.0003
 PLATE_MASS, NUT_MASS, I_NUT = 0.150, 0.030, 5e-6
-LOOSE_DEG, TIGHT_DEG, CATCH_DEG = 360.0, 30.0, 20.0
+# Small allowance for measured alignment, also used by the final pose checks.
+MM_MARGIN, DEG_MARGIN = 0.02, 0.02
+TIGHT_DEG, CATCH_DEG = 30.0, 20.0
+WASHER_STOP_DEG = 28.0
+COLLAR_LIMIT_N = 17.0
 # --- the pea
 PEA_R, PEA_MASS = 0.0034, 0.015        # (a real one weighs 0.3 g; heavier for solver stability: a rod sank into a 3 g pea)
 PLACES = 6                                    # the new ring's springs: places round the groove, from 30 deg every 60 deg
@@ -117,7 +129,7 @@ def make_spec(seed, variant=None):
         "task": TASK_ID, "seed": int(seed), "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012], "clear_top_z": z0 + RIM_H,
         "lid": lid, "holder": holder, "bin": bin_, "mat": mat,
         "cap": {"pull_N": u(40.0, 60.0), "click_N": u(12.0, 20.0)},
-        "nut": {"friction_torque_Nm": u(0.6, 1.1), "yaw_deg": round(float(rng.uniform(0.0, 60.0)), 3), "loose_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG},
+        "nut": {"friction_torque_Nm": u(0.6, 1.1), "yaw_deg": round(float(rng.uniform(0.0, 60.0)), 3), "tight_deg": TIGHT_DEG},
         "worn_ring": {"stick_N": u(9.0, 16.0)},
         "new_ring": {"spring_N": [u(5.0, 8.0) for _ in range(PLACES)]},      # at each place, when the ring is down on its seat
         "pea": {"r": PEA_R, "top_below_vent_m": pea_top, "push_N": u(8.0, 15.0), "z": round(z0 + BOSS_H - pea_top - PEA_R, 5)},
@@ -125,8 +137,16 @@ def make_spec(seed, variant=None):
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["cap.pull_N", "cap.click_N", "nut.friction_torque_Nm", "worn_ring.stick_N", "new_ring.spring_N", "pea.top_below_vent_m", "pea.push_N"],
     }
+    spec["vent_index"] = int(rng.integers(4))
+    spec["flap_index"] = int(rng.integers(4))
+    spec["nut"]["loose_deg"] = u(270.0, 420.0)
+    spec["hidden"].extend(["vent_index", "flap_index", "nut.loose_deg"])
     spec["drip_tray"]["center_xy"] = r5(lid_xy(spec, VENT_X, 0.0))
     return spec
+
+
+def bore_offset(spec):
+    return _rot(90 * spec["vent_index"]) @ [0.005, 0.0]
 
 
 def workspace(spec):
@@ -191,7 +211,7 @@ def build_scene(A, spec, backdrop=True):
     info["counter"] = add_counter(A, spec)
     info["station"] = S.add_station(A, spec, floor_z=0.0, base_color=(.78, .80, .82), stripe=(.95, .55, .10), cabinet=True)
     UsdGeom.Scope.Define(A.stage, MECH)
-    add_lid(A, spec); add_stand(A, spec); add_cap(A, spec); add_plate(A, spec); add_rings(A, spec); add_pea(A, spec); add_bin(A, spec); add_mat(A, spec)
+    add_lid(A, spec); add_vent_flap(A, spec); add_stand(A, spec); add_cap(A, spec); add_plate(A, spec); add_rings(A, spec); add_pea(A, spec); add_bin(A, spec); add_mat(A, spec)
     return info
 
 
@@ -260,16 +280,54 @@ def add_lid(A, spec):
               clip(lambda p: x0 < p[0] < x1 and p[1] < 0) + [[x0, -yy(x0)], [x1, -yy(x1)], [x0, -s], [x1, -s]]]
     for k, q in enumerate(pieces):
         _solid(A, P + f"/Face{k}", [(q, zb), (q, 0.0)], alu, pm)
-    _tube(A, P + "/Vent/Tube", VENT_R, 0.0195, zb, -0.0002, alu, pv, n=24, c=(VENT_X, 0.0))
-    n = 24
-    for k in range(n):
-        a0, a1 = 360.0 * k / n, 360.0 * (k + 1) / n; ri = VENT_R / math.cos(math.pi / n)
-        at = lambda r0: [[VENT_X + x, y] for x, y in _sector(r0, BOSS_R, a0, a1)]   # noqa: E731
-        _solid(A, P + f"/Vent/Boss{k:02d}", [(at(ri), -0.001), (at(ri), BOSS_H - 0.001), (at(ri + 0.001), BOSS_H)], brass, pv)
+    # An indexed insert in the circular boss. Its drawn upper lip is unsupported
+    # inside the counterbore. All three meshes share the same eccentric airway.
+    bx, by = bore_offset(spec)
+    ri = VENT_R / math.cos(math.pi / 24)
+    foil = A.mat("DrawnBrass", (.84, .59, .13), .25, .75)
+    for k in range(24):
+        angles = [math.radians(15 * (k + i)) for i in (0, 1)]
+        def section(inner, outer, shift_inner, shift_outer):
+            def point(r, a, shift):
+                return [VENT_X + r * math.cos(a) + bx * shift, r * math.sin(a) + by * shift]
+            a, b = angles
+            return [point(inner, a, shift_inner), point(outer, a, shift_outer),
+                    point(outer, b, shift_outer), point(inner, b, shift_inner)]
+        bore = section(ri, 0.0195, 1, 0)
+        _solid(A, P + f"/Vent/Tube{k}", [(bore, zb), (bore, -0.0002)], alu, pv)
+        lower = section(ri, BOSS_R, 1, 0)
+        _solid(A, P + f"/Vent/Boss{k}", [(lower, -0.001), (lower, BOSS_H - 0.0015)], brass, pv)
+        rim = section(0.0105, BOSS_R, 0, 0)
+        _solid(A, P + f"/Vent/Rim{k}", [(rim, BOSS_H - 0.0015), (rim, BOSS_H)], brass, pv)
+        lip = section(ri, 0.0105, 1, 0)
+        _solid(A, P + f"/Vent/Lip{k}", [(lip, BOSS_H - 0.00035), (lip, BOSS_H)], foil, pv, offset=.0001)
     # the safety valve and the stud
-    _solid(A, P + "/Valve", [([[VALVE_X + x, y] for x, y in _circle(VALVE_R, 24)], z) for z in (-0.001, VALVE_H)], red, pm)
+    A.xform(P + "/Valve", (VALVE_X, VALVE_Y, 0))
+    _solid(A, P + "/Valve/Post", [(_circle(VALVE_R, 24), z) for z in (-0.001, VALVE_H)], red, pm)
     st = lambda r: [[STUD_X + x, y] for x, y in _circle(r, 16)]   # noqa: E731
     _solid(A, P + "/Stud", [(st(STUD_R), -0.001), (st(STUD_R), STUD_H - 0.003), (st(STUD_R - 0.0015), STUD_H)], A.mat("StudSteel", (.75, .76, .78), .25, 1.), pm)
+
+
+def flap_frame(spec):
+    dx, dy = bore_offset(spec)
+    xyz = (*lid_xy(spec, VENT_X + dx, dy), spec["lid"]["face_z"] + BOSS_H - .0065)
+    return xyz, spec["lid"]["yaw_deg"] + 90 * spec["flap_index"]
+
+
+def add_vent_flap(A, spec):
+    # A circular stainless leaf on a diametral pivot. The rim and pivot
+    # look identical from either side; the one-way stop is below the leaf.
+    xyz, yaw = flap_frame(spec)
+    path = PARTS["vent_flap"]
+    body = S.rigid(A, path, xyz, yaw, .008)
+    UsdPhysics.MassAPI(body).CreateDiagonalInertiaAttr(Gf.Vec3f(4e-8, 4e-8, 6e-8))
+    steel = A.mat("FlapSteel", (.45, .47, .49), .45, .75)
+    circle = _circle(.0031, 24)
+    _solid(A, path + "/Leaf", [(circle, -.00018), (circle, .00018)], steel,
+           A.pmat("flap_steel", .12, .10), offset=.00008)
+    A.box(path + "/Spindle", (0, 0, .00021), (.00045, .0056, .00012), steel, bevel=0)
+    A.curve(path + "/Kink", [(0,-.0028,.00025), (.00065,0,.00055), (0,.0028,.00025)], .00042, steel)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(path + "/Kink")).MakeInvisible()
 
 
 def add_stand(A, spec):
@@ -292,10 +350,17 @@ def add_stand(A, spec):
 def add_cap(A, spec):
     L = spec["lid"]; P = PARTS["sieve_cap"]
     prim = S.rigid(A, P, (*lid_xy(spec, VENT_X, 0.0), L["face_z"] + BOSS_H), L["yaw_deg"], CAP_MASS)
-    UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(1.2e-5, 1.2e-5, 2e-5))
+    UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(2.4e-6, 2.4e-6, 4e-6))
     steel = A.mat("SieveSteel", (.80, .81, .83), .2, .95); hole = A.mat("SieveHoles", (.05, .05, .06), .7); pm = A.pmat("cap_steel", CAP_MU, CAP_MU, "min")
     _solid(A, P + "/Top", [(_circle(CAP_R, 40), 0.0), (_circle(CAP_R - 0.0005, 40), CAP_T)], steel, pm)
     _tube(A, P + "/Skirt", CAP_IN, CAP_R, -CAP_SKIRT, 0.0, steel, pm, n=24, offset=.0002)
+    # Alternative render meshes show the permanent set of the thin skirt.
+    # The original contact surface remains available for the service stages.
+    for k in range(24):
+        arc = _sector(CAP_IN, CAP_R, 15*k, 15*(k+1))
+        low = [(x*.92, y*.92) for x, y in arc]
+        panel = _solid(A, P + f"/Dent{k:02d}", [(low, -CAP_SKIRT), (arc, 0.)], steel)
+        UsdGeom.Imageable(panel).MakeInvisible()
     for r, m in ((0.0, 1), (0.005, 6), (0.010, 12), (0.0145, 18)):
         for k in range(m):
             a = 2 * math.pi * k / m
@@ -318,12 +383,18 @@ def add_plate(A, spec):
         q = [[px + a * sx / 2, py + b * sy / 2] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         _solid(A, P + f"/Slab{k}", [(q, 0.0), (q, PLATE_T)], blue, pm)
     _tube(A, P + "/Hole", PLATE_HOLE, 0.0128, 0.0, PLATE_T, blue, pm, n=16, offset=.0002)
-    _tube(A, P + "/Collar", COLLAR_RI, COLLAR_RO, PLATE_T - 0.0005, PLATE_T + COLLAR_H, blue, pm, n=24)
+    # The rolled mouth turns inwards. Use its envelope for stable pad contact.
+    _tube(A, P + "/Collar", COLLAR_RI, COLLAR_RO, PLATE_T - .0005, PLATE_T + COLLAR_H, pm=pm, n=24)
+    collar = P + "/DrawnCollar"
+    UsdGeom.Xform.Define(st, collar)
+    _tube(A, collar + "/Wall", COLLAR_RO - .00035, COLLAR_RO, PLATE_T, PLATE_T + COLLAR_H, blue, n=48)
+    _tube(A, collar + "/Return", COLLAR_RI, COLLAR_RO, PLATE_T + COLLAR_H - .00035, PLATE_T + COLLAR_H, blue, n=48)
     zn = PLATE_T + NUT_GAP; hy = spec["nut"]["yaw_deg"]
     np_ = S.rigid(A, N, (x, y, z + zn), yaw + hy, NUT_MASS)
     UsdPhysics.MassAPI(np_).CreateDiagonalInertiaAttr(Gf.Vec3f(I_NUT, I_NUT, I_NUT))
     rc = NUT_AF / math.sqrt(3); hexa = _circle(rc, 6, math.radians(30.0))                      # flats perpendicular to its x
     _solid(A, N + "/Hex", [(hexa, 0.0), (hexa, NUT_H - 0.0008), ([[.93 * a, .93 * b] for a, b in hexa], NUT_H)], steel, A.pmat("nut_steel", .2, .15))
+    _tube(A, N + "/Washer/Rim", .0063, .0088, -.00025, .00005, A.mat("CopperWasher", (.72,.28,.10), .28,.8), n=24)
     A.prism(N + "/Thread", (0, 0, NUT_H + 0.00005), 0.0031, 0.0001, A.mat("NutThread", (.10, .10, .11), .6), 20)
     UsdPhysics.FilteredPairsAPI.Apply(np_).CreateFilteredPairsRel().SetTargets([Sdf.Path(ROOT + "/Lid/Stud")])
     j = UsdPhysics.RevoluteJoint.Define(st, ART + "/NutTurn")
@@ -372,7 +443,8 @@ def add_rings(A, spec):
 
 def add_pea(A, spec):
     P = PARTS["pea"]; p = spec["pea"]
-    prim = S.rigid(A, P, (*lid_xy(spec, VENT_X, 0.0), p["z"]), 0.0, PEA_MASS)
+    dx, dy = bore_offset(spec)
+    prim = S.rigid(A, P, (*lid_xy(spec, VENT_X + dx, dy), p["z"]), 0.0, PEA_MASS)
     UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(1e-6, 1e-6, 1e-6))
     px = PhysxSchema.PhysxRigidBodyAPI(prim); px.CreateAngularDampingAttr(8.0); px.CreateLinearDampingAttr(0.2)   # a dried pea is not a smooth ball
     s = UsdGeom.Sphere.Define(A.stage, P + "/Body"); s.CreateRadiusAttr(PEA_R)
@@ -438,11 +510,29 @@ def _crimp(stage, spec, n):
 
 def post_build(H, spec):
     stage = H["stage"]; L = spec["lid"]; yaw = L["yaw_deg"]; a = math.radians(yaw) / 2
+    xyz, direction = flap_frame(spec)
+    hinge = UsdPhysics.RevoluteJoint.Define(stage, MECH + "/FlapPivot")
+    hinge.GetBody1Rel().SetTargets([Sdf.Path(PARTS["vent_flap"])])
+    hinge.CreateAxisAttr("Y")
+    hinge.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xyz)))
+    a_flap = math.radians(direction) / 2
+    hinge.CreateLocalRot0Attr(Gf.Quatf(math.cos(a_flap), 0, 0, math.sin(a_flap)))
+    hinge.CreateLocalPos1Attr(Gf.Vec3f(0))
+    hinge.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
+    hinge.CreateLowerLimitAttr(0.0)
+    hinge.CreateUpperLimitAttr(88.0)
+    spring = UsdPhysics.DriveAPI.Apply(hinge.GetPrim(), "angular")
+    spring.CreateTypeAttr("force")
+    spring.CreateStiffnessAttr(.000008)
+    spring.CreateDampingAttr(.0000006)
+    spring.CreateMaxForceAttr(.0005)
+    spring.CreateTargetPositionAttr(0.0)
     _crimp(stage, spec, 0)
     _clamp(stage, MECH + "/PlateClamp_0", (*lid_xy(spec, STUD_X, 0.0), L["face_z"] + 0.0001), (math.cos(a), 0.0, 0.0, math.sin(a)))
     _d6(stage, MECH + "/Stick", PARTS["worn_ring"], (*L["center_xy"], L["groove_floor_z"] + R_T / 2 + 0.0001), yaw, (0, 0, 0), (-0.010, 0.0),
         spec["worn_ring"]["stick_N"], lock_rot=True)
-    _d6(stage, MECH + "/PeaWedge", PARTS["pea"], (*spec["drip_tray"]["center_xy"], spec["pea"]["z"]), 0.0, (0, 0, 0), (0.0, 0.0005), spec["pea"]["push_N"])
+    dx, dy = bore_offset(spec)
+    _d6(stage, MECH + "/PeaWedge", PARTS["pea"], (*lid_xy(spec, VENT_X + dx, dy), spec["pea"]["z"]), 0.0, (0, 0, 0), (0.0, 0.0005), spec["pea"]["push_N"])
     return {"mech": MECH}
 
 
@@ -455,6 +545,8 @@ def add_lights(A, spec):
 # ------------------------------------------------------------------------------------------------ runtime
 def name_of(p):
     if p.startswith(ART + "/Nut"): return "nut"
+    if "/Lid/Valve" in p: return "valve"
+    if "/Lid/Vent/Lip" in p: return "vent_lip"
     if "/Lid/Vent" in p: return "vent"
     for k in ("Lid", "Stand", "DripTray", "Holder", "Bin", "Mat"):
         if ROOT + "/" + k in p: return {"DripTray": "drip_tray"}.get(k, k.lower())
@@ -483,9 +575,10 @@ def _rel(env, part, x, z):
 def _state(env):
     st = getattr(env, "_lid", None)
     if st is None:
-        from isaacsim.core.prims import SingleRigidPrim
+        from isaacsim.core.prims import SingleArticulation, SingleRigidPrim
+        art = SingleArticulation(prim_path=ART, name="plate_articulation"); art.initialize()
         nut = SingleRigidPrim(prim_path=ART + "/Nut", name="clamp_nut"); nut.initialize()
-        st = env._lid = {"nut": nut, "prev": None, "turn": 0.0, "max": 0.0, "zero": 0.0, "clamp": MECH + "/PlateClamp_0", "nclamp": 0, "off_max": 0.0,
+        st = env._lid = {"nut": nut, "art": art, "dof": art.get_dof_index("NutTurn"), "prev": None, "turn": 0.0, "max": 0.0, "zero": 0.0, "clamp": MECH + "/PlateClamp_0", "nclamp": 0, "off_max": 0.0,
                          "cap": "clicked", "ncap": 0, "springs": 0, "nspring": 0, "home": False, "press": {}, "down": -100, "step": -1, "worn_out": False, "pea_free": False}
     return st
 
@@ -496,25 +589,64 @@ def _enable(env, path, on):
 
 def _nut(env, st):
     """The nut's turn against the plate (deg; 0 = its seat, + = loosened: counter-clockwise from above), and the plate's clamp.
-    st["zero"]: the joint's angle at the seat; it moves when the thread catches at another angle than it was left at."""
-    y = _yaw(np.asarray(st["nut"].get_world_pose()[1], float)) - _yaw(env.part_state("clamp_plate")["quat_wxyz"])
+    st["zero"] is the seat in the continuous rotation reported to observers.
+    The solver can represent the same flats a whole number of turns away."""
+    joint_deg = math.degrees(float(st["art"].get_joint_positions()[st["dof"]]))
     if st["prev"] is not None:
-        st["turn"] += (y - st["prev"] + 180.0) % 360.0 - 180.0
-    st["prev"] = y; a = st["turn"]; st["max"] = max(st["max"], a)
+        st["turn"] += (joint_deg - st["prev"] + 180.0) % 360.0 - 180.0
+    st["prev"] = joint_deg; a = st["turn"]; st["max"] = max(st["max"], a)
     turn = env.stage.GetPrimAtPath(ART + "/NutTurn"); drive = UsdPhysics.DriveAPI(turn, "angular").GetMaxForceAttr(); stop = UsdPhysics.RevoluteJoint(turn).GetLowerLimitAttr()
-    if st["clamp"] and a >= LOOSE_DEG:
+    release = env.spec["nut"]["loose_deg"]
+    if st["clamp"] and a >= release:
         _enable(env, st["clamp"], False); st["clamp"] = None; st["off_max"] = a; drive.Set(0.005); stop.Set(-7200.0)
-        env.event("plate_released", nut_deg=round(a, 1), label="declared: the nut is off the stud's thread (one full turn)")
+        env.event("plate_released", nut_deg=round(a, 1), label="declared: the nut is off the stud's thread")
     elif not st["clamp"]:
         off, up, tilt, dy = _rel(env, "clamp_plate", STUD_X, 0.0)
-        if off > 1.0 or abs(up) > 0.5 or tilt > 1.0:                        # not down over the stud: the nut turns freely. (At any yaw: a
+        if off > 1.0 + MM_MARGIN or abs(up) > 0.5 + MM_MARGIN or tilt > 1.0 + DEG_MARGIN:                        # not down over the stud: the nut turns freely. (At any yaw: a
             st["off_max"] = a                                               # thread does not mind it, and the key can knock the loose plate round)
         st["off_max"] = max(st["off_max"], a)
-        if a < st["off_max"] - CATCH_DEG:
+        if a <= st["off_max"] - CATCH_DEG + DEG_MARGIN:
             s = env.part_state("clamp_plate"); st["nclamp"] += 1; st["clamp"] = MECH + f"/PlateClamp_{st['nclamp']}"
-            st["zero"] += a - (LOOSE_DEG - CATCH_DEG); a = st["turn"] = LOOSE_DEG - CATCH_DEG; stop.Set(st["zero"] - 0.3)
+            remaining = release - CATCH_DEG
+            st["zero"] += a - remaining
+            a = st["turn"] = remaining
+            # Keep the seat in the central revolution of the drive. Re-indexing
+            # by whole turns leaves both the link pose and angular speed intact.
+            seat = joint_deg - remaining
+            shift = 360.0 * math.floor((seat + 180.0) / 360.0)
+            if shift:
+                joint_deg -= shift
+                st["art"].set_joint_positions(np.array([math.radians(joint_deg)]), joint_indices=np.array([st["dof"]]))
+                st["prev"] = joint_deg
+            st["joint_seat"] = seat - shift
+            stop.Set(st["joint_seat"] - WASHER_STOP_DEG)
             _clamp(env.stage, st["clamp"], s["pos"], s["quat_wxyz"]); drive.Set(float(env.spec["nut"]["friction_torque_Nm"]))
-            env.event("thread_caught", nut_deg=round(a, 1), plate_off_mm=round(off, 2), plate_yaw_deg=round(dy, 2), label="declared: the nut is on the stud's thread again")
+            env.event("thread_caught", nut_deg=round(a + st["zero"], 1), plate_off_mm=round(off, 2), plate_yaw_deg=round(dy, 2), label="declared: the nut is on the stud's thread again")
+
+    if st["clamp"] and st["nclamp"]:
+        # At zero the captive nut meets its thin dished washer. One-sided
+        # spring loading gives a rising torque through the remaining travel.
+        spring = UsdPhysics.DriveAPI(turn, "angular")
+        loaded = a < 0
+        if loaded != st.get("washer_loaded", False):
+            spring.GetTargetPositionAttr().Set(st["joint_seat"])
+            spring.GetStiffnessAttr().Set(0.09 if loaded else 0.0)
+            drive.Set(2.5 if loaded else float(env.spec["nut"]["friction_torque_Nm"]))
+            st["washer_loaded"] = loaded
+        history = st.setdefault("washer_history", [])
+        history.append(max(0.0, -a))
+        if len(history) >= 3:
+            travel = sorted(history)[1]
+            history.pop(0)
+            st["washer_peak_deg"] = max(st.get("washer_peak_deg", 0.0), travel)
+            if travel > 12.0 and not st.get("washer_crushed"):
+                st["washer_crushed"] = True
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(ART + "/Nut/Washer")).MakeInvisible()
+                env.event("washer_crushed", travel_deg=round(travel, 3))
+    else:
+        st.pop("washer_history", None)
+        if st.pop("washer_loaded", False):
+            UsdPhysics.DriveAPI(turn, "angular").GetStiffnessAttr().Set(0.0)
 
 
 def _cap(env, st):
@@ -528,7 +660,7 @@ def _cap(env, st):
         _d6(env.stage, MECH + f"/CapDetent_{st['ncap']}", PARTS["sieve_cap"], (*lid_xy(sp, VENT_X, 0.0), sp["lid"]["face_z"] + BOSS_H), 0.0, (0, 0, 0), (CAP_UP, 10.0), sp["cap"]["click_N"])
     elif st["cap"] == "sprung" and (off > 6.0 or up > 9.0):
         _enable(env, MECH + f"/CapDetent_{st['ncap']}", False); st["cap"] = "loose"
-    elif st["cap"] == "sprung" and abs(up) < 0.25 and off < 2.0 and tilt < 1.0:
+    elif st["cap"] == "sprung" and abs(up) < 0.25 and off <= 2.0 + MM_MARGIN and tilt <= 1.0 + DEG_MARGIN:
         _enable(env, MECH + f"/CapDetent_{st['ncap']}", False); _crimp(env.stage, sp, st["ncap"]); st["cap"] = "clicked"
         env.event("cap_clicked", up_mm=round(up, 2), off_mm=round(off, 2), label="the sieve cap clicks on")
 
@@ -552,7 +684,7 @@ def _ring_springs(env, st):
     sp = env.spec; L = sp["lid"]; off, up, tilt, dy = _rel(env, "new_ring", 0.0, -G_D + R_T / 2); r = (R_RI + R_RO) / 2; tilt = min(tilt, 180.0 - tilt)
     now = env.world.current_time_step_index; pts, ups = _under(env)
     path = lambda k: MECH + f"/Spring_{st['nspring']}_{k}"   # noqa: E731
-    if not st["home"] and not st["springs"] and off < 1.0 and tilt < 2.0 and abs(dy) < 3.0 and up < 1000 * RING_UP + 0.4:
+    if not st["home"] and not st["springs"] and off < 1.0 and tilt < 2.0 and abs(dy) <= 3.0 + DEG_MARGIN and up < 1000 * RING_UP + 0.4:
         st["nspring"] += 1; st["springs"] = PLACES
         for k in range(PLACES):
             w = math.radians(_place(k))
@@ -562,11 +694,13 @@ def _ring_springs(env, st):
             d.CreateStiffnessAttr(float(sp["new_ring"]["spring_N"][k]) / RING_UP); d.CreateDampingAttr(20.0); d.CreateMaxForceAttr(100.0)
         env.event("ring_in_mouth", off_mm=round(off, 2), notch_deg=round(dy, 2), label="the new ring lies in the groove's mouth, on its springs")
     pressed = [now - st["press"].get(k, -100) <= 8 for k in range(PLACES)]
+    # Contacts can span the boundary between two 30 Hz pose records.
+    snap = st.pop("snap_pending", False)
     if st["springs"] and (up > 1000 * RING_UP + 1.0 or off > 2.0):           # taken away again
         for k in range(PLACES):
             _enable(env, path(k), False)
         st["springs"] = 0
-    elif st["springs"] and all(pressed) and now - st["down"] <= 8:           # a short press between two samples counts too
+    elif st["springs"] and (snap or (all(pressed) and now - st["down"] <= 8)):           # a short press between two samples counts too
         for k in range(PLACES):
             _enable(env, path(k), False)
         st["springs"] = 0; st["home"] = True
@@ -576,24 +710,193 @@ def _ring_springs(env, st):
     return sum(pressed)
 
 
+def _moving(name):
+    return name in PARTS or name == "nut" or name.startswith(("tool:", "robot:"))
+
+
 def on_contact_wants(n0, n1):
-    return "new_ring" in (n0, n1) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    for target in ("valve", "new_ring"):
+        if target in (n0, n1):
+            return _moving(n1 if n0 == target else n0)
+    return any(n in ("sieve_cap", "vent_flap", "vent", "vent_lip", "worn_ring", "clamp_plate") for n in (n0, n1)) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """Every physics step: which of the six places of the new ring a tool presses on from above (contact points in the upper half of
-    the ring), and whether the ring is down at all of them."""
-    st = _state(env); L = env.spec["lid"]; c = L["center_xy"]; z = env.part_state("new_ring")["pos"][2]; now = env.world.current_time_step_index
-    if st["step"] != now:
-        st["step"] = now
-        if max(_under(env)[1]) < SNAP_UP:
-            st["down"] = now
-    for p, _ in points:
-        if p[2] > z:
-            a = math.degrees(math.atan2(p[1] - c[1], p[0] - c[0])) - L["yaw_deg"]
-            for k in range(PLACES):
-                if abs((a - _place(k) + 180.0) % 360.0 - 180.0) <= SNAP_DEG:
+    """Accumulate contact-pair impulse vectors between records, keeping the jaws separate."""
+    st = _state(env)
+    now = env.world.current_time_step_index
+    target = next(n for n in ("valve", "new_ring", "worn_ring", "vent", "vent_lip", "sieve_cap", "vent_flap", "clamp_plate") if n in (n0, n1))
+    body = n1 if target == n0 else n0
+    robot = body.startswith(("tool:", "robot:"))
+    if st.get("load_step") != now:
+        st["load_step"] = now
+        st["hand_frame"] = None
+        st["ring_frame"] = None
+    jaw_axis = None
+    if body.startswith("tool:") and (env.tool == "T00" or env.printed.get(env.tool, {}).get("mount") == "finger_pair"):
+        if st["hand_frame"] is None:
+            hp, hq = env.hand_pose()
+            st["hand_frame"] = hp, _mat(hq)[:, 1]
+        hp, jaw_axis = st["hand_frame"]
+    if target == "new_ring":
+        if st["ring_frame"] is None:
+            ring = env.part_state("new_ring")
+            st["ring_frame"] = np.asarray(ring["pos"]), _mat(ring["quat_wxyz"])
+        center, rot = st["ring_frame"]
+        lid = env.spec["lid"]
+        at_groove = np.linalg.norm(center[:2] - lid["center_xy"]) < R_RO - R_RI
+        top_sign = math.copysign(1.0, rot[2, 2])
+    if target == "clamp_plate":
+        plate = env.part_state(target)
+        plate_center = np.asarray(plate["pos"])
+        plate_rot = _mat(plate["quat_wxyz"])
+    accum = st.setdefault("impulses", {})
+    for pos, impulse in (*points, *friction) if target == "valve" else points:
+        if not any(impulse):
+            continue
+        jaw = 0 if jaw_axis is None else int((pos - hp) @ jaw_axis > 0)
+        sector = -1
+        if target == "new_ring":
+            local = (pos - center) @ rot
+            sector = int(math.degrees(math.atan2(local[1], local[0])) % 360 / 60) % PLACES
+            if at_groove and local[2] * top_sign > 0 and abs(impulse[2]) > 0:
+                a = math.degrees(math.atan2(pos[1] - env.spec["lid"]["center_xy"][1],
+                                            pos[0] - env.spec["lid"]["center_xy"][0])) - env.spec["lid"]["yaw_deg"]
+                k = int(a % 360 / 60) % PLACES
+                # Compare the underside at this contact and at its diametric opposite.
+                slope = float(rot[2, :2] @ local[:2])
+                base = center[2] - abs(rot[2, 2]) * R_T / 2 - lid["groove_floor_z"]
+                near, far = base + slope, base - slope
+                if not st["home"] and near < RING_UP and far > SNAP_UP and "last_ring_pose" in st:
+                    # Measure insertion from the unloaded mouth. Raising the
+                    # opposite edge above the mouth adds no insertion depth.
+                    last_z, last_vertical = st["last_ring_pose"]
+                    underside = [local[0], local[1], -top_sign * R_T / 2]
+                    descent = last_z - center[2] + (last_vertical - rot[2]) @ underside
+                    # A stationary contact can jitter by one pose-coordinate ULP.
+                    if descent > np.spacing(np.float32(center[2])):
+                        skew = min(far, RING_UP) - near
+                        st["ring_skew_mm"] = max(st.get("ring_skew_mm", 0.0), 1000.0 * skew)
+                if robot:
                     st["press"][k] = now
+                if st["step"] != now:
+                    st["step"] = now
+                    if max(_under(env)[1]) <= SNAP_UP + MM_MARGIN / 1000:
+                        st["down"] = now
+                if st.get("springs") and now - st["down"] <= 8 and all(
+                    now - st["press"].get(i, -100) <= 8 for i in range(PLACES)
+                ):
+                    st["snap_pending"] = True
+        if target == "clamp_plate":
+            # Manifold points at a slab edge can sit fractionally above it.
+            local = (pos - plate_center) @ plate_rot
+            radius = math.hypot(local[0], local[1])
+            if local[2] <= PLATE_T or not COLLAR_RI - .0008 <= radius <= COLLAR_RO + .0008:
+                continue
+            impulse = np.asarray(impulse) @ plate_rot
+        key = target, body, jaw, sector
+        if key not in accum:
+            accum[key] = np.zeros(3)
+        accum[key] += impulse
+
+
+def _damage(env, st):
+    """30 Hz net pushes, median at each material location over three successive rows."""
+    skew = st.get("ring_skew_mm", 0.0)
+    local = np.zeros(PLACES)
+    valve = lip = skirt = flap = collar = 0.0
+    pairs = {}
+    skirt_push = np.zeros(3)
+    strongest_collar_push = 0.0
+    for (target, body, jaw, sector), impulse in st.pop("impulses", {}).items():
+        force = 30.0 * impulse
+        if target == "clamp_plate":
+            lateral = math.hypot(force[0], force[1])
+            collar += lateral
+            if lateral > strongest_collar_push:
+                strongest_collar_push = lateral
+                st["collar_axis"] = math.degrees(math.atan2(force[1], force[0]))
+        elif target == "sieve_cap":
+            # Project the net push of each jaw into the plane of the cap.
+            normal = _mat(env.part_state("sieve_cap")["quat_wxyz"])[:, 2]
+            planar = force - normal * (force @ normal)
+            skirt += float(np.linalg.norm(planar))
+            if np.linalg.norm(planar) > np.linalg.norm(skirt_push):
+                skirt_push = planar
+        elif target == "vent_flap":
+            flap += abs(float(force[2]))
+        elif target == "valve":
+            valve += math.hypot(force[0], force[1])
+        else:
+            if target == "vent_lip":
+                lip += abs(float(force[2]))
+                target = "vent"
+            if target == "new_ring":
+                local[sector] += np.linalg.norm(force)
+            if body.startswith(("tool:", "robot:")):
+                key = target, body, jaw
+                pairs[key] = pairs.get(key, 0.0) + force
+    totals = {name + "_net_N": 0.0 for name in ("worn_ring", "new_ring", "vent")}
+    for (target, body, jaw), force in pairs.items():
+        totals[target + "_net_N"] += float(np.linalg.norm(force))
+
+    hist = st.setdefault("load_history", [])
+    hist.append([*local, collar, valve, lip, skirt, flap])
+    if len(hist) > 3:
+        hist.pop(0)
+    if len(hist) == 3:
+        med = np.median(hist, axis=0)
+        for key, value in (("collar_peak_N", med[PLACES]), ("ring_peak_N", max(med[:PLACES])), ("valve_peak_N", med[-4]), ("lip_peak_N", med[-3]),
+                           ("skirt_peak_N", med[-2]), ("flap_peak_N", med[-1])):
+            st[key] = max(st.get(key, 0.0), float(value))
+    if st.get("collar_peak_N", 0.0) > COLLAR_LIMIT_N and not st.get("collar_creased"):
+        st["collar_creased"] = True
+        prim = env.stage.GetPrimAtPath(PARTS["clamp_plate"] + "/DrawnCollar")
+        xf = UsdGeom.Xformable(prim)
+        angle = st["collar_axis"]
+        xf.AddRotateZOp().Set(angle)
+        xf.AddScaleOp().Set(Gf.Vec3f(.90, 1.06, 1))
+        xf.AddRotateZOp(opSuffix="back").Set(-angle)
+        env.event("collar_creased", force_N=st["collar_peak_N"])
+    if st.get("skirt_peak_N", 0.0) > 14.0 and not st.get("skirt_dented"):
+        st["skirt_dented"] = True
+        local_push = _mat(env.part_state("sieve_cap")["quat_wxyz"]).T @ skirt_push
+        k = int(math.degrees(math.atan2(local_push[1], local_push[0])) % 360 / 15)
+        for panel in (k, (k + 12) % 24):
+            path = PARTS["sieve_cap"]
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(path + f"/Skirt{panel:02d}")).MakeInvisible()
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(path + f"/Dent{panel:02d}")).MakeVisible()
+        env.event("cap_skirt_dented", force_N=st["skirt_peak_N"])
+    if st.get("flap_peak_N", 0.0) > 8.0 and not st.get("flap_bent"):
+        st["flap_bent"] = True
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["vent_flap"] + "/Spindle")).MakeInvisible()
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["vent_flap"] + "/Kink")).MakeVisible()
+        env.event("flap_bent", force_N=st["flap_peak_N"])
+    if not st.get("lip_buckled") and st.get("lip_peak_N", 0.0) > 12.0:
+        st["lip_buckled"] = True
+        for k in range(24):
+            prim = env.stage.GetPrimAtPath(ROOT + f"/Lid/Vent/Lip{k}")
+            UsdGeom.Imageable(prim).MakeInvisible()
+        env.event("vent_lip_buckled", force_N=st["lip_peak_N"])
+    if not st.get("torn") and (skew > 1.5 or st.get("ring_peak_N", 0.0) > 25.0):
+        st["torn"] = True
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["new_ring"] + "/Notch")).MakeInvisible()
+        env.event("ring_torn", depth_difference_mm=skew, force_N=st.get("ring_peak_N", 0.0))
+    if not st.get("bent") and st.get("valve_peak_N", 0.0) > 4.0:
+        st["bent"] = True
+        # Orient the yielded post along the net horizontal push, expressed in lid coordinates.
+        push = np.zeros(2)
+        for pair, tick in env.contact_tick.items():
+            bodies = pair.split("|")
+            if "valve" in bodies:
+                push += np.array(tick["net"][:2]) * (1 if bodies[0] == "valve" else -1)
+        x, y = _rot(-env.spec["lid"]["yaw_deg"]) @ push
+        azimuth = math.degrees(math.atan2(y, x))
+        valve_prim = env.stage.GetPrimAtPath(ROOT + "/Lid/Valve")
+        UsdGeom.XformCommonAPI(valve_prim).SetRotate(Gf.Vec3f(0, 22.0, azimuth))
+        env.event("valve_bent", force_N=st["valve_peak_N"])
+    return {**totals, "collar_peak_N": st.get("collar_peak_N", 0.0), "skirt_peak_N": st.get("skirt_peak_N", 0.0), "flap_peak_N": st.get("flap_peak_N", 0.0), "lip_peak_N": st.get("lip_peak_N", 0.0), "washer_peak_deg": st.get("washer_peak_deg", 0.0), "ring_peak_N": st.get("ring_peak_N", 0.0), "valve_peak_N": st.get("valve_peak_N", 0.0),
+            "ring_skew_mm": st.get("ring_skew_mm", 0.0)}
 
 
 def ring_high_mm(spec, pos, quat):
@@ -614,14 +917,15 @@ def extra_state(env):
     if not st["pea_free"] and env.spec["pea"]["z"] - env.part_state("pea")["pos"][2] > 0.001:
         st["pea_free"] = True; env.event("pea_unwedged", label="the pea lets go")
     n = env.part_state("new_ring")
-    return {"nut_deg": round(st["turn"], 2), "nut_max_deg": round(st["max"], 2), "plate_held": bool(st["clamp"]), "cap_clicked": st["cap"] == "clicked",
+    st["last_ring_pose"] = n["pos"][2], _mat(n["quat_wxyz"])[2]
+    return {**_damage(env, st), "nut_deg": round(st["turn"], 2), "nut_max_deg": round(st["max"], 2), "plate_held": bool(st["clamp"]), "nut_was_off": st["nclamp"] > 0 or not st["clamp"], "cap_clicked": st["cap"] == "clicked",
             "cap_was_off": st["ncap"] > 0 or st["cap"] != "clicked", "ring_high_mm": round(ring_high_mm(env.spec, n["pos"], n["quat_wxyz"]), 3),
             "ring_home": bool(st["home"]), "ring_places": int(places), "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3)}
 
 
 def hud(env):
     st = getattr(env, "_lid", None)
-    return "" if st is None else f"Measured: nut loosened {st['turn']:.0f} deg · plate {'held' if st['clamp'] else 'free'} · sieve cap {st['cap']}"
+    return "" if st is None else f"Measured: nut turned {st['turn'] + st['zero']:.0f} deg · plate {'held' if st['clamp'] else 'free'} · sieve cap {st['cap']}"
 
 
 def pip_focus(env):
@@ -631,6 +935,8 @@ def pip_focus(env):
 def privileged_observation(env):
     sp = env.spec; L = sp["lid"]; o = {}; r5 = lambda v: [round(float(x), 5) for x in v]   # noqa: E731
     for k in PARTS:
+        if k == "vent_flap":
+            continue  # the hidden pivot must be located by probing the two sides
         if k == "pea" and not getattr(env, "_lid", {}).get("pea_free"):      # how deep it sits is hidden
             o[k] = {"diameter_m": 2 * PEA_R, "note": "wedged in the vent's hole, out of sight; how deep is not reported"}; continue
         s = env.part_state(k); o[k] = {"pos": r5(s["pos"]), "quat_wxyz": r5(s["quat_wxyz"]), "yaw_deg": round(_yaw(s["quat_wxyz"]), 3)}
@@ -644,13 +950,13 @@ def privileged_observation(env):
     st = getattr(env, "_lid", None)
     if st is not None:
         q = np.asarray(st["nut"].get_world_pose()[1], float); p = np.asarray(st["nut"].get_world_pose()[0], float)
-        o["nut"] = {"pos": r5(p), "hex_yaw_deg": round(_yaw(q), 3), "across_flats_m": NUT_AF, "height_m": NUT_H, "turned_deg": round(st["turn"], 1),
+        o["nut"] = {"pos": r5(p), "hex_yaw_deg": round(_yaw(q), 3), "across_flats_m": NUT_AF, "height_m": NUT_H, "turned_deg": round(st["turn"] + st["zero"], 1),
                     "note": "captive in the clamp plate; pos = its underside; hex_yaw = the normal of a flat; turned_deg = against the plate, + = counter-clockwise (loosening)"}
     f = {"lid": {"center_xy": L["center_xy"], "yaw_deg": L["yaw_deg"], "face_z": L["face_z"], "rim_top_z": L["rim_top_z"], "rim_inner_diameter_m": 2 * RIM_R,
                  "groove": {"inner_diameter_m": 2 * G_RI, "outer_diameter_m": 2 * G_RO, "floor_z": L["groove_floor_z"]},
                  "gaps": {"angles_deg": [90.0, 270.0], "outer_radius_m": GAP_RO, "width_m": round(2 * G_RO * math.sin(math.radians(GAP_HALF)), 4), "floor_z": round(L["face_z"] - GAP_D, 5)},
                  "pin": {"angle_deg": 0.0, "radius_m": PIN_AT, "diameter_m": 2 * PIN_R}, "stud_xy": r5(lid_xy(sp, STUD_X, 0.0)), "stud_top_z": round(L["face_z"] + STUD_H, 5),
-                 "valve": {"center_xy": r5(lid_xy(sp, VALVE_X, 0.0)), "diameter_m": 2 * VALVE_R, "top_z": round(L["face_z"] + VALVE_H, 5)},
+                 "valve": {"center_xy": r5(lid_xy(sp, VALVE_X, VALVE_Y)), "diameter_m": 2 * VALVE_R, "top_z": round(L["face_z"] + VALVE_H, 5)},
                  "note": "fixed; angles from the lid's local +x (yaw_deg), counter-clockwise"},
          "vent": {"center_xy": r5(lid_xy(sp, VENT_X, 0.0)), "top_z": round(L["face_z"] + BOSS_H, 5), "hole_diameter_m": 2 * VENT_R, "boss_diameter_m": 2 * BOSS_R},
          "drip_tray": dict(sp["drip_tray"]), "bin": dict(sp["bin"]), "new_ring_holder": {"center_xy": sp["holder"]["center_xy"], "top_z": sp["holder"]["top_z"], "table_diameter_m": 2 * HOLD_R},

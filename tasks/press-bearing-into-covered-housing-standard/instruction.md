@@ -6,73 +6,45 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Take the cover off the bearing housing, press the new bearing into the housing bore, then put the cover back and screw
-it down.
+Open the grey bearing housing, press the new 6204 bearing into its bore and refit the steel cover. The housing is bolted to the bench. The cover sits almost flush with the rim. An uneven gap shows where its lip may catch. The paper label on the cover can interrupt a vacuum seal.
 
-The robot stands on an assembly bench (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+Two captive slotted screws hold the cover. Both start at their seats. Each thread has a hidden hand and running torque. The camera shows whether the head turns. There is play in the slot and a little movement even at the seat. The wrist can read almost zero before a turn that strips the insert. Wrist torque is available between moves. The contact guard responds to force.
 
-- A black press fixture plate on the bench carries a grey cast-iron bearing housing, bolted down: it does not move. A
-  raised rim round its top forms a recess; in it a steel cover closes the bore. The cover lies flush with the rim top,
-  with very little side play, so nothing can get under its edge; lifted or lowered tilted, it binds in the recess. A
-  paper label is stuck on the cover's top; a vacuum cup does not seal where its lip lies on paper.
-- Two slotted cheese-head screws hold the cover down. Their heads sit just below the cover top, in two open slots at
-  the cover's edge; each has a screwdriver slot across it. Each screw is either right-hand (it loosens counter-clockwise
-  seen from above) or left-hand (it loosens clockwise), and nothing visible tells them apart. Both are screwed down to
-  their seat: turned the tightening way, a screw does not move at all; turned the loosening way, it turns against a
-  friction torque. The cover is free to lift only after both screws have been loosened by at least two full turns
-  (720°); it is held again once it is seated and both screws are turned back to their seat. The screws stay in the
-  housing.
-- Under the cover is the bore the bearing goes into, down to a shoulder inside it; a smaller hole continues below the
-  shoulder. The bore is made for a press fit: spring-loaded shoes in its wall grip the bearing's outer ring (like a
-  tolerance ring), so the bearing does not drop all the way in and has to be pressed down to the shoulder. The chamfered
-  mouth and a short plain lead-in at the top let it in freely. The bore is lightly oiled.
-- A blue parts tray holds the bearing, lying flat in a round pocket that fits it closely; its top face is just below
-  the top of the tray. The bearing is a 6204 deep-groove ball bearing (steel, with black shields between the inner and
-  the outer ring), the same part in every scene. Either side may be up. A vacuum cup does not seal on
-  it (recessed shields, open bore).
-- A grey tool-station cabinet with a black box on top (orange rim stripes) stands next to the bench. The robot starts
-  with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of
-  your designs printed and mounted (`request_tool D:<name>`).
+The bearing lies just below the rim of the blue tray. Its shields and open bore prevent a vacuum seal. Either face can lead into the housing. Two pairs of scallops on the outer ring look alike from above but have different depths. The brass oil tube stands above the shoulder and can catch the ring where a scallop is too shallow. A thin sleeve lines the bearing bore. Recessed bronze lands mark its backed spans. The tube, the deep scallops and the backing each have their own hidden direction. Colour, depth and steps felt at contact distinguish them.
 
-Success is judged on the episode:
+Spring shoes press against the outer ring as the bearing enters the housing. The press resistance and shoulder depth vary. The wrist feels the change in load as the lower face reaches the washer on the shoulder. The housing, tray, slots and paper label can also be in different positions.
 
-- **Bearing seated:** at the end, its lower face is within 0.3 mm of the bore shoulder, its axis within 0.5 mm of the
-  bore axis, and its tilt below 0.5°.
-- **No brinelling:** like a real bearing, it must not be pressed through its balls. The axial force that the robot or a
-  tool puts on the bearing, directly or through the cover, within 16 mm of its axis (the inner ring and the inner part of
-  the shields: pressing on its face, and pushing it by friction in its bore) must never exceed 40 N, averaged over any
-  1/30 s window (short blows count by their impulse). Force on the outer ring (16 mm or more from the axis) is not limited.
-- **Cover closed:** on its seat within 0.4 mm, its axis within 1 mm of the housing's, tilted less than 1°, its slots
-  over the screws (yaw within 5.5°, modulo 180°).
-- **Screws tight:** both turned back to within 30° of their seat after having been loosened (the cover held again).
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches the bearing or the cover (a touch counts from 0.5 N), no vacuum holds one, and both are still (speed
-  below 1 cm/s, angular speed below 0.1 rad/s).
-- **Never dropped:** neither the bearing nor the cover ever touches the floor.
+### Service limits
 
-At the start the cover is closed, but the screws have not been loosened yet and the bearing lies in its tray.
+Damage is permanent. A missed engagement or a caught edge can be retried while the parts are intact. Loads and angles for damage and floor contact are measured at 30 Hz. A limit counts if most readings in any 0.1 s are above it, even with a dip in between. Contact loads are net pushes. Loads from both jaws add, even when the jaws have stopped moving.
 
-What differs from scene to scene: where the housing and the tray stand on the bench, the bearing's rotation about its
-axis, the cover's rotation and the orientation of the screw slots, the force needed to press the bearing in, the depth
-of the shoulder in the bore, the screws' friction torque, the spot of the paper label, and each screw's thread hand.
-The press force, the shoulder depth, the friction torque and the thread hands are hidden: they are not reported in either
-mode. Nor is the label spot, but the cameras show it.
+- The **seal carrier** buckles if one screw leads the other by more than 360° during removal or refitting. Only travel between the seat and the release point counts.
+- A **brass insert** strips above 2.4 N·m of turning torque from the robot about that screw's axis, in either direction.
+- The **cover lip** cuts if the free cover tilts past 3° while the housing pushes up on it with more than 12 N and the robot holds it by vacuum or pushes down on it.
+- The **oil tube** crushes above 30 N of downward load, including load through the bearing.
+- The **bore sleeve** creases above 6 N of combined radial load on the unsupported spans of its straight wall.
+- The **bearing races** dent above 40 N along the bearing axis at radii under 16 mm. This includes friction in the bore and load through a cover held or pushed by the robot.
+- The **wave washer** flattens above 75 N of downward load on the washer itself.
 
-Conventions:
+A floor load above 0.5 N on either part counts as a drop. At all times keep the bearing centre strictly above the level 20 mm below the bench top.
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.872), on the bench top.
-  Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
-  `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
-  (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and
-  reach 112 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
+### Assembly and finish
+
+The following stages must occur in order.
+
+1. Free the cover. Both screws must be at least 720° out from their seats at the same time, each in its own loosening direction.
+2. Remove the cover and bring the bearing into the bore. The centre of its lower face must pass below the mouth with the bearing centre within 1 mm of the bore axis.
+3. Seat the bearing with its lower face centre within 0.3 mm of the shoulder, its centre within 0.5 mm of the bore axis and its tilt within 0.5°.
+4. Refit the cover with its underside within 0.4 mm of its seat and its centre within 1 mm of the housing axis. Keep its tilt within 1° and its slots within 5.5° of the screws. Either half-turn alignment fits.
+5. Return both screws to within 30° of their seats so the clamp holds again.
+
+Leave both parts assembled and still for the final 1 s, with suction released and the hand and tool clear. Both parts must stay free to move under gravity, subject only to the assembly joints and the robot's vacuum attachment.
+
+### Robot and frames
+
+Lengths are in metres, time in seconds and angles in degrees unless marked otherwise. World z points up. The bench top is at z = 0.860 m. The base sits on a riser at (0, 0, 0.872) m. Quaternions use (w, x, y, z).
+
+`move_hand` moves the tool centre point (TCP). This is the centre between the stock pads or the `tcp_mm` of a printed design. The tool points down unless tilted. At zero yaw the jaws close along world y. At yaw ψ a flange tool's x axis points along (cos ψ, sin ψ, 0). Moves take the shorter turn to the requested yaw. The reply reports when a wrist stop requires a different path or prevents a move.
 
 ## How you control the robot
 
@@ -98,7 +70,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 4 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
+- At most 4 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1000 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

@@ -6,88 +6,55 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Lay out the injection tray: take the orange-capped vial out of the drug drawer, pull its crimp cap off into the sharps bin and
-stand it open in the tray's vial ring, lay the swab roll from the steel jar in the kidney dish, and leave the jar and the
-drawer closed.
+Lay out the injection tray. Put the orange-capped vial in the tray ring, open and upright. Put its cap in the sharps bin and the swab roll in the kidney dish. Leave the drawer and jar closed.
 
-The robot stands on a riser plate on a bench in a hospital's medication room (Isaac Sim 5.1, PhysX: real contacts, gravity
-on). On the bench round it, nearest the tool station first:
+### At the bench
 
-- **The decapping block:** a small dark block that does not move: a base plate with a round mark where the vial stands, a
-  stop behind the mark, and above it a steel fork, open toward the robot. A vial slid in from the front, standing on the
-  plate, passes with its neck between the fork's two tines; they then lie over its shoulder and keep it down when its cap
-  is pulled up. Between the tines and the cap's edge a slot about 7 mm high is left.
-- **The sharps bin:** a small open yellow box.
-- **The drug cabinet:** a low white cabinet, its front toward the robot, with one mint-green drawer. The drawer's front is
-  smooth and flush, without a handle; along its lower edge a lip hangs down, 5 mm thick and open behind, 24 mm above the
-  bench. The drawer sticks: it starts to slide only when it is pulled harder than a force that is not reported. In it
-  stands a foam box with nine vials in three rows of three, 7 mm apart, with divider pins almost as tall as the vials in
-  the corners between them.
-- **The vials:** amber glass, 23 mm across, with a shoulder, a narrow neck and a crimped aluminium cap 22 mm across, 81 mm
-  tall in all. One has an orange disc on its cap, the others blue or grey ones. The cap's skin is smooth (friction
-  coefficient 0.15) and its lower edge is curled in under the vial's mouth. The crimp lets go only of a pull straight up on
-  the cap while the fork holds the vial, above a force that is not reported. The glass breaks when the robot and its tool
-  push or squeeze a vial too hard (all their contacts on it together); how hard is not reported.
-- **The steel jar:** a narrow, deep jar that does not move, 80 mm across outside and 52 mm inside, its floor 167 mm below its
-  rim. A flat steel lid without a knob lies in the rim, flush with it. A paper label sticks on one side of the lid. On the
-  jar's floor lies one cotton swab roll, 40 mm long and 16 mm thick, tied round its middle with a blue thread that makes a
-  waist there (13 mm across, 12 mm long). Beside the jar lies a round teal mat, a place for the lid while it is off.
-- **The tray:** a steel tray with a low rim; on it a white ring for the vial and a blue kidney dish. Nothing of it moves.
-- **The tool station:** a cabinet with brush seals, striped in orange, beside the bench. The robot starts with its stock
-  fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
-  printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150 mm). A design
-  can be a suction cup (see the printer's documentation): of all the parts only the jar's lid is smooth and level enough
-  for a cup to seal on, and not where its paper label is.
+The drug cabinet has a smooth drawer front with a lip along its lower edge. Inside are nine vials in a foam box, with tall divider pins between them. The marked vial has an orange cap. The other caps are blue or grey. The dark decapping block has a base plate, a round seat mark, a back stop and a steel fork open toward the robot. The yellow sharps bin is beside it.
 
-Success is judged on the episode. At the end:
+The steel jar has a narrow bore and a flush lid with a paper label. There is a teal lid mat beside it. A cotton swab roll lies inside. The tray has a white vial ring and a kidney dish. The tool station stands beside the bench. Tools must fit through its 250 × 150 mm opening.
 
-- **Open vial in the ring:** the orange-capped vial, its cap off, stands in the tray's ring: its axis within 3 mm of the
-  ring's, its bottom within 2 mm of the tray's floor, tilted at most 5°.
-- **Cap in the sharps bin:** the crimp has let go and the cap's middle is within 45 mm of the bin's middle along x and
-  along y, at most 60 mm above the bin's floor.
-- **Swab in the kidney dish:** the swab roll's middle is over the dish's floor, at most 20 mm above it.
-- **Lid on the jar:** the lid sits in the jar's rim again: its underside within 1 mm of its seat, tilted at most 1.5°, its
-  middle within 2.5 mm of the jar's axis.
-- **Drawer shut:** it is at most 3 mm open.
-- **Other vials in their box:** each of the eight stands in its own cell: within 5 mm of where it stood in the drawer,
-  sideways and in height, tilted at most 10°.
+The fixtures on the bench can shift between scenes. The tool station stays in place. The cabinet angle, the marked cell, the other cap colours and the label angle can vary. In standard mode the closed lid hides the roll. The cameras show contact surfaces. The wrist reports force and torque. The jaws report their actual opening. Opposing jaw forces can cancel at the wrist. Both modes hide the backing position, binding position and tightness, and the three material or release strengths.
 
-And over the whole episode:
+### Handling limits
 
-- **Glass whole:** the force of the robot and its tool on any one vial (all contacts added up, so the forces of both jaws
-  count together; the median over any 0.1 s) never exceeds what the glass takes. Forces on
-  the orange cap itself do not count here.
-- **Open vial upright:** from the moment the crimp has let go, the vial never tilts more than 20°.
-- **Nothing dropped:** the vials, the cap, the lid and the swab roll never touch the bench or the floor. A touch counts from
-  0.5 N; of the cap and the swab roll, which weigh only 0.1 N, from 0.05 N.
-- **Released and still:** for at least the last 1 s of the episode everything is in its place, nothing of the robot or its
-  tool touches any of the parts (the drawer included; the same forces count as a touch), and each moves at most 2 mm.
+Damage is permanent. A material fails or a catch releases when the measured load is over its limit for most of a 0.1 s interval. Robot and tool loads add the net push from each contacting link. A squeeze counts both jaws. An engagement below the damage limits can be released and tried again.
 
-You may do the jobs in any order the scene allows.
+- **Drawer.** The runners start moving above a hidden outward pull of 12–28 N. An internal strap backs a 40 mm wide strip of the lip. The three crown pads look alike. The pad over the strap feels firm and the others yield. While the drawer sticks, more than 8 N outward on the lip outside the backed strip tears its seam and jams the drawer.
+- **Crimp.** The fork bears down on the vial shoulder. The crimp releases above a hidden upward pull of 30–45 N. The load through it is the smaller of the upward load on the cap and the downward load from the fork. An uneven pull can twist the wrist. The glass supports the curl out to a radius of 6.5 mm. Multiply the load through the crimp by the distance the upward force acts beyond that radius. Above 0.055 N·m the curl tears and the crimp stays stuck.
+- **Skirt and glass.** More than 12 N of robot or tool load across the orange cap, perpendicular to its axis, creases the skirt. A dark line appears. A crimp still on the vial jams. More than 10 N of direct robot or tool load on the marked glass neck and mouth chips the glass and leaves a dark line. Any vial breaks above its hidden glass strength of 68–92 N. This limit covers the total robot and tool load on that vial. Load on the separate orange cap counts on the cap.
+- **Swab.** The position and tightness of the blue binding are hidden. Its recessed waist is visible in the open jar and feels narrower than bare cotton. More than 4 N of robot or tool load on the exposed cotton splits the outer wrap. More than 14 N on the whole roll crushes it. Either leaves loose blue tails.
+- **Lid.** The jar rim supports the lid. On the mat, its thin underside diaphragm bears the load first. The wrist can feel this contact. More than 8 N inward along the lid axis on the diaphragm buckles it and exposes a red mark on top. Its weight contributes to this load.
 
-What differs from scene to scene: where everything stands on the bench (by a centimetre or so), a small turn of the
-cabinet, which cell the orange-capped vial stands in and the colours of the others, where on the lid the label is. Hidden,
-not reported in either mode: how hard the drawer sticks, how hard the crimp holds and what the glass takes. In the standard
-mode, how the swab roll lies in the jar can be seen only once the lid is off.
+### Conditions for success
 
-Conventions:
+- **Vial.** Once the crimp has released, the marked vial must stay within 20° of upright. The cap counts as off once the centre of its lower edge has moved more than 6 mm up or more than 12 mm sideways from its fitted position on the vial. It then stays counted as off. At the end the open vial must stand within 3 mm of the ring axis, with its bottom within 2 mm of the tray floor and tilt at most 5°.
+- **Cap.** Its centre must finish within 45 mm of the bin centre along both x and y. Its height must be between 2 mm below and 60 mm above the bin floor, inclusive.
+- **Swab.** Its centre must finish strictly inside the dish outline. Its height must be between 2 mm below and 20 mm above the dish floor, inclusive.
+- **Lid.** Its underside must finish within 1 mm of the seat height. Its centre must be within 2.5 mm of the jar axis and its tilt at most 1.5°.
+- **Drawer and neighbours.** The drawer must finish within 3 mm of fully shut in either direction. Each of the other eight vials must finish in its original cell, within 5 mm of its place sideways and in height, tilted at most 10°.
+- **Bench and floor.** No vial, cap, lid or swab may touch either surface at any time. This includes the cap while still on the vial. A touch counts as soon as the net contact force reads above 0.05 N for the orange cap or swab, or above 0.5 N for another part. Even a brief touch above the limit fails the episode. Picking the part up again cannot undo it.
+- **Final hold.** Keep every final placement for the entire last 1 s. Each of the 13 parts, including the drawer, must stay within 2 mm of its position at the start of that second. Nothing may be attached to the robot or tool. Their total contact load on each part must stay within the same touch limits.
+- **Physics.** At the end, all parts must respond to forces and gravity. The only allowed joints on them are the drawer slide, drawer catch, cap crimp and temporary lid suction. Suction must be released at the end.
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the bench
-  top (z = 0.80). Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The
-  tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
-  `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's
-  width), point along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is
-  fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
-  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+The progress display follows the milestones below in order. You may do the jobs in any order the scene allows. The order affects progress only.
+
+1. Drawer at least 100 mm open. A vial seated in the block also establishes drawer access.
+2. Marked vial within 3 mm of the block mark sideways and in height, tilted at most 5°. Release of the crimp also establishes seating.
+3. Cap in the sharps bin.
+4. Lid underside lifted more than 5 mm above the rim.
+5. Swab in the kidney dish.
+6. Lid back on the jar.
+7. Open vial in the tray ring.
+8. Drawer shut.
+
+### Robot conventions
+
+Distances are in metres, time in seconds and angles in degrees. World z points up. The robot base is at (0, 0, 0.812) on the riser. Bench height is 0.80 m. Quaternion order is (w, x, y, z).
+
+`move_hand` moves the tool's working point (TCP). For the stock fingers this is the centre between the pads. A printed design sets it with `tcp_mm`. For a finger pair it lies on the hand axis at that height. The tool points down at zero tilt. At zero yaw the jaws close along world y. At 90° they close along world x. At yaw ψ the tool's x axis points along (cos ψ, sin ψ, 0). Tilt turns the tool about the jaw axis. A flange tool turns with the wrist.
+
+The hand takes the shorter turn to the requested yaw. If the wrist stop intervenes, the reply reports an alternate turn or explains why the move could not start. The stock fingers open to 80 mm. The hand and tool geometry are in the inventory. Jaw commands set an opening. When a surface blocks the jaws, the force grows with the gap between commanded and actual opening, up to the tool's force limit. This applies in both directions.
 
 ## How you control the robot
 
@@ -113,7 +80,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1800 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1200 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

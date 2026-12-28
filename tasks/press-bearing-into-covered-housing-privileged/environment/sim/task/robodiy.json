@@ -2,7 +2,7 @@
  "task": "robodiy-exam/press-bearing-into-covered-housing-privileged",
  "mode": "privileged",
  "public_seed": 15,
- "sim_budget_s": 900.0,
+ "sim_budget_s": 1000.0,
  "max_prints": 4,
  "stages": [
   "screws loosened",

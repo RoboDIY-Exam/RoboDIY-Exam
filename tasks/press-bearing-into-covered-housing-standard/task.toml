@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/press-bearing-into-covered-housing-standard"
-description = "Unscrew a flush cover of hidden-hand screws from a bearing housing, press a ball bearing into the bore without loading its balls, then close and screw the cover down; the stock fingers can do none of it."
+description = "Service a covered bearing housing on an assembly bench. Open the housing, seat its new bearing and refit the cover without damaging the bearing, seals or screw threads."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -17,13 +17,13 @@ setting = "industrial"
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 4                                   # tools the reference solution prints
-tool_changes = 6                          # tool changes in the reference solution
+diy = 4
+tool_changes = 6
 stages = ["screws loosened", "bearing in the bore", "bearing seated", "cover closed", "screws tight", "done"]
-hidden_property = ["each screw's thread hand (right or left)", "label spot on the cover (centre, east or west)", "press-in force (spring-shoe preload 48-64 N each)", "shoulder depth (14.0-15.2 mm below the housing top face)", "screw friction torque (0.35-0.60 N m)"]
+hidden_property = ["deep scallop orientation", "bore sleeve backing orientation", "oil tube position", "screw thread hands and running torque", "label position", "press force", "shoulder depth"]
 public_seed = 15                          # the task's scene in this repository
-sim_budget_s = 900                        # simulated seconds per episode
-max_prints = 4                            # the reference needs a fourth printed tool (platform 0.3)
+sim_budget_s = 1000                        # simulated seconds per episode
+max_prints = 4
 workspace_bounds = { x = [-0.35, 0.95], y = [-0.80, 0.85], z = [0.86, 1.56] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"

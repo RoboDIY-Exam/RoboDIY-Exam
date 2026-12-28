@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T11:29:59",
- "finished": "2026-12-25T12:48:21",
+ "started": "2026-12-28T02:31:39",
+ "finished": "2026-12-28T03:01:55",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,7 +26,28 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control blind_vent.py (privileged): fails": {
+   "ok": true
+  },
+  "control pinch_collar.py (privileged): fails": {
+   "ok": true
+  },
+  "control pinch_skirt.py (privileged): fails": {
+   "ok": true
+  },
+  "control rock_ring.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control straight_grip.py (privileged): fails": {
+   "ok": true
+  },
+  "control straight_probe.py (privileged): fails": {
+   "ok": true
+  },
+  "control washer_overrun.py (privileged): fails": {
    "ok": true
   },
   "control wrong_tool.py (privileged): fails": {
@@ -40,36 +61,85 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 17.9
+   "trial_minutes": 6.6
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 17.8
+   "trial_minutes": 6.9
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 7.4
+   "trial_minutes": 0.9
+  },
+  {
+   "label": "blind_vent",
+   "check": "control blind_vent.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.111,
+   "trial_minutes": 1.9
+  },
+  {
+   "label": "pinch_collar",
+   "check": "control pinch_collar.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 0.9
+  },
+  {
+   "label": "pinch_skirt",
+   "check": "control pinch_skirt.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.1
+  },
+  {
+   "label": "rock_ring",
+   "check": "control rock_ring.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.1
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 7.3
+   "trial_minutes": 2.1
+  },
+  {
+   "label": "straight_grip",
+   "check": "control straight_grip.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.0
+  },
+  {
+   "label": "straight_probe",
+   "check": "control straight_probe.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.222,
+   "trial_minutes": 2.6
+  },
+  {
+   "label": "washer_overrun",
+   "check": "control washer_overrun.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 2.6
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 4.0
+   "trial_minutes": 1.3
   }
  ],
- "private_digest": "a94b7fa4864a2147b4bb5586f1498f4cf3847e7b9340e28d84de21f58f5f2cf3"
+ "private_digest": "6e402bd04b81e718cebc1fa9365de76226f9cbb9b81b2b67574d0f691ca6deb5"
 }

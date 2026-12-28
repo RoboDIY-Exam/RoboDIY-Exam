@@ -13,9 +13,8 @@ Declared mechanisms (true force limits via articulation drives):
     the seat; each screw's thread hand is hidden;
   * cover clamp: a fixed joint cover <-> world, released when both screws have been loosened >= 720 deg and re-created
     when the cover is seated again and both screws are back within 30 deg of their seat.
-Brinelling is measured, not simulated: the axial component of every robot/tool contact impulse on the bearing at
-r < 16 mm from its axis (the inner ring), normal and friction, is recorded in every trace row; so is what the cover
-puts there while the robot or a tool touches or holds the cover (a press through the cover).
+Brinelling is measured from normal and friction loads within the inner ring, along the bearing axis.
+Direct loads and loads transmitted through a driven cover count.
 """
 import math
 
@@ -33,7 +32,7 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 FOOTER = ("Tool change and 3D print = assumed black-box service · press fit = declared spring shoes · screws = declared joints "
-          "(friction torque, seat stop) · cover clamp = declared · inner-ring load measured")
+          "(friction torque, seat stop) · cover clamp = declared · carrier, tube, lip and inner-ring loads measured")
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 4 prints). Hidden: each screw's thread hand, the label spot, the press force and the seat depth."
 BENCH_Z = 0.86
 
@@ -99,6 +98,10 @@ def make_spec(seed, variant=None):
                       "slot_yaw_deg": [float(cr.uniform(-90, 90)), float(cr.uniform(-90, 90))], "friction_torque_Nm": float(cr.uniform(0.35, 0.60)),
                       "loosen_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG,
                       "thread_hand": ["left" if cr.random() < 0.5 else "right" for _ in range(2)]}
+    spec["housing"]["quill_deg"] = int(cr.choice([-90, -45, 0, 45]))
+    spec["bearing"]["backing_deg"] = int(cr.choice([-90, -45, 0, 45]))
+    spec["bearing"]["oil_relief_deg"] = int(cr.choice([-90, -45, 0, 45]))
+    spec["hidden"].extend(["housing.quill_deg", "bearing.backing_deg", "bearing.oil_relief_deg"])
     spec["clear_top_z"] = h_top + COVER_T + 0.05
     spec["hidden"] = spec["hidden"] + ["cover.label.spot", "screws.thread_hand", "screws.friction_torque_Nm"]
     return spec
@@ -233,7 +236,25 @@ def add_fixture(A, spec):
     P = ROOT + "/Fixture/Housing"; A.xform(P, (hx, hy, 0.0))
     z0 = h["fixture_top_z"]; zt = h["top_z"]; zs = h["shoulder_z"]; rb = h["bore_r"]; R = h["od"] / 2
     # flange + body visual (outer surfaces) and colliders as ring segments
-    S.ring_colliders(A, P + "/Below", (0, 0), h["through_r"], R, z0, zs, pm, n=36, visual_mat=cast)
+    # Give the exposed washer its own contact body. The three rings tile the
+    # original lower housing, with the same contact plane and polygon facets.
+    washer_base = zs - .0006
+    S.ring_colliders(A, P + "/Below", (0, 0), h["through_r"], R, z0, washer_base, pm, n=36, visual_mat=cast)
+    S.ring_colliders(A, P + "/ShoulderBody", (0, 0), rb, R, washer_base, zs, pm, n=36, visual_mat=cast)
+    S.ring_colliders(A, P + "/WasherFace", (0, 0), h["through_r"], rb / math.cos(math.pi / 36),
+                     washer_base, zs, pm, n=36)
+    # The visible spring-steel face lies on the washer collider.
+    points = [[r * math.cos(a), r * math.sin(a), zs+.000015]
+              for a in np.arange(36)*math.tau/36 for r in (h["through_r"], rb)]
+    faces = [[2*i, 2*i+1, (2*i+3)%72, (2*i+2)%72] for i in range(36)]
+    A.mesh(P + "/ThrustWasher", points, faces, A.mat("SpringSteel", (.35,.40,.48), .30,.8))
+    # The crushable end of an oil transfer tube projects into a relief in the race.
+    a = math.radians(h["quill_deg"])
+    qx, qy = 0.0211 * math.cos(a), 0.0211 * math.sin(a)
+    brass = A.mat("OilTube", (.85, .54, .12), .35, .65)
+    tube = A.prism(P + "/OilQuill", (qx, qy, zs + .00175), .0011, .0035, brass, 16)
+    A.make_collider(tube, po, .00015)
+    A.prism(P + "/OilLumen", (qx, qy, zs + .00351), .0010, .00002, A.mat("Oil", (.04, .025, .01), .5), 16)
     ang_ok = lambda a: all(abs((a - s + 180.0) % 360.0 - 180.0) > 11.0 for s in sh["angles_deg"])
     za, zb = zs + sh["z_bottom_above_shoulder"], zt - h["mouth_chamfer"] - sh["z_top_below_mouth"]
     S.ring_colliders(A, P + "/BoreLow", (0, 0), rb, R, zs, za, po, n=36, visual_mat=cast)
@@ -265,7 +286,7 @@ def add_fixture(A, spec):
         base = _fixed_base_articulation(A, ROOT + f"/Mech/Shoe{i}", base_pos)
         PL = ROOT + f"/Mech/Shoe{i}/Link"
         S._rigid(A, PL, link_pos, ad, 0.01)
-        # shoe face (-x, toward the bore axis) with a 10-degree lead-in taper at its top (protrusion p over p/tan(10 deg))
+        # shoe face (-x, toward the bore axis) with a tapered lead-in at its top
         t2, w2, pz = sh["thick"] / 2, sh["width"] / 2, sh["protrusion"]; lz = pz / math.tan(math.radians(sh["lead_deg"])) + 0.0002
         pts = [[x, y, z] for x in (t2,) for y in (-w2, w2) for z in (-hh, hh)] + [[-t2, y, -hh] for y in (-w2, w2)] + \
               [[-t2, y, hh - lz] for y in (-w2, w2)] + [[-t2 + pz + 0.0001, y, hh] for y in (-w2, w2)]
@@ -302,34 +323,69 @@ def add_bearing(A, spec):
     S._rigid(A, PB, (tx, ty, zf + B_W / 2 + 0.0002), b["yaw_deg"], b["mass"])
     PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(PB)).CreateEnableSpeculativeCCDAttr(True)
     pm = A.pmat("bearing", b["mu"], b["mu"] - .05)
-    # 48 segments; outer corners at 23.52 mm -> flats at 23.47 mm (the true OD is 47.0; the bore is 47.1)
+    # 48 segments; outer corners at 23.52 mm -> flats at 23.47 mm (nominal OD 47.0 mm)
     n = 48; half = math.pi / n; ro, ri, hw, c = 0.02352, B_ID / 2, B_W / 2, B_CH
+    ring = A.mat("BearingSteel", (.78, .79, .81), .15, 1.)
+    def backed(index):
+        offset = (index - b["backing_deg"] / 7.5 + 12) % 24 - 12
+        return abs(offset) <= 2
+
+    def relief_depth(index):
+        offset = (index - b["oil_relief_deg"] / 7.5 + 12) % 24 - 12
+        if abs(offset) <= 2:
+            return .0047
+        if abs(offset) >= 10:
+            return .0013
+        return 0.0
+
+    bronze = A.mat("BackedLand", (.60, .32, .12), .44, .6)
     for k in range(n):
+        # Two opposed oil reliefs on both faces. Leave the central band full OD for the fit.
+        depth = relief_depth(k)
+        outer = .0193 if depth else ro
         a = 2 * math.pi * k / n; pts = []
+        # The inset faces of the backing inserts can be felt from either side.
+        inner_edge = .0168 if backed(k) else ri
         for da in (-half, half):
             cs, sn = math.cos(a + da), math.sin(a + da)
-            for rr, zz in ((ri / math.cos(half) + c, -hw), (ri / math.cos(half), -hw + c), (ri / math.cos(half), hw - c), (ri / math.cos(half) + c, hw),
-                           (ro - c, -hw), (ro, -hw + c), (ro, hw - c), (ro - c, hw)):
+            for rr, zz in ((inner_edge / math.cos(half) + c, -hw), (inner_edge / math.cos(half), -hw + c), (inner_edge / math.cos(half), hw - c), (inner_edge / math.cos(half) + c, hw),
+                           (outer - c, -hw), (outer, -hw + c), (outer, hw - c), (outer - c, hw)):
                 pts.append([rr * cs, rr * sn, zz])
         h = A.hull(PB + f"/Col/Seg{k:02d}", pts, None); A.make_collider(h, pm, .0004); UsdGeom.Imageable(h).MakeInvisible()
-    ring = A.mat("BearingSteel", (.78, .79, .81), .15, 1.); shield = A.mat("Shield", (.12, .12, .13), .35, .4); red = A.mat("SealRed", (.55, .08, .06), .5)
+        if backed(k):
+            poly = [[r * math.cos(a + da), r * math.sin(a + da)] for r, da in
+                    ((ri/math.cos(half), -half), (.0175, -half), (.0175, half), (ri/math.cos(half), half))]
+            _polyprism(A, PB + f"/Col/Insert{k}", poly, -hw+.0018, hw-.0018, bronze, pm, .0002)
+        if depth:
+            poly = [[r * math.cos(a + da), r * math.sin(a + da)] for r, da in
+                    ((outer - .0001, -half), (ro, -half), (ro, half), (outer - .0001, half))]
+            _polyprism(A, PB + f"/Col/OilBand{k}", poly, -hw + depth, hw - depth, ring, pm, .0002)
+    shield = A.mat("Shield", (.12, .12, .13), .35, .4); red = A.mat("SealRed", (.55, .08, .06), .5)
     def tube(path, r0, r1, z0, z1, mat, nn=64):
         pts, faces = [], []
         for kk in range(nn):
+            if path.endswith("/InnerRing") and backed(kk):
+                continue
+            if path.endswith("/OuterRing") and relief_depth(kk):
+                continue
+            inner_radius = .0168 if path.endswith(("/ShieldTop", "/ShieldBot")) and backed(kk) else r0
             a0, a1 = 2 * math.pi * kk / nn, 2 * math.pi * (kk + 1) / nn
+            if nn == 48:
+                a0 -= half
+                a1 -= half
             q = [[r1 * math.cos(a0), r1 * math.sin(a0), z0], [r1 * math.cos(a1), r1 * math.sin(a1), z0], [r1 * math.cos(a1), r1 * math.sin(a1), z1], [r1 * math.cos(a0), r1 * math.sin(a0), z1]]
             i0 = len(pts); pts += q; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
-            q = [[r0 * math.cos(a1), r0 * math.sin(a1), z0], [r0 * math.cos(a0), r0 * math.sin(a0), z0], [r0 * math.cos(a0), r0 * math.sin(a0), z1], [r0 * math.cos(a1), r0 * math.sin(a1), z1]]
+            q = [[inner_radius * math.cos(a1), inner_radius * math.sin(a1), z0], [inner_radius * math.cos(a0), inner_radius * math.sin(a0), z0], [inner_radius * math.cos(a0), inner_radius * math.sin(a0), z1], [inner_radius * math.cos(a1), inner_radius * math.sin(a1), z1]]
             i0 = len(pts); pts += q; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
             for zz, sgn in ((z1, 1), (z0, -1)):
-                q = [[r0 * math.cos(a0), r0 * math.sin(a0), zz], [r1 * math.cos(a0), r1 * math.sin(a0), zz], [r1 * math.cos(a1), r1 * math.sin(a1), zz], [r0 * math.cos(a1), r0 * math.sin(a1), zz]]
+                q = [[inner_radius * math.cos(a0), inner_radius * math.sin(a0), zz], [r1 * math.cos(a0), r1 * math.sin(a0), zz], [r1 * math.cos(a1), r1 * math.sin(a1), zz], [inner_radius * math.cos(a1), inner_radius * math.sin(a1), zz]]
                 if sgn < 0: q = q[::-1]
                 i0 = len(pts); pts += q; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
         return A.mesh(path, pts, faces, mat)
-    tube(PB + "/OuterRing", 0.0200, ro, -hw, hw, ring)
-    tube(PB + "/InnerRing", ri, 0.0136, -hw, hw, ring)
-    tube(PB + "/ShieldTop", 0.0136, 0.0200, hw - 0.0012, hw - 0.0008, shield)
-    tube(PB + "/ShieldBot", 0.0136, 0.0200, -hw + 0.0008, -hw + 0.0012, shield)
+    tube(PB + "/OuterRing", 0.0200, ro, -hw, hw, ring, 48)
+    tube(PB + "/InnerRing", ri, 0.0136, -hw, hw, ring, 48)
+    tube(PB + "/ShieldTop", 0.0136, 0.0200, hw - 0.0012, hw - 0.0008, shield, 48)
+    tube(PB + "/ShieldBot", 0.0136, 0.0200, -hw + 0.0008, -hw + 0.0012, shield, 48)
     tube(PB + "/Marking", 0.0170, 0.0176, hw - 0.0007, hw - 0.0006, red, 48)
     return {"bearing": PB}
 
@@ -454,6 +510,8 @@ def add_lights(A, spec):
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
     if "/Mech/Screw" in p: return "screw" + p.split("/Mech/Screw")[1][0]
+    if "/Fixture/Housing/WasherFace/" in p: return "thrust_shim"
+    if "/OilQuill" in p: return "oil_quill"
     if "/Fixture/Housing" in p or "/Mech/Shoe" in p: return "housing"
     if "/Fixture/" in p: return "fixture"
     if "/PartsTray" in p: return "tray"
@@ -475,33 +533,133 @@ def _of_robot(n):
 
 
 def on_contact_wants(n0, n1):
-    return "bearing" in (n0, n1) and (_of_robot(n0) or _of_robot(n1) or "cover" in (n0, n1))
+    robot = _of_robot(n0) or _of_robot(n1)
+    return (robot and (n0.startswith("screw") or n1.startswith("screw"))) or (
+        "bearing" in (n0, n1) and (robot or "cover" in (n0, n1)))
 
 
-def _cover_driven(env):
-    """Does the robot or a tool hold the cover on a cup or touch it (>= 0.5 N, this log row or the one before)?"""
-    return env.attached == "cover" or any(v["force_max_N"] >= 0.5 and "cover" in k.split("|") and any(map(_of_robot, k.split("|")))
-                                          for d in (env.contact_tick, env.contact_tick_prev) for k, v in d.items())
+def _cover_touched(env):
+    """Use the completed row's net pair force, including contacts reported after the bearing."""
+    return any("cover" in k.split("|") and any(map(_of_robot, k.split("|")))
+               and np.linalg.norm(v["net"]) / 8 >= 0.5 for k, v in env.contact_tick.items())
+
+
+def _bearing_impulses(data, start, count, sign):
+    """Signed, nonzero impulses. Most proximity contacts carry no load."""
+    loads = []
+    for i in range(start, start + count):
+        point = data[i]
+        force = point.impulse
+        if force[0] or force[1] or force[2]:
+            p = point.position
+            loads.append(((p[0], p[1], p[2]), np.array([sign*force[0], sign*force[1], sign*force[2]])))
+    return loads
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """Inner-ring axial load: z-components of the robot/tool contact impulses on the bearing at r < 16 mm from its axis,
-    normal impulses AND friction impulses (friction anchors; a tool that pushes the bearing through its bore by friction
-    loads the balls as well), summed over all contact pairs of one physics step. A press through the cover counts too:
-    the cover's contacts with the bearing, while the robot or a tool drives the cover."""
-    if not on_contact_wants(n0, n1) or ("cover" in (n0, n1) and not _cover_driven(env)):
+    """Read each relevant shape pair once, in its original PhysX body order."""
+    tick = env.world.current_time_step_index
+    if getattr(env, "_contact_load_tick", None) == tick:
         return
+    # The released cover can remain within the contact offset of the bearing.
+    # A zero-impulse callback contributes nothing. A loaded callback later in
+    # this step still reads the complete report, including all other pairs.
+    if not any(any(impulse) for entries in (points, friction) for _, impulse in entries):
+        return
+    env._contact_load_tick = tick
+    if not hasattr(env, "_screw_pivots"):
+        env._screw_pivots = [screw_xy(env.spec, k) for k in range(2)]
+        env._screw_impulse = [0.0, 0.0]
+        env._load_bodies = {}
+    # The hook's names are sorted. Only the header tells which body receives
+    # the reported impulse when different hulls of a pair appear in reverse order.
+    from pxr import PhysicsSchemaTools
+    headers, normal, anchors = env.sim_if.get_full_contact_report()
+    names = env._load_bodies
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        for body in (h.collider0, h.collider1):
+            if body not in names:
+                names[body] = env.name_of(str(PhysicsSchemaTools.intToSdfPath(body)))
+        first, second = names[h.collider0], names[h.collider1]
+        if not on_contact_wants(first, second):
+            continue
+        if "bearing" in (first, second):
+            sign = 1 if first == "bearing" else -1
+            points = _bearing_impulses(normal, h.contact_data_offset, h.num_contact_data, sign)
+            friction = _bearing_impulses(anchors, h.friction_anchors_offset, h.num_friction_anchors_data, sign)
+            if points or friction:
+                bearing_contact(env, *sorted((first, second)), points, friction)
+            continue
+        index, sign = (int(first[-1]), 1) if first.startswith("screw") else (int(second[-1]), -1)
+        x, y = env._screw_pivots[index]
+        for data, start, count in ((normal, h.contact_data_offset, h.num_contact_data),
+                                   (anchors, h.friction_anchors_offset, h.num_friction_anchors_data)):
+            for i in range(start, start + count):
+                p, impulse = data[i].position, data[i].impulse
+                env._screw_impulse[index] += sign * ((p[0]-x)*impulse[1] - (p[1]-y)*impulse[0])
+
+
+def bearing_contact(env, n0, n1, points, friction):
     k = env.world.current_time_step_index
     st = getattr(env, "_brin", None)
     if st is None:
         st = env._brin = {"k": None, "fz": 0.0, "ff": 0.0, "c": None}
     if st["k"] != k:
         _flush(env); st["k"] = k; st["c"] = np.asarray(env.part_state("bearing")["pos"], float)
+        w, x, y, z = env.part_state("bearing")["quat_wxyz"]
+        # Columns of the body rotation expressed in world coordinates.
+        st["to_local"] = np.array([[1-2*(y*y+z*z), 2*(x*y+w*z), 2*(x*z-w*y)],
+                                   [2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x)],
+                                   [2*(x*z+w*y), 2*(y*z-w*x), 1-2*(x*x+y*y)]])
+        st["jaw_axis"] = None
+        if env.jaw_opening() is not None:
+            hand, (w, x, y, z) = env.hand_pose()
+            st["jaw_origin"] = hand
+            st["jaw_axis"] = (2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x))
     c = st["c"]
-    inner = lambda pos: math.hypot(pos[0] - c[0], pos[1] - c[1]) < INNER_R
-    zn = sum(float(imp[2]) for pos, imp in points if inner(pos))
-    zf = sum(float(imp[2]) for pos, imp in friction if inner(pos))
-    st["fz"] += abs(zn) + abs(zf); st["ff"] += abs(zf)
+    if any(_of_robot(name) for name in (n0, n1)):
+        loads = getattr(env, "_sleeve_impulses", None)
+        if loads is None:
+            loads = env._sleeve_impulses = {}
+        for pos, imp in points:
+            px, py, pz = st["to_local"] @ (np.asarray(pos) - c)
+            if abs(pz) > .0065 or not .0094 <= math.hypot(px, py) <= .0106:
+                continue
+            angle = math.degrees(math.atan2(py, px)) - env.spec["bearing"]["backing_deg"]
+            if abs((angle + 90) % 180 - 90) <= 18.75:
+                continue
+            # The two unsupported spans are separate contact patches. Sum each
+            # span's net in-plane reaction before adding the two magnitudes.
+            jaw = None if st["jaw_axis"] is None else np.dot(np.asarray(pos) - st["jaw_origin"], st["jaw_axis"]) > 0
+            key = (n0, n1, jaw, angle % 360 < 180)
+            if key not in loads:
+                loads[key] = np.zeros(2)
+            loads[key] += (st["to_local"] @ imp)[:2]
+    # The protected area and load direction rotate with the bearing. Keep
+    # opposing jaws separate, but add normal and friction forces on each jaw.
+    axis = st["to_local"][2]
+    pairs = getattr(env, "_inner_pairs", None)
+    if pairs is None:
+        pairs = env._inner_pairs = {}
+    needs_cover_touch = "cover" in (n0, n1) and env.attached != "cover"
+    for contacts, is_friction in ((points, False), (friction, True)):
+        axial = 0.0
+        for pos, impulse in contacts:
+            local = st["to_local"] @ (np.asarray(pos) - c)
+            if math.hypot(local[0], local[1]) >= INNER_R:
+                continue
+            side = None
+            if st["jaw_axis"] is not None and any(n.startswith("tool:") for n in (n0, n1)):
+                side = bool(np.dot(np.asarray(pos) - st["jaw_origin"], st["jaw_axis"]) > 0)
+            pair = (n0, n1, side, needs_cover_touch)
+            force_impulse = float(axis @ impulse)
+            axial += force_impulse
+            pairs[pair] = pairs.get(pair, 0.0) + force_impulse
+        st["fz"] += abs(axial)
+        if is_friction:
+            st["ff"] += abs(axial)
 
 
 def _yaw(q):
@@ -532,13 +690,60 @@ def screw_angles(env):
 
 def cover_seated(env, tol_mm=0.4, tol_deg=5.5):          # the screw heads let the seated cover turn up to 5.3 deg (measured)
     sp = env.spec; cv = sp["cover"]; c = env.part_state("cover")
-    p = np.array(c["pos"]); q = c["quat_wxyz"]; hx, hy = sp["housing"]["center_xy"]
+    p = np.array(c["pos"]); q = np.array(c["quat_wxyz"]) / np.linalg.norm(c["quat_wxyz"]); hx, hy = sp["housing"]["center_xy"]
     lat = math.hypot(p[0] - hx, p[1] - hy) * 1000
     dz = (p[2] - COVER_T / 2 - cv["seat_z"]) * 1000
     w, x, y, z = q; tilt = math.degrees(math.acos(max(-1.0, min(1.0, 1 - 2 * (x * x + y * y)))))
     dyaw = (_yaw(q) - cv["yaw_deg"] + 180.0) % 360.0 - 180.0
     dyaw = min(abs(dyaw), abs(abs(dyaw) - 180.0))
-    return bool(lat <= 1.0 and abs(dz) <= tol_mm and tilt < 1.0 and dyaw <= tol_deg), {"lat_mm": lat, "dz_mm": dz, "tilt_deg": tilt, "dyaw_deg": dyaw}
+    # Use the same tenth of a millimetre or degree as the recorded seating check.
+    seated = (round(lat, 1) <= 1.0 and round(abs(dz), 1) <= tol_mm
+              and round(tilt, 1) <= 1.0 and round(dyaw, 1) <= tol_deg)
+    return bool(seated), {"lat_mm": lat, "dz_mm": dz, "tilt_deg": tilt, "dyaw_deg": dyaw}
+
+
+def service_damage(env, st, acc):
+    # The platform accumulates signed pair impulses in canonical (alphabetical) order.
+    # Eight substeps per trace row. Compression is the upward reaction on the cover,
+    # the downward load on the quill. Side loads cannot crush either part.
+    net = {k: v["net"][2] / 8 for k, v in env.contact_tick.items()}
+    quill = sum(max(0.0, -fz if k.split("|")[0] == "oil_quill" else fz)
+                for k, fz in net.items() if "oil_quill" in k.split("|"))
+    cover_push = max(0.0, net.get("cover|housing", 0.0))
+    c = env.part_state("cover")
+    _, x, y, _ = c["quat_wxyz"]
+    tilt = math.degrees(math.acos(np.clip(1 - 2 * (x*x + y*y), -1, 1)))
+    tool_push = sum(max(0.0, -fz) for k, fz in net.items()
+                   if k.startswith("cover|") and _of_robot(k.split("|")[1]))
+    active = env.attached == "cover" or tool_push > 0.5
+    cocked = tilt if active and not st["clamp"] and cover_push > 12.0 else 0.0
+    # Only the first two turns change compression of the spring-backed seal carrier.
+    lead = abs(np.clip(acc[0], 0, LOOSE_DEG) - np.clip(acc[1], 0, LOOSE_DEG))
+    loads = getattr(env, "_sleeve_impulses", {})
+    sleeve = sum(float(np.linalg.norm(v)) for v in loads.values()) / (8 * PHYS_DT)
+    env._sleeve_impulses = {}
+    shim = sum(max(0.0, -fz if k.split("|")[0] == "thrust_shim" else fz)
+               for k, fz in net.items() if "thrust_shim" in k.split("|"))
+    screw_torque = [abs(j) / (8 * PHYS_DT) for j in getattr(env, "_screw_impulse", (0., 0.))]
+    env._screw_impulse = [0., 0.]
+    sample = (float(lead), float(quill), float(cocked), sleeve, shim, *screw_torque)
+    rows = st.setdefault("service_window", [])
+    rows.append(sample)
+    del rows[:-3]
+    limits = (360.0, 30.0, 3.0, 6.0, 75.0, 2.4, 2.4)
+    names = ("carrier", "oil_quill", "cover_lip", "bore_sleeve", "thrust_shim", "thread_0", "thread_1")
+    peaks = st.setdefault("service_peaks", [0.0] * len(names))
+    broken = st.setdefault("damaged", [])
+    if len(rows) == 3:
+        for i, name in enumerate(names):
+            value = sorted(row[i] for row in rows)[1]
+            peaks[i] = max(peaks[i], value)
+            # Exact equality can gain a few ulps when world coordinates are
+            # subtracted for a moment arm or signed angles are unwrapped.
+            if value > limits[i] and not math.isclose(value, limits[i], rel_tol=1e-12) and name not in broken:
+                broken.append(name)
+                env.event("service_damage", part=name, value=round(value, 3))
+    return {"service_peaks": [round(v, 4) for v in peaks], "service_damage": list(broken)}
 
 
 def extra_state(env):
@@ -546,11 +751,13 @@ def extra_state(env):
     v, f, j = getattr(env, "_brin_inner", 0.0), getattr(env, "_brin_fric", 0.0), getattr(env, "_brin_imp", 0.0)
     env._brin_inner = 0.0; env._brin_fric = 0.0; env._brin_imp = 0.0
     st = _cstate(env); acc = screw_angles(env)
-    if st["clamp"] and all(a >= LOOSE_DEG for a in acc):
+    # Match the travel resolution available at the screw head, including full turns.
+    travel = [round(a, 1) for a in acc]
+    if st["clamp"] and all(a >= LOOSE_DEG for a in travel):
         UsdPhysics.Joint(env.stage.GetPrimAtPath(st["clamp_path"])).CreateJointEnabledAttr().Set(False)
         st["clamp"] = False; st["released_once"] = True
         env.event("cover_clamp_released", screws_deg=[round(a, 1) for a in acc], label="declared: both screws backed out (>= 2 turns)")
-    elif (not st["clamp"]) and st["released_once"] and all(a <= TIGHT_DEG for a in acc):
+    elif (not st["clamp"]) and st["released_once"] and all(abs(a) <= TIGHT_DEG for a in travel):
         ok, d = cover_seated(env)
         if ok:
             c = env.part_state("cover"); st["n_clamp"] += 1
@@ -563,31 +770,28 @@ def extra_state(env):
             st["clamp"] = True; st["clamp_path"] = path
             env.event("cover_clamp_engaged", screws_deg=[round(a, 1) for a in acc], seat={k: round(vv, 3) for k, vv in d.items()},
                       label="declared: cover seated and both screws tightened to their seat")
-    return {"inner_ring_axial_N": round(v, 3), "inner_ring_friction_axial_N": round(f, 3), "inner_ring_axial_impulse_Ns": round(j, 5),
-            "screw_deg": [round(a, 2) for a in acc], "screw_raw_deg": [round(a, 2) for a in st["acc"]], "screw_max_deg": [round(a, 2) for a in st["max"]],
+    cover_touched = _cover_touched(env)
+    impulse = sum(abs(value) for pair, value in getattr(env, "_inner_pairs", {}).items()
+                  if not pair[-1] or cover_touched)
+    env._inner_pairs = {}
+    return {"inner_pair_axial_N": round(impulse / (8 * PHYS_DT), 4), **service_damage(env, st, acc), "inner_ring_axial_N": round(v, 3), "inner_ring_friction_axial_N": round(f, 3), "inner_ring_axial_impulse_Ns": round(j, 5),
+            "screw_deg": travel, "screw_raw_deg": [round(a, 2) for a in st["acc"]], "screw_max_deg": [round(a, 2) for a in st["max"]],
             "clamp": bool(st["clamp"]), "clamp_released_once": bool(st["released_once"])}
 
 
 def hud(env):
-    try:
-        sp = env.spec; b = env.part_state("bearing")
-        bot = b["pos"][2] - B_W / 2
-        st = getattr(env, "_cov", None); a = [hand_sign(sp, k) * st["acc"][k] for k in range(2)] if st else [0.0, 0.0]
-        hh = "/".join(h_[0].upper() for h_ in sp["screws"]["thread_hand"])
-        return (f"Measured: screws {a[0]:+.0f}° / {a[1]:+.0f}° ({hh}-hand; out at ≥ 720°, tight within 30° of the seat) · cover clamp {'ON' if (st is None or st['clamp']) else 'released'} · "
-                f"bearing {1000 * (bot - sp['housing']['shoulder_z']):+.1f} mm above the shoulder (seated = 0 ± 0.3)")
-    except Exception:
-        return ""
+    st = getattr(env, "_cov", None)
+    return "Cover clamp engaged" if st is None or st["clamp"] else "Cover clamp released"
 
 
 def privileged_observation(env):
     sp = env.spec; h = sp["housing"]; st = env.part_state("bearing")
     return {"objects": {"cover": _cover_obs(env), "bearing": {"pos": np.round(st["pos"], 5).tolist(), "quat_wxyz": np.round(st["quat_wxyz"], 5).tolist(),
                                     "size_m": {"outer_diameter": B_OD, "bore_diameter": B_ID, "width": B_W},
-                                    "note": "pos = centre; local z = bearing axis; 6204 deep-groove ball bearing (outer ring OD 47 / ID 40, inner ring OD 27 / ID 20, steel shields between them)"}},
+                                    "note": "pos = centre; local z = bearing axis; 6204 deep-groove ball bearing (outer ring OD 47 / ID 40, inner ring OD 27 / ID 20, steel shields between them); two perpendicular scalloped diameters on both faces"}},
             "fixtures": {"housing": {"bore_axis_xy": [round(v, 5) for v in h["center_xy"]], "bore_diameter_m": round(2 * h["bore_r"], 5), "top_z": round(h["top_z"], 5),
                                      "mouth_chamfer_m": h["mouth_chamfer"], "outer_diameter_m": h["od"],
-                                     "note": "clearance bore (bore_diameter_m) below a 5 mm deep Ø 48.2 mm lead-in counterbore under the mouth chamfer; the press fit is made by four spring shoes protruding 0.4 mm from the bore wall from 6 mm below the top face down to 1.2 mm above the shoulder (a plain lead-in above them); the bearing seats on a shoulder 14.0-15.2 mm below the top face (exact depth not reported); the hole below the shoulder is 38 mm"},
+                                     "note": "clearance bore (bore_diameter_m) below a 5 mm deep Ø 48.2 mm lead-in counterbore under the mouth chamfer; the press fit is made by four spring shoes protruding 0.4 mm from the bore wall from 6 mm below the top face down to 1.2 mm above the shoulder (a plain lead-in above them); the bearing seats on a shoulder whose depth is hidden; the hole below the shoulder is 38 mm"},
                          "parts_tray": {"pocket_center_xy": [round(v, 5) for v in sp["bearing"]["tray_xy"]], "pocket_diameter_m": 2 * sp["tray"]["pocket_r"],
                                         "pocket_depth_m": sp["tray"]["pocket_depth"], "top_z": sp["tray"]["top_z"]},
                          "cover_recess": {"diameter_m": 2 * RECESS_R, "seat_z": round(sp["cover"]["seat_z"], 5), "rim_top_z": round(sp["cover"]["top_z"], 5),

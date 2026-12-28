@@ -8,17 +8,17 @@ riser plate at z = 0.812; metres, Z up):
   * a decapping block (static): a base plate, a stop and a steel fork that reaches over the vial's shoulder either side of
     its neck, so that a vial pushed in under it from the front cannot come up when its cap is pulled; a sharps bin;
   * a steel swab jar (static, 52 mm bore, 167 mm deep) closed by a flat lid that lies flush in the jar's rim, with a paper
-    label on one side of it; on the jar's floor one swab roll, tied round its middle, lying any way (hidden); a lid mat;
+    label on one side of it; on the jar's floor one swab roll with an indexed blue binding, lying any way (hidden); a lid mat;
   * the tray (static) with a kidney dish and a vial ring.
 Everything a part or a tool can touch is a real PhysX collider; the room around is visual.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   DrawerArt    the drawer is the link of a fixed-base articulation: a slide 0 .. 180 mm out with a damping drive (30 N s/m,
                the runners' drag); its collisions with the cabinet are filtered (the slide guides it);
-  DrawerStick  breakable D6 joint world -> drawer that holds the slide closed; breaks at the hidden break-away force;
+  DrawerStick  axial lock world -> drawer, released by sustained outward contact load at the hidden break-away force;
   Crimp        fixed joint marked vial -> its cap; the runtime hook switches it off (one joint state change) once the pull
                that goes through it exceeds the hidden crimp force: the smaller of what the fork holds the vial's shoulder down
-               with and what the tool lifts the cap with (means over 50 ms).
+               with and what the tool lifts the cap with (median over 0.1 s).
 """
 import math
 from collections import deque
@@ -37,7 +37,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 230000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · drawer slide, its sticking, the crimp = declared joints (forces hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: how hard the drawer sticks and the crimp holds, what the glass takes, how the swab lies."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: how hard the drawer sticks and the crimp holds, what the glass takes, how the swab lies and where it is bound."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -50,8 +50,8 @@ OTHERS = tuple(f"neighbour{i}" for i in range(8))
 PARTS = {"drawer": ART + "/Drawer", "vial": PP + "MarkedVial", "cap": PP + "CrimpCap", "lid": PP + "JarLid", "swab": PP + "SwabRoll",
          **{k: PP + f"Neighbour{i}" for i, k in enumerate(OTHERS)}}
 SEALABLE = {k: k == "lid" for k in PARTS}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
 SLIDE_J, STICK_J, CRIMP_J = ART + "/DrawerSlide", ROOT + "/Mech/DrawerStick", ROOT + "/Mech/Crimp"
+DECLARED_JOINTS = [ART + "/", STICK_J, CRIMP_J]
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 FRICTION_ANCHORS = True                       # on_contact also gets the friction (the tool on the cap)
@@ -87,7 +87,7 @@ JAR_R, BORE_R, JAR_FLOOR, LEDGE_Z, JAR_H = 0.040, 0.026, 0.008, 0.167, 0.175
 RECESS_R, LID_R, LID_T, LID_MASS = 0.0340, 0.0328, 0.008, 0.120
 LABEL = (0.005, 0.026, 0.036, 0.0003)         # the paper label: from this far off the lid's middle, long, wide, thick
 MAT_R, MAT_T = 0.045, 0.003
-SWAB_L, SWAB_R, WAIST_L, WAIST_R, SWAB_MASS = 0.040, 0.008, 0.012, 0.0065, 0.008
+SWAB_L, SWAB_R, WAIST_L, SWAB_MASS = 0.040, 0.008, 0.009, 0.008
 # ---- the tray (relative to its middle)
 TRAY = (0.240, 0.300, 0.010)
 TRAY_RIM, TRAY_RIM_H = 0.008, 0.020
@@ -125,6 +125,9 @@ def make_spec(seed, variant=None):
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": round(BT + JAR_H + 0.08, 5),
         "cabinet": {"front_xy": r5([fx, fy]), "yaw_deg": round(yaw, 3), "top_z": round(BT + CAB_H, 5)},
+        "strap_y": float(rng.choice([0.055, 0.0, -0.055])),
+        "tie_x": float(rng.choice([.010, 0., -.010])),
+        "waist_r": float(rng.choice([.0043, .0060, .00755])),
         "drawer": {"travel": TRAVEL, "break_away_N": round(stick, 3)},
         "box": {"cells": [r5(c) for c in cells], "cells_xy_closed": [r5(world(*c)) for c in cells], "vial_bottom_z": round(BT + FOAM_Z, 5)},
         "vial": {"cell": cell, "pos": r5([*world(*cells[cell]), BT + FOAM_Z]), "glass_N": round(glass, 3)},
@@ -139,7 +142,7 @@ def make_spec(seed, variant=None):
         "ring": {"center_xy": r5([tx + RING_DXY[0], ty + RING_DXY[1]]), "floor_z": round(tf, 5)},
         "dish": {"center_xy": r5([tx + DISH_DXY[0], ty + DISH_DXY[1]]), "floor_z": round(tf + DISH_T, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["drawer.break_away_N (how hard the drawer sticks)", "cap.pull_N (the pull that the crimp lets go of)",
+        "hidden": ["tie_x (location of the blue binding on the swab)", "waist_r (binding radius under tension)", "strap_y (stiffest service pad over the backing strap)", "drawer.break_away_N (how hard the drawer sticks)", "cap.pull_N (the pull that the crimp lets go of)",
                    "vial.glass_N (the squeeze or push that breaks a vial's glass)", "swab.lie_deg, swab.xy (how the swab roll lies in the closed jar; reported in the privileged mode)"],
     }
 
@@ -248,6 +251,20 @@ def add_drawer(A, spec):
                  ("Back", (CAB_D - PANEL, CAB_D, -W + PANEL, W - PANEL, 0, CAB_H - PANEL)), ("Bottom", (0.030, CAB_D - PANEL, -W + PANEL, W - PANEL, 0, 0.018))):
         c = [(b[i] + b[i + 1]) / 2 for i in (0, 2, 4)]; sz = [b[i + 1] - b[i] for i in (0, 2, 4)]
         A.box(PC + "/" + n, c, sz, white, .0015); A.collider_box(PC + f"/{n}Col", c, sz, pm_cab, .0003); cols.append(PC + f"/{n}Col")
+    # Identical rubber boots cover the three bracket seats. Only the backed seat
+    # has a rigid stop immediately behind its boot. The others yield in compression.
+    rubber = A.mat("IndexBoot", (.27, .29, .30), .84)
+    spring = A.pmat("unbacked_boot", .45, .4)
+    elastic = PhysxSchema.PhysxMaterialAPI(spring.GetPrim())
+    elastic.CreateCompliantContactStiffnessAttr(350.0)
+    elastic.CreateCompliantContactDampingAttr(4.0)
+    for i, y in enumerate((-0.055, 0.0, 0.055)):
+        name = PC + f"/Index{i}"
+        shape = (.018, .024, .012)
+        loc = (.020, y, CAB_H + shape[2] / 2)
+        A.box(name, loc, shape, rubber, .001)
+        A.collider_box(name + "Col", loc, shape, pm_cab if y == spec["strap_y"] else spring, .0002)
+        cols.append(name + "Col")
     art = UsdGeom.Xform.Define(st, ART); UsdPhysics.ArticulationRootAPI.Apply(art.GetPrim())
     pa = PhysxSchema.PhysxArticulationAPI.Apply(art.GetPrim()); pa.CreateEnabledSelfCollisionsAttr(False)
     pa.CreateSolverPositionIterationCountAttr(32); pa.CreateSolverVelocityIterationCountAttr(4)
@@ -317,6 +334,11 @@ def add_vials(A, spec):
     _shell(A, C + "/SkirtCol", [(SKIRT_IN, CAP_R, CURL_T), (SKIRT_IN, CAP_R, H)], 24, pm=pc)
     _shell(A, C + "/CurlCol", [(CURL_IN, CAP_R, 0.0), (CURL_IN, CAP_R, CURL_T)], 24, pm=pc)
     _cap_look(A, C, "orange", 0.0)
+    for parent, name, radius, height in ((C, "Crease", CAP_R, H / 2), (V, "Chip", NECK_R, LIP_Z0)):
+        fault = A.xform(parent + "/" + name)
+        A.prism(parent + "/" + name + "/Line", (0, 0, height), radius + .0005, .0015,
+                A.mat("DamageLine", (.40, .035, .025), .65), 32)
+        UsdGeom.Imageable(fault.GetPrim()).MakeInvisible()
     cells = [c for k, c in enumerate(spec["box"]["cells_xy_closed"]) if k != spec["vial"]["cell"]]
     for i, (k, c) in enumerate(zip(OTHERS, cells)):
         _, N = _part(A, k, (*c, z), 0.0, VIAL_MASS + CAP_MASS, (0, 0, 0.034), (4e-5, 4e-5, 9e-6), 1.0)
@@ -348,11 +370,11 @@ def add_block(A, spec):
     A.box(Q + "/Sign", (0.0, -By / 2 - 0.0002, 0.040), (0.040, 0.0004, 0.026), A.mat("SharpsRed", (.80, .08, .06), .5), .0001)
 
 
-def swab_pieces():
-    """The swab roll's convex pieces, its axis along x, its middle at the origin: two ends (radius 8 mm), a waist (6.5 mm)."""
+def swab_pieces(tie, waist_r):
+    """The swab roll's convex pieces, its axis along x, its geometric middle at the origin: two loose lobes and a recessed binding centered on tie."""
     ring = lambda x, r: [[x, r * math.cos(2 * math.pi * k / 16 + math.pi / 16), r * math.sin(2 * math.pi * k / 16 + math.pi / 16)] for k in range(16)]   # noqa: E731
     w, e = WAIST_L / 2, SWAB_L / 2
-    return [("EndA", ring(-e, SWAB_R) + ring(-w, SWAB_R)), ("Waist", ring(-w, WAIST_R) + ring(w, WAIST_R)), ("EndB", ring(w, SWAB_R) + ring(e, SWAB_R))]
+    return [("EndA", ring(-e, SWAB_R) + ring(tie-w, SWAB_R)), ("Waist", ring(tie-w, waist_r) + ring(tie+w, waist_r)), ("EndB", ring(tie+w, SWAB_R) + ring(e, SWAB_R))]
 
 
 def add_jar(A, spec):
@@ -372,6 +394,12 @@ def add_jar(A, spec):
     pl = A.pmat("lid_steel", .3, .25); e = 0.001
     pts = lambda n: _prism(_poly(LID_R - e, n), 0.0, LID_T) + _prism(_poly(LID_R, n), e, LID_T - e)   # noqa: E731
     _hull(A, L + "/Col", pts(32), pm=pl, offset=.0002); _hull(A, L + "/Body", pts(64), A.mat("LidSteel", (.86, .87, .89), .28, .9))
+    # A scored pressure-indicator diaphragm sits inside the jar bore when seated.
+    _solid(A, L + "/Diaphragm", _prism(_poly(.019, 32), -.0008, 0.), steel, pl, offset=.0001)
+    fault = A.xform(L + "/Indicator")
+    A.prism(L + "/Indicator/Red", (0., 0., LID_T+.0003), .004, .0006,
+            A.mat("TrippedRed", (.88, .04, .05), .45), 20)
+    UsdGeom.Imageable(fault.GetPrim()).MakeInvisible()
     x0, ll, lw, lt = LABEL
     A.collider_box(L + "/PaperLabelCol", (x0 + ll / 2, 0.0, LID_T + lt / 2), (ll, lw, lt), pl, .0001)
     A.box(L + "/PaperLabel", (x0 + ll / 2, 0.0, LID_T + lt / 2), (ll, lw, lt), A.mat("Paper", (.97, .96, .90), .9), .0001)
@@ -381,7 +409,12 @@ def add_jar(A, spec):
     _, W = _part(A, "swab", (*s["xy"], BT + JAR_FLOOR + SWAB_R + 0.0002), float(s["lie_deg"]), SWAB_MASS, (0, 0, 0), (3e-6, 4e-6, 4e-6), 2.0)
     # a faint glow of its own: hardly any light reaches the jar's floor in the camera images, and the roll was black on black there
     cotton = A.mat("Cotton", (.97, .97, .95), .95, emissive=(.20, .20, .19)); thread = A.mat("Thread", (.15, .45, .70), .8, emissive=(.03, .10, .16)); ps = A.pmat("cotton", .6, .55)
-    for n, p in swab_pieces():
+    # When the winding fails, two loose blue tails become visible on the white cotton.
+    tails = A.xform(W + "/FrayedTie")
+    for i, dy in enumerate((-.002, .002)):
+        A.box(W + f"/FrayedTie/Tail{i}", (spec["tie_x"] + .005, dy, .0078), (.014, .0014, .0008), thread, .0003)
+    UsdGeom.Imageable(tails.GetPrim()).MakeInvisible()
+    for n, p in swab_pieces(spec["tie_x"], spec["waist_r"]):
         _solid(A, W + "/" + n, p, thread if n == "Waist" else cotton, ps, offset=.0004)
 
 
@@ -435,13 +468,13 @@ def build_scene(A, spec, backdrop=True):
 
 
 def post_build(H, spec):
-    """The declared joints on the parts: the drawer's sticking (world -> drawer, breaks at its hidden force) and the crimp
+    """The declared joints on the parts: the drawer's sticking (world -> drawer, released only on a measured outward pull) and the crimp
     (marked vial -> cap, switched off by on_contact)."""
     st = H["stage"]; fx, fy = spec["cabinet"]["front_xy"]
     k = UsdPhysics.Joint.Define(st, STICK_J); k.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["drawer"])]); kp = k.GetPrim()
     la = UsdPhysics.LimitAPI.Apply(kp, "transX"); la.CreateLowAttr(0.0); la.CreateHighAttr(0.0); PhysxSchema.PhysxJointAPI.Apply(kp)
     k.CreateLocalPos0Attr(Gf.Vec3f(float(fx), float(fy), float(BT))); k.CreateLocalRot0Attr(_q(spec["cabinet"]["yaw_deg"]))
-    k.CreateBreakForceAttr(float(spec["drawer"]["break_away_N"])); k.CreateBreakTorqueAttr(1.0e4); k.CreateExcludeFromArticulationAttr(True)
+    k.CreateExcludeFromArticulationAttr(True)
     c = UsdPhysics.FixedJoint.Define(st, CRIMP_J); c.CreateBody0Rel().SetTargets([Sdf.Path(PARTS["vial"])]); c.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["cap"])])
     c.CreateLocalPos0Attr(Gf.Vec3f(0.0, 0.0, CAP_Z)); c.CreateLocalRot0Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
     for jt in (k, c):
@@ -465,43 +498,168 @@ def name_of(p):
     return next((n for key, n in STATIC if key in p), None)
 
 
+VIALS = ("vial",) + OTHERS
+SENSITIVE = ("drawer", "cap", "lid", "swab") + VIALS
+LIP_LIMIT_N = 8.0
+PEEL_LIMIT_NM = 0.055
+SWAB_LIMIT_N = 14.0
+WRAP_LIMIT_N = 4.0
+DIAPHRAGM_LIMIT_N = 8.0
+SKIRT_LIMIT_N = 12.0
+NECK_LIMIT_N = 10.0
+
+
 def _state(env):
-    st = getattr(env, "_it", None)
-    if st is None:
-        st = env._it = {"latched": {}, "pull": deque([0.0] * 12, maxlen=12), "lift": deque([0.0] * 12, maxlen=12), "step": None, "pull_max": 0.0}
-    return st
+    if not hasattr(env, "_it"):
+        a = math.radians(env.spec["cabinet"]["yaw_deg"])
+        env._it = {"latched": {}, "reports": {}, "step": -1, "forces": {}, "unbacked": 0.0,
+                   "moment": np.zeros(2), "cap_z_impulse": 0.0, "window": {}, "out": np.array([-math.cos(a), -math.sin(a), 0.0]),
+                   "across": np.array([-math.sin(a), math.cos(a)])}
+    return env._it
 
 
 def on_contact_wants(n0, n1):
-    return (n0 == "fork" and n1 == "vial") or (n0 == "cap" and n1.startswith(("tool:", "robot:")))
+    return ((n0 in SENSITIVE and n1.startswith(("tool:", "robot:"))) or
+            (n1 in SENSITIVE and n0.startswith(("tool:", "robot:"))) or "lid" in (n0, n1))
 
 
-def crimp_pull(st):
-    return min(sum(st["pull"]), sum(st["lift"])) / 12.0
+def contact_bodies(env, st, header):
+    # Platform tool names combine the two fingers. Keep the rigid link for each jaw
+    # so opposing pair resultants are added in magnitude only AFTER vector averaging.
+    from pxr import PhysicsSchemaTools
+    key = (header.collider0, header.collider1)
+    if key not in st["reports"]:
+        paths = [str(PhysicsSchemaTools.intToSdfPath(c)) for c in key]
+        names = [env.name_of(p) for p in paths]
+        match = None
+        for i, part in enumerate(names):
+            if part in SENSITIVE and names[1-i].startswith(("tool:", "robot:")):
+                link = paths[1-i].split("/Franka/")[-1].split("/")[0]
+                region = None
+                if part == "swab" and "/End" in paths[i]:
+                    region = "wrap"
+                elif part == "vial" and paths[i].endswith(("/NeckCol", "/MouthCol")):
+                    region = "neck"
+                match = (part, link, 1 if i == 0 else -1, region)
+            if part == "lid" and paths[i].endswith("/DiaphragmCol"):
+                if match:
+                    match = (*match[:3], "diaphragm")
+                else:
+                    match = (None, names[1-i], 1 if i == 0 else -1, "diaphragm")
+        st["reports"][key] = match
+    return st["reports"][key]
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """Every step: the pull through the crimp = the smaller of the vertical force of the fork's underside on the vial's
-    shoulder and that of the tool on the cap (on its lower half, or by friction): neither a press on the cap of a vial that
-    stands on the fork nor a vial wedged under the fork by its glass counts. Its mean over 12 steps (50 ms) above the
-    hidden force switches the crimp's joint off."""
-    st = _state(env); k = env.world.current_time_step_index
-    if st["latched"].get("cap_freed"):
+    st = _state(env)
+    k = env.world.current_time_step_index
+    if st["step"] == k:
         return
-    if st["step"] != k:
-        gap = 1 if st["step"] is None else min(12, k - st["step"])
-        st["pull"].extend([0.0] * gap); st["lift"].extend([0.0] * gap); st["step"] = k
-    if n0 == "fork":
-        top = env.spec["block"]["seat_z"] + sum(FORK_Z) / 2
-        st["pull"][-1] += sum(abs(i[2]) for p, i in points if p[2] < top) * 240.0
-    else:
-        mid = env.part_state("cap")["pos"][2] + CAP_H / 2
-        st["lift"][-1] += (sum(abs(i[2]) for p, i in points if p[2] < mid) + sum(abs(i[2]) for _, i in friction)) * 240.0
-    pull = crimp_pull(st); st["pull_max"] = max(st["pull_max"], pull)
-    if pull > env.spec["cap"]["pull_N"]:
-        UsdPhysics.Joint(env.stage.GetPrimAtPath(CRIMP_J)).GetJointEnabledAttr().Set(False)
-        st["latched"]["cap_freed"] = True
-        env.event("cap_freed", pull_N=round(pull, 2), label="declared: the crimp let go")
+    st["step"] = k
+    headers, data, anchors = env.sim_if.get_full_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        pair = contact_bodies(env, st, h)
+        if pair is None:
+            continue
+        part, link, sign, region = pair
+        # One impulse can load both the whole workpiece and a vulnerable region.
+        nets = [st["forces"].setdefault((name, link), np.zeros(3))
+                for name in (part, region) if name is not None]
+        draw = part == "drawer" and not st["latched"].get("drawer_released")
+        crimp = part == "cap" and not st["latched"].get("cap_freed")
+        if crimp:
+            centre = env.part_state("cap")["pos"]
+        for j in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+            d = data[j]
+            impulse = sign * np.array(tuple(d.impulse))
+            for net in nets:
+                net += impulse
+            if draw:
+                x, y, z = d.position
+                lateral = st["across"] @ (np.array([x, y]) - env.spec["cabinet"]["front_xy"])
+                if BT + LIP_Z - .001 <= z <= BT + FRONT_Z[0] + .001 and abs(lateral - env.spec["strap_y"]) > .020:
+                    st["unbacked"] += float(impulse @ st["out"])
+            if crimp:
+                # Eccentric axial load at the rolled rim. A level squeeze contributes no lift.
+                st["moment"] += (np.array(tuple(d.position)[:2]) - centre[:2]) * impulse[2]
+                st["cap_z_impulse"] += impulse[2]
+        if crimp:
+            for j in range(h.friction_anchors_offset, h.friction_anchors_offset + h.num_friction_anchors_data):
+                d = anchors[j]
+                axial = sign * float(d.impulse[2])
+                st["cap_z_impulse"] += axial
+                st["moment"] += (np.array(tuple(d.position)[:2]) - centre[:2]) * axial
+
+
+def load_state(env):
+    st = _state(env)
+    L = st["latched"]
+    sums = {}
+    drawer = 0.0
+    button = 0.0
+    lid_axis = _R(env.part_state("lid")["quat_wxyz"])[:, 2]
+    # A radial squeeze ovalises the thin skirt. Axial lift on the curl passes
+    # into the fork. Project each link resultant before adding opposing jaws.
+    cap_axis = _R(env.part_state("cap")["quat_wxyz"])[:, 2]
+    skirt = 0.0
+    for (part, link), impulse in st["forces"].items():
+        force = impulse * 30.0
+        sums[part] = sums.get(part, 0.0) + float(np.linalg.norm(force))
+        if part == "cap":
+            skirt += float(np.linalg.norm(force - (force @ cap_axis) * cap_axis))
+        if part == "diaphragm":
+            button += float(force @ lid_axis)
+        if part == "drawer":
+            drawer += float(force @ st["out"])
+    fork = env.contact_tick.get("fork|vial", {}).get("net", [0, 0, 0])[2] / 8
+    lift = max(0.0, st["cap_z_impulse"] * 30.0)
+    pull = max(0.0, min(fork, lift))
+    # The glass mouth can support an axial resultant anywhere inside its circular land.
+    # Only the residual bending about the nearest edge of that land peels the aluminium.
+    moment = float(np.linalg.norm(st["moment"])) * 30.0
+    peel = max(0.0, moment - LIPTOP_R * lift) * pull / lift if lift else 0.0
+    values = {"drawer_pull_N": max(0.0, drawer), "lip_load_N": max(0.0, st["unbacked"] * 30.0),
+              "wrap_load_N": sums.get("wrap", 0.), "diaphragm_N": max(0., button),
+              "skirt_side_N": skirt, "neck_load_N": sums.get("neck", 0.),
+              "crimp_pull_N": pull, "cap_peel_Nm": peel,
+              "swab_load_N": sums.get("swab", 0.0)}
+    values.update({part + "_load_N": sums.get(part, 0.0) for part in SENSITIVE})
+    st["forces"].clear()
+    st["unbacked"] = st["cap_z_impulse"] = 0.0
+    st["moment"].fill(0.0)
+    med = {}
+    for name, value in values.items():
+        window = st["window"].setdefault(name, deque((0.0, 0.0), maxlen=3))
+        window.append(value)
+        med[name] = sorted(window)[1]
+    for name, limit, flag in (("lip_load_N", LIP_LIMIT_N, "lip_torn"), ("cap_peel_Nm", PEEL_LIMIT_NM, "curl_torn"),
+                              ("swab_load_N", SWAB_LIMIT_N, "swab_crushed"), ("wrap_load_N", WRAP_LIMIT_N, "wrap_split"),
+                              ("diaphragm_N", DIAPHRAGM_LIMIT_N, "diaphragm_buckled"),
+                              ("skirt_side_N", SKIRT_LIMIT_N, "skirt_creased"),
+                              ("neck_load_N", NECK_LIMIT_N, "neck_chipped")):
+        if med[name] > limit and not L.get(flag):
+            L[flag] = True
+            if flag in ("skirt_creased", "neck_chipped"):
+                path = PARTS["cap"] + "/Crease" if flag == "skirt_creased" else PARTS["vial"] + "/Chip"
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeVisible()
+            if flag == "diaphragm_buckled":
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["lid"] + "/Indicator")).MakeVisible()
+            if flag in ("swab_crushed", "wrap_split"):
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["swab"] + "/FrayedTie")).MakeVisible()
+            env.event(flag, load=round(med[name], 4))
+        L.setdefault(flag, False)
+    for key, metric, limit, damage, joint in (
+            ("drawer_released", "drawer_pull_N", env.spec["drawer"]["break_away_N"], "lip_torn", STICK_J),
+            ("cap_freed", "crimp_pull_N", env.spec["cap"]["pull_N"], "curl_torn", CRIMP_J)):
+        if key == "cap_freed" and L["skirt_creased"]:
+            continue
+        if not L.get(key) and not L[damage] and med[metric] > limit:
+            UsdPhysics.Joint(env.stage.GetPrimAtPath(joint)).GetJointEnabledAttr().Set(False)
+            L[key] = True
+            env.event(key, pull_N=round(med[metric], 2))
+    return {k: round(v, 5) for k, v in values.items()}
 
 
 def _R(q):
@@ -539,7 +697,7 @@ def geometry(env):
                 "bin": (float(m[0] - n["center_xy"][0]), float(m[1] - n["center_xy"][1]), float(m[2] - n["floor_z"]))}
     p, R = pose["lid"]; o = sp["jar"]
     g["lid"] = {"above_ledge": float(p[2] - o["ledge_z"]), "off": _off(p, o["center_xy"]), "tilt": _tilt(R), "top": p + R @ (U * LID_T), "label": R[:, 0],
-                "above_mat": float(p[2] - sp["mat"]["top_z"])}
+                "above_mat": float(p[2] - .0008 * R[2, 2] - sp["mat"]["top_z"])}
     p, R = pose["swab"]; h = sp["dish"]; q = p - np.array([*h["center_xy"], h["floor_z"]])
     g["swab"] = {"axis": R[:, 0], "in_jar": bool(_off(p, o["center_xy"]) < JAR_R and p[2] < o["ledge_z"]), "dish": (float(q[0]), float(q[1]), float(q[2])),
                  "in_dish": in_dish(q[0], q[1])}
@@ -556,10 +714,11 @@ def extra_state(env):
         if on and not L.get(key):
             env.event(key, label=text)
         L[key] = bool(on or L.get(key))
+    loads = load_state(env)
     L.setdefault("cap_freed", False)
     return {**L, "drawer_open_mm": mm(d["open"]), "others_off_mm": mm(o["off"]), "others_up_mm": mm(o["up"]), "others_tilt_deg": round(o["tilt"], 2),
             "vial_tilt_deg": round(v["tilt"], 2), "vial_seat_off_mm": mm(v["seat_off"]), "vial_seat_up_mm": mm(v["seat_up"]),
-            "vial_ring_off_mm": mm(v["ring_off"]), "vial_ring_up_mm": mm(v["ring_up"]), "crimp_pull_N": round(crimp_pull(st), 2),
+            "vial_ring_off_mm": mm(v["ring_off"]), "vial_ring_up_mm": mm(v["ring_up"]), **loads,
             "cap_lift_mm": mm(c["lift"]), "cap_bin_dx_mm": mm(c["bin"][0]), "cap_bin_dy_mm": mm(c["bin"][1]), "cap_bin_up_mm": mm(c["bin"][2]),
             "lid_above_seat_mm": mm(l["above_ledge"]), "lid_axis_off_mm": mm(l["off"]), "lid_tilt_deg": round(l["tilt"], 2),
             "swab_in_dish_outline": s["in_dish"], "swab_dish_up_mm": mm(s["dish"][2])}
@@ -590,8 +749,8 @@ def privileged_observation(env):
                 "label_dir_xy": N(l["label"][:2], 4), "label_from_center_m": [LABEL[0], LABEL[0] + LABEL[1]], "label_width_m": LABEL[2],
                 "underside_above_seat_m": round(l["above_ledge"], 5), "underside_above_mat_m": round(l["above_mat"], 5), "off_jar_axis_m": round(l["off"], 5),
                 "note": "pos = its underside's middle; flat, flush with the jar's rim while it is on; the paper label lies on the side label_dir_xy points to"},
-        "swab": {**pose("swab"), "axis_xyz": N(s["axis"], 4), "length_m": SWAB_L, "end_r_m": SWAB_R, "waist_r_m": WAIST_R, "waist_length_m": WAIST_L, "mass_kg": SWAB_MASS,
-                 "in_jar": s["in_jar"], "note": "pos = its middle (the waist); it lies along axis_xyz"},
+        "swab": {**pose("swab"), "axis_xyz": N(s["axis"], 4), "length_m": SWAB_L, "end_r_m": SWAB_R, "waist_radius_range_m": [.0043, .00755], "waist_length_m": WAIST_L, "mass_kg": SWAB_MASS,
+                 "in_jar": s["in_jar"], "note": "pos = its geometric middle; find the blue binding by sight or touch; it lies along axis_xyz"},
         **{k: pose(k) for k in OTHERS}}
     b, j, r = sp["block"], sp["jar"], sp["ring"]
     fx = {"cabinet": {**sp["cabinet"], "note": "front_xy = the middle of the closed front's face; its front faces minus its local x"},

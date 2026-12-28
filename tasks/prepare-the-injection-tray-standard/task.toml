@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/prepare-the-injection-tray-standard"
-description = "Lay out an injection tray at one hospital bench: pull a drug drawer without a handle open, take the orange-capped vial from between its neighbours, pull its crimp cap off under a decapping fork, fish a swab roll out of a deep jar with a flush lid, close the jar, stand the open vial in the tray's ring and shut the drawer. The stock fingers fit none of these places; the drawer's stick, the crimp's hold, the glass's strength and the way the swab lies are hidden."
+description = "Lay out an injection tray at one hospital bench: pull a drug drawer without a handle open, take the orange-capped vial from between its neighbours, pull its crimp cap off under a decapping fork, fish a swab roll out of a deep jar with a flush lid, close the jar, stand the open vial in the tray's ring and shut the drawer. Side load creases the thin cap skirt, and a grip on the glass neck can chip its finish. The stock fingers fit none of these places; the swab binding position and tension, the backing-strap position, the drawer's stick, the crimp's hold, the glass's strength and the way the swab lies are hidden."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,9 +20,9 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 7                          # tool changes in the reference solution
 stages = ["drawer open", "marked vial in the decapping block", "cap in the sharps bin", "lid off the jar", "swab in the kidney dish", "lid back on the jar", "open vial in the tray's ring", "drawer shut", "done"]
-hidden_property = ["how hard the drawer sticks (12-28 N)", "the pull that the crimp lets go of (30-45 N)", "the squeeze or push that breaks a vial (68-92 N)", "how the swab roll lies in the closed jar (standard mode)"]
+hidden_property = ["position and tension of the recessed swab binding", "which strip of the lip has metal backing", "how hard the drawer sticks (12-28 N)", "the pull that the crimp lets go of (30-45 N)", "the squeeze or push that breaks a vial (68-92 N)", "how the swab roll lies in the closed jar (standard mode)"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1800                       # simulated seconds per episode
+sim_budget_s = 1200                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.85], z = [0.795, 1.55] }   # as the scene's workspace(spec)

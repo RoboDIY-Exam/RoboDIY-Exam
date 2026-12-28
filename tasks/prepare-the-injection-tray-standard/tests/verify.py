@@ -22,7 +22,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"drawer_shut_mm": 3.0, "drawer_open_mm": 100.0, "seat_mm": 3.0,
-       "ring_off_mm": 3.0, "ring_up_mm": 2.0, "ring_tilt_deg": 5.0, "open_tilt_deg": 20.0, "force_window_s": 0.1,
+       "ring_off_mm": 3.0, "ring_up_mm": 2.0, "ring_tilt_deg": 5.0, "open_tilt_deg": 20.0, "force_window_s": 0.1, "lip_N": 8.0, "peel_Nm": 0.055, "swab_N": 14.0, "wrap_N": 4.0, "skirt_side_N": 12.0, "neck_N": 10.0, "diaphragm_N": 8.0,
        "bin_xy_mm": 45.0, "bin_up_mm": 60.0, "dish_up_mm": 20.0,
        "lid_seat_mm": 1.0, "lid_off_mm": 2.5, "lid_tilt_deg": 1.5,
        "others_off_mm": 5.0, "others_up_mm": 5.0, "others_tilt_deg": 10.0,
@@ -33,22 +33,42 @@ OTHERS = tuple(f"neighbour{i}" for i in range(8))
 VIALS = ("vial",) + OTHERS
 LOOSE = VIALS + ("cap", "lid", "swab")        # the parts that may never touch the bench or the floor
 PARTS = LOOSE + ("drawer",)
-LIGHT = ("cap", "swab")                       # they weigh 0.1 and 0.08 N: a touch counts from less
+LIGHT = ("cap", "swab")
+# The logger rounds physics time to five decimal places.
+TIME_EPS_S = 0.000011
 
 
 def pairs(row):
     for k, v in row.get("contacts", {}).items():
-        yield k.split("|"), float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-
-
-def robot_on(row, parts):
-    """Contact pairs of the robot or its tool with the parts that carry a force (> 5 mN), and their sum (N)."""
-    hits = [("|".join(n), f) for n, f in pairs(row) if any(p in n for p in parts) and any(x.startswith(("tool:", "robot:")) for x in n) and f > 0.005]
-    return [h[0] for h in hits], sum(h[1] for h in hits)
+        yield k.split("|"), float(v["N"])
 
 
 def touch_N(part):
     return TOL["touch_light_N"] if part in LIGHT else TOL["touch_N"]
+
+
+def bench_or_floor_contacts(trace):
+    first = {}
+    last_row = {}
+    for i, row in enumerate(trace):
+        for (a, b), force in pairs(row):
+            surface, part = (a, b) if a in ("bench", "floor") else (b, a)
+            if surface not in ("bench", "floor") or part not in LOOSE or force <= touch_N(part):
+                continue
+            if part not in first:
+                first[part] = {"surface": surface, "first_t": row["t"], "first_N": force,
+                               "peak_N": force, "readings": 0}
+            elif last_row[part] != i - 1 or first[part]["surface"] != surface:
+                continue  # Report the first uninterrupted contact on the original surface.
+            hit = first[part]
+            hit["last_t"] = row["t"]
+            hit["peak_N"] = max(hit["peak_N"], force)
+            hit["readings"] += 1
+            # Each force reading covers the preceding 1/30 s. Actual contact can be shorter.
+            hit["sampled_s"] = round(hit["readings"] / 30, 5)
+            last_row[part] = i
+    return {"ok": not first, "first_t": {p: hit["first_t"] for p, hit in first.items()},
+            "first_contact": first}
 
 
 def num(row, key):
@@ -94,37 +114,51 @@ def verify(ep_dir):
     spec = json.loads((ep / "scene_spec.json").read_text())
     trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
     audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
-    if len(trace) < 40:
-        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
+    required = {part + "_load_N" for part in PARTS} | {
+        "skirt_side_N", "skirt_creased", "neck_load_N", "neck_chipped",
+        "wrap_load_N", "wrap_split", "diaphragm_N", "diaphragm_buckled", "lip_load_N", "cap_peel_Nm", "lip_torn", "curl_torn", "swab_crushed"}
+    incomplete = next((r for r in trace if not required.issubset(r)
+                       or any(not isinstance(v, dict) or "N" not in v for v in r.get("contacts", {}).values())), None)
+    if len(trace) < 40 or incomplete is not None:
+        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace),
+                "first_incomplete_t": None if incomplete is None else incomplete.get("t")}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]
     final = {name: {"ok": f(last), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
     # the push or squeeze on each vial: a median over any 0.1 s (one-step spikes do not break it)
-    n = max(1, int(round(TOL["force_window_s"] * 30))); peak = {}
-    for v in VIALS:
-        fs = np.array([robot_on(r, (v,))[1] for r in trace])
-        peak[v] = float(max(np.median(fs[i:i + n]) for i in range(len(fs) - n + 1))) if fs.any() else 0.0
+    def peak_load(field):
+        a = np.array([r[field] for r in trace], dtype=float)
+        return float(np.max(np.median(np.lib.stride_tricks.sliding_window_view(a, 3), axis=1)))
+
+    for name, field, damage, limit in (
+            ("drawer_lip_intact", "lip_load_N", "lip_torn", TOL["lip_N"]),
+            ("cap_curl_intact", "cap_peel_Nm", "curl_torn", TOL["peel_Nm"]),
+            ("cap_skirt_intact", "skirt_side_N", "skirt_creased", TOL["skirt_side_N"]),
+            ("vial_neck_intact", "neck_load_N", "neck_chipped", TOL["neck_N"]),
+            ("outer_wrap_intact", "wrap_load_N", "wrap_split", TOL["wrap_N"]),
+            ("lid_diaphragm_intact", "diaphragm_N", "diaphragm_buckled", TOL["diaphragm_N"]),
+            ("swab_intact", "swab_load_N", "swab_crushed", TOL["swab_N"])):
+        peak_value = peak_load(field)
+        final[name] = {"ok": bool(peak_value <= limit and all(r.get(damage) is False for r in trace)),
+                       "peak_median": round(peak_value, 5), "limit": limit}
+    peak = {v: peak_load(v + "_load_N") for v in VIALS}
     worst = max(peak, key=peak.get)
     final["glass_whole"] = {"ok": bool(peak[worst] <= float(spec["vial"]["glass_N"])), "peak_median_force_N": round(peak[worst], 2), "on": worst}
     tilt = max((num(r, "vial_tilt_deg") for r in trace if r.get("cap_freed")), default=0.0)
     final["open_vial_kept_upright"] = {"ok": bool(tilt <= TOL["open_tilt_deg"]), "tilt_max_deg": round(tilt, 2)}
-    dropped = {}
-    for r in trace:
-        for names, f in pairs(r):
-            if "bench" in names or "floor" in names:
-                for p in LOOSE:
-                    if p in names and f > touch_N(p):
-                        dropped.setdefault(p, r["t"])
-    final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
-    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
+    final["nothing_dropped"] = bench_or_floor_contacts(trace)
+    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - TIME_EPS_S]
     span = win[-1]["t"] - win[0]["t"]; bad = None
-    moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
+    # Body coordinates come from single-precision metre poses. Compare displacement
+    # to the nearest micrometre so an exact 2 mm move survives that conversion.
+    moved = {p: round(max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"])
+                          for r in win), 3) for p in PARTS}
     for r in win:
-        on = [h for p in PARTS for hits, f in [robot_on(r, (p,))] if f > touch_N(p) for h in hits]; off = [k for k, (f, _) in PLACED.items() if not f(r)]
+        on = [p for p in PARTS if num(r, p + "_load_N") > touch_N(p)]; off = [k for k, (f, _) in PLACED.items() if not f(r)]
         if on or off or r.get("attached"):
             bad = {"t": r["t"], "contacts": on, "attached": r.get("attached"), "not_in_place": off}; break
-    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),
-                                      "window_s": round(span, 3), "moved_max_mm": round(max(moved.values()), 2), "first_violation": bad}
+    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - TIME_EPS_S and bad is None and max(moved.values()) <= TOL["still_mm"]),
+                                      "window_s": round(span, 5), "moved_max_mm": max(moved.values()), "first_violation": bad}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": set(parts) == set(PARTS) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),

@@ -1,14 +1,7 @@
 # Injection tray: drawer, vial, crimp cap and swab jar
 
-At a bench in a hospital's medication room (Isaac Sim), the robot lays out an injection tray, eight small jobs that depend
-on one another: the drug drawer, which has no handle, pulled open by the lip under its front; the one orange-capped vial
-taken from between its neighbours and slid in under a decapping fork; its crimped cap pulled off into the sharps bin; the
-flush lid of a steel jar lifted off, a swab roll fished from the bottom of the deep, narrow jar into the kidney dish, the
-lid put back; the open vial carried upright into the tray's ring, and the drawer pushed shut. The stock fingers fit none of
-these places: there is nothing to grip on the drawer or the lid, the gaps between the vials are narrower than a fingertip,
-the smooth cap slides out of them and the hand does not pass into the jar. The reference solution prints five tools: a
-drawer hook, thin vial fingers, a cap claw, a suction cup and long tweezers. Between scenes the places of everything, the
-vial to take, the label on the lid, the way the swab lies, and how hard the drawer sticks, the crimp holds and the glass
-can be squeezed change.
+At a medication-room bench, a Franka arm prepares an injection tray. An orange cap marks the vial among eight neighbours in a drawer. Its cap belongs in the sharps bin and the open vial belongs in the tray ring. A steel jar holds a cotton swab roll for the kidney dish. The drawer and jar must finish closed.
+
+The backing under the drawer lip, the binding on the swab and the strengths of the drawer catch, cap crimp and glass vary between scenes. The robot has cameras, a wrist force and torque sensor, and a tool printer.
 
 DIY ×5 · Hospital · One arm · Isaac Sim 5.1

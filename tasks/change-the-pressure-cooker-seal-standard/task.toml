@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/change-the-pressure-cooker-seal-standard"
-description = "Change the sealing ring of a pressure cooker's lid and push a dried pea out of its vent, with the sieve cap, the captive nut and the clamp plate off and on again; the stock fingers fit neither under the cap nor into the nut's collar, the ring's groove or the vent."
+description = "Service a pressure cooker lid with a crush-sensitive sieve cap, an eccentric vent with a one-way flap, a thin plate collar, a captive nut with variable thread engagement and a tear-sensitive sealing ring. Clear the wedged pea and reinstall the lid parts without bending the flap or safety valve."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 8                          # tool changes in the reference solution
 stages = ["sieve cap off", "pea in the drip tray", "clamp plate off", "worn ring in the bin", "new ring laid in", "new ring pressed flat", "clamp plate on, nut at its seat", "sieve cap clicked on", "done"]
-hidden_property = ["how hard the sieve cap clips on and off", "the nut's friction torque", "how hard the worn ring sticks", "how hard the new ring presses in", "how deep the pea sits and how hard it is wedged"]
+hidden_property = ["opening side of the one-way vent flap", "orientation of the eccentric vent bore beneath the sieve cap", "how hard the sieve cap clips on and off", "the nut's friction torque and engaged travel", "how hard the worn ring sticks", "how hard the new ring presses in", "how deep the pea sits and how hard it is wedged"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1900                        # simulated seconds per episode
 max_prints = 5                            # prints per episode: the reference needs five tools
