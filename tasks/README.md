@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 75 tasks
+## 76 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [set-up-the-infusion-stand](set-up-the-infusion-stand-standard/README.md) | Infusion set-up: bottle cap, spike, vent and clamp | hospital | ×5 | the pull that frees the cap disc (30-45 N); the pull that frees the spike's sleeve (8-15 N); how hard the stopper's rubber resists the spike (20-35 N); how long the spike in its sleeve is (20-26 mm); the push that unlatches the vent's lever (3-7 N); how hard the roller moves (8-16 N); the tube pinch point (4-20 mm before the red end) | Yunbei Zhang |
 | [slide-under-the-stage-clips](slide-under-the-stage-clips-standard/README.md) | Slide under the stage clips | lab | ×1 | how hard the stage clips press (their springy tips' stiffness, 2-5 N/mm) | Yunbei Zhang |
 | [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×6 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (0.6-1.3 N); thread hand and friction; bayonet travel, hand and button force; test depth, click force and stem clocking; one-time paint adhesion (30-45 N) | Yunbei Zhang |
+| [space-the-five-sliders](space-the-five-sliders-standard/README.md) | Space the five sliders | lab | ×2 | drag_Ns_m | Han0726-coder |
 | [stir-salad-in-deep-bowl](stir-salad-in-deep-bowl-standard/README.md) | Stir the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
 | [stockpot-into-the-sink](stockpot-into-the-sink-standard/README.md) | Stockpot into the sink | kitchen | ×1 | the full pot's mass (5.8-6.6 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [stockpot-onto-the-trivet](stockpot-onto-the-trivet-standard/README.md) | Stockpot onto the trivet | kitchen | ×1 | the full pot's mass, handles included (5.8-6.6 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
@@ -93,6 +94,6 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 61 |
-| Han0726-coder | 7 |
+| Han0726-coder | 8 |
 | Yuan Liu | 6 |
 | Cheng Wan | 1 |
