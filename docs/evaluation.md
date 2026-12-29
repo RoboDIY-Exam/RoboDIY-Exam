@@ -10,6 +10,7 @@ A task is accepted only with evidence that it can be solved with the tools it in
 | Check | Requirement |
 |---|---|
 | Reference solution | succeeds on the public scene twice, ending in the same state; on 10 more seeds of the contributor's, at least 6 succeed |
+| Difficulty | GPT-6.2 Astra and Claude Opus 5.5, five standard runs each on the public scene: at most two successes per model |
 | Second machine | the maintainers run the reference on the public scene on a machine with another CPU than the gate's: it succeeds there too |
 | Hidden scene | the maintainers draw the hidden seed and the reference succeeds there too (`robodiy hidden`); for a contributed task, for information only for now |
 | `nop` | doing nothing fails |

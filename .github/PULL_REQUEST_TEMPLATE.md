@@ -13,8 +13,9 @@ the same command with your package unpacked. -->
 
 ## Difficulty check
 
-<!-- GPT-6 Astra in the standard mode, five runs on the public scene (CONTRIBUTING step 6): paste the five lines of
-`robodiy report jobs/quick/*`. At most two of the five may succeed. -->
+<!-- GPT-6.2 Astra and Claude Opus 5.5 in the standard mode, five runs each on the public scene and the current platform
+(CONTRIBUTING step 6): paste all ten lines of `robodiy report jobs/quick/*`. Each model may succeed at most twice. If a
+model never succeeds: where does it fail, and why is that fair? -->
 
 ## Media
 
@@ -39,7 +40,8 @@ Sent on: <date>
 - [ ] Nothing in this pull request reveals the solution: no solution/, controls/ or episode records, and card.md does
       not describe the reference's steps (`robodiy lint` passes).
 - [ ] The scene uses only assets in the platform image; every modelled mechanism is declared.
-- [ ] GPT-6 Astra succeeded at most twice in five standard runs on the public scene (the difficulty check above).
+- [ ] GPT-6.2 Astra and Claude Opus 5.5 each succeeded at most twice in five standard runs on the public scene, and all
+      ten runs are listed above.
 - [ ] I ran the five official models in both modes on the public scene (`robodiy eval`) and committed `gate/models/`.
 - [ ] I emailed the package of this gate (`robodiy pack`) and kept no copy of it in a public place.
 - [ ] I agree to license the task under its [metadata] license.

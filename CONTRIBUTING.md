@@ -130,13 +130,18 @@ task with one tool is still welcome.
 
 6. **Run the official models (required).**
 
-   First the difficulty check: run GPT-6 Astra five times in the standard mode on your scene (about 45 minutes in
-   all). It may succeed at most twice. Three or more successes: the task is too easy;
-   make it harder, check it again (step 5), and repeat this check. Put the five results in your pull request.
+   First the difficulty check, with the two strongest models of the benchmark: run GPT-6.2 Astra and Claude Opus 5.5
+   five times each, in the standard mode, on your scene and on the current platform. **Each of them may succeed at most
+   twice in its five runs.** Three or more successes of one of them: the task is too easy; make it harder, check it
+   again (step 5), and repeat this check. Put all ten results in your pull request, also the ones that you do not
+   like; only a run that the platform broke may be repeated. If a model never succeeds, add two or three lines on where
+   it fails and why that is fair.
 
    ```bash
-   for i in 1 2 3 4 5; do robodiy run $T -m openai/gpt-6-astra --jobs-dir jobs/quick; done
-   robodiy report jobs/quick/*                    # at most two of the five may succeed
+   for m in openai/gpt-6.2-astra anthropic/claude-opus-5-5; do
+     for i in 1 2 3 4 5; do robodiy run $T -m $m --jobs-dir jobs/quick; done
+   done
+   robodiy report jobs/quick/*                    # at most two successes in five, for each model
    ```
 
    Then the ten official runs:

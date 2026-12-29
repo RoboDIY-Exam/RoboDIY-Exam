@@ -52,8 +52,9 @@ the gate ran on.
   task also has a plausible wrong-tool control: it is what shows that the task's premise holds.
 - **The private part**: `REFERENCE.md` describes the reference and the controls; the controls' predicates
   (`gate/trials/<control>/result.json`) fail for the reasons the card gives, not by accident (a control that only fails
-  because it dropped the part shows little). The difficulty check in the pull request: GPT-6 Astra succeeded at most twice
-  in its five standard runs on the public scene (three or more: too easy). Skim the official runs (`gate/models/`; a task without all ten is not merged): a task every
+  because it dropped the part shows little). The difficulty check in the pull request: GPT-6.2 Astra and Claude Opus 5.5
+  each succeeded at most twice in five standard runs on the public scene and the current platform (three or more: too
+  easy); all ten runs are listed, and where a model never succeeds the pull request says why that is fair. Skim the official runs (`gate/models/`; a task without all ten is not merged): a task every
   model solves quickly is too easy; a run that failed for a reason outside the task (the agent could not reach the
   robot) is a platform problem.
 
@@ -94,7 +95,7 @@ pick a seed. `RoboDIY-hidden` is the only copy of the seeds that matters; the ov
 ## 4. Merge and official runs
 
 Merge only when the pull request shows the reference succeeded on at least 6 of 10 more seeds, the difficulty check
-passed (GPT-6 Astra, five standard runs: at most two successes) and `gate/models/` holds all ten official runs. Merge, and merge the task's pull request on the media dataset (Hugging Face; its link is in the GitHub pull request;
+passed (GPT-6.2 Astra and Claude Opus 5.5, five standard runs each: at most two successes per model) and `gate/models/` holds all ten official runs. Merge, and merge the task's pull request on the media dataset (Hugging Face; its link is in the GitHub pull request;
 if it is still a draft, press Publish first: a draft cannot be merged). Commit the private part to `RoboDIY-hidden`
 (`references/<name>/`) and push. Then run `robodiy index` (it rewrites `tasks/README.md`: the list of tasks and how many
 each contributor has authored), and commit it.
