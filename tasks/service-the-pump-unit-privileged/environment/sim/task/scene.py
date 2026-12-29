@@ -12,18 +12,19 @@ touch is a real PhysX collider; the room, the hose, the cable and the pipe stubs
 
 Declared mechanisms (DECLARED_JOINTS, all under /World/Cell/Mech; true force limits, switched only by extra_state):
   * vent plug and cover screws: links of fixed-base articulations, a revolute joint with a Coulomb friction torque
-    (saturated damping drive) and a one-sided stop at the seat; each thread hand is hidden;
+    (saturated damping drive) and a stop at the seat. The screws also have independent hidden captive stops;
+    their drag falls once the shoe clears the cover. Each thread hand is hidden;
   * cover clamp: a fixed joint cover <-> world, released only while the vent plug is open >= 1 turn AND both cover screws
-    are backed out >= 2 turns; re-created when the cover is seated again and both screws are back within 30 deg of their seat;
+    are within 30 degrees of their respective captive stops; re-created when the cover is seated again and both screws are back within 30 deg of their seat;
   * guard cap and captive nut: a floating articulation (the cap the root link, the nut on a revolute joint with a Coulomb
     friction torque, hidden, and limits that let it turn only the loosening way, hidden). A fixed joint world -> cap
     stands for the thread: the hook disables it when the nut has turned two full turns the loosening way;
   * circlip: a floating articulation (the band the root, each lug on a spring slide of hidden stiffness); the groove is a
-    fixed joint world -> band, lowered to 0.3 N once both lugs have been spread 0.7 mm;
+    vertical slide, opened when both lugs spread 0.7 mm, disengaged after 0.4 mm of lift;
   * press fit of a pulley on the journal: a D6 joint world -> pulley, all axes free, with a velocity-0 drive along the
     shaft capped at the hidden force, and small ones against turning and rocking: it exists only while the pulley is within
     10 mm of its seat, for either pulley, either way;
-  * the old key's seat: a breakable D6 joint world -> key that resists only lifting (hidden force).
+  * the old key's seat: an axial friction drive, disengaged after 0.6 mm of lift (hidden force).
 The downward load that a tool puts on the new pulley outside its hub is measured (hub_out_impulse_Ns), not simulated.
 """
 import math
@@ -43,7 +44,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 FOOTER = ("Tool change and 3D print = assumed black-box service · vent plug, screws, cover clamp, nut, circlip, press fits, key seat "
           "= declared joints (forces and thread hands hidden) · load outside the pulley's hub measured")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 8 prints). Hidden: four thread hands, the label spot, the groove depth, every torque and force."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 8 prints). Hidden: thread hands, screw backstops, casting registers, lifting lands, label spot, groove depth and running loads."
 BENCH_Z = 0.80
 
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -65,7 +66,7 @@ KEYSEAT_J, FIT_J = ROOT + "/Mech/KeySeat", ROOT + "/Mech/PressFit"
 DECLARED_JOINTS = [ROOT + "/Mech/"]
 HDRI = S.SKIES + "/Indoor/old_bus_depot_4k.hdr"
 FAST_CONTACTS = True                          # gaskets in grooves give many shape pairs per step
-FRICTION_ANCHORS = True                       # on_contact needs the friction impulses
+FRICTION_ANCHORS = False                      # same normal impulses as the platform contact-pair N
 IK_SMOOTH = True
 PHYS_DT = 1.0 / 240.0
 
@@ -84,7 +85,9 @@ NOTCH_R0, NOTCH_R1, NOTCH_HALF_DEG, NOTCH_EXTRA = 0.0255, 0.036, 5.0, 0.0032
 CH = 0.0005                           # 45 deg chamfer on both groove edges
 LABEL_SPOTS = {"centre": (0.0, 0.0), "east": (0.024, 0.0), "west": (-0.024, 0.0)}   # label centre in the cover frame
 LABEL_SIZE = (0.014, 0.040)           # paper strip (x, y): crosses the rim of any Ø30 cup put over it, misses the other two spots
-LOOSE_DEG, TIGHT_DEG = 720.0, 30.0
+SCREW_TRAVELS = (420., 540., 660.)
+SCREW_CLEAR_DEG, TIGHT_DEG = 30., 30.
+SLOT_FLANK_N = 320.
 # ---- vent plug in a deep pocket (the recessed-hex-bolt geometry), on a boss cast onto the valve body at local +x
 VMECH = ROOT + "/Mech/Vent"
 VENT_LOCAL = (0.115, 0.0)             # boss / pocket axis in the valve frame
@@ -121,9 +124,14 @@ RING_RI, RING_RI_COL, RING_RO = 0.0100, 0.0108, 0.0126
 BAND_A = 28.0
 SHAFT_UP = 0.005                              # the journal's end above the ring's top
 LUG_C, LUG_SZ, HOLE = (0.0130, 0.0030), (0.0050, 0.0050), 0.0020
-TRAVEL, PRELOAD, FREE_AT = 0.0015, 0.0005, 0.0007
+TRAVEL, PRELOAD, FREE_AT = 0.0035, 0.0005, 0.0007
 RING_MASS, LUG_MASS = 0.050, 0.020
-LOOSE_BREAK_N = 0.3
+LIP_LIMIT_N = 90.0
+LUG_LIMIT_MM = 2.25
+KEY_LIMIT_N = 24.0
+CAP_SKIN_N, KEY_CHEEK_N = 5.0, 12.0
+CAP_BACKED_DEG = 15.0
+FLANGE_ROOT, FLANGE_LIMIT_N, WEB_HALF_DEG = .028, 18., 22.5
 JOURNAL_TOP = PUL_H + 0.00005 + RING_T + SHAFT_UP
 # ---- the guard cap and its captive nut (heights above the cap's underside, which stands on the pulley's top face)
 CAP_R, CAP_H = 0.0240, 0.047
@@ -169,7 +177,7 @@ def valve_spec(seed):
                   "groove": {"r_in": GR_RI, "r_out": GR_RO, "depth": gd, "floor_z": z_top - RECESS_D - gd,
                              "notch": {"r0": NOTCH_R0, "r1": NOTCH_R1, "half_deg": NOTCH_HALF_DEG, "extra_depth": NOTCH_EXTRA, "angle_deg": 0.0}}},
         "screws": {"r": SCREW_R, "angles_deg": [90.0, 270.0], "head_r": HEAD_R, "head_h": HEAD_H, "slot_width": SLOT_W, "slot_depth": SLOT_D,
-                   "slot_yaw_deg": [j(90.0), j(90.0)], "friction_torque_Nm": float(rng.uniform(0.35, 0.60)), "loosen_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG},
+                   "slot_yaw_deg": [j(90.0), j(90.0)], "friction_torque_Nm": float(rng.uniform(0.35, 0.60)), "backstop_deg": np.random.default_rng(17200 + seed).choice(SCREW_TRAVELS, 2).tolist(), "tight_deg": TIGHT_DEG},
         "cover": {"r": COVER_R, "t": COVER_T, "slot_half_deg": SLOT_HALF_DEG, "mass": 0.40, "mu": 0.35,
                   "label": {"spot": lab, "xy_local": list(LABEL_SPOTS[lab]), "size": list(LABEL_SIZE)}},
         "gasket": {"r_in": G_RI, "r_out": G_RO, "t": G_T, "mass": 0.006, "mu": 0.9},
@@ -191,7 +199,7 @@ def valve_spec(seed):
                     "thread_hand": "left" if vr.random() < 0.5 else "right",
                     "open_deg": VENT_OPEN_DEG, "tight_deg": VENT_TIGHT_DEG}
     spec["clear_top_z"] = max(z_top + 0.05, rim + 0.005)
-    spec["hidden"] = ["cover.label.spot", "valve.groove.depth", "screws.friction_torque_Nm", "screws.thread_hand", "vent.thread_hand", "vent.thread_friction_torque_Nm"]
+    spec["hidden"] = ["cover.label.spot", "valve.groove.depth", "screws.friction_torque_Nm", "screws.thread_hand", "screws.backstop_deg", "vent.thread_hand", "vent.thread_friction_torque_Nm"]
     return spec
 
 
@@ -213,25 +221,31 @@ def shaft_spec(seed):
     spread_n = float(rng.uniform(18.0, 30.0))
     pull_off, press_on = float(rng.uniform(50.0, 75.0)), float(rng.uniform(50.0, 80.0))
     key_n = float(rng.uniform(2.0, 4.0))
+    # The pulleys are a matched broaching batch. The foundry register on each
+    # has the same signed offset from its keyway, independent of its paint.
+    plug = int(rng.choice([-30, 90, 30]))
+    web = int(np.random.default_rng(96102 + seed).choice([-60, 0, 60]))
     dx, dy = _turned(key_deg, KEY_R, 0.0)
     return {
         "clear_top_z": round(SEAT_Z + PUL_H + CAP_H + 0.04, 5),
         "shaft": {"center_xy": r5([sx, sy]), "seat_z": SEAT_Z, "journal_r": JOURNAL_R, "journal_top_z": round(SEAT_Z + JOURNAL_TOP, 5),
                   "stud_r": STUD_R, "stud_top_z": round(SEAT_Z + STUD_TOP, 5), "key_deg": round(key_deg, 3)},
         "pocket": {"center_xy": r5([sx + dx, sy + dy]), "yaw_deg": round(key_deg, 3), "size": list(POCKET), "floor_z": round(SEAT_Z - POCKET[2], 5)},
-        "cap": {"r": CAP_R, "h": CAP_H, "mass": CAP_MASS, "bottom_z": round(SEAT_Z + PUL_H + 0.0001, 5), "well_r": WELL_R},
+        "cap": {"r": CAP_R, "h": CAP_H, "mass": CAP_MASS, "bottom_z": round(SEAT_Z + PUL_H + 0.0001, 5), "well_r": WELL_R,
+                "land_axis_deg": int(np.random.default_rng(95000 + seed).choice([30, 90, 150]))},
         "nut": {"af": NUT_AF, "h": NUT_H, "rest_deg": round(nut_rest, 3), "loosen_sign": sign, "friction_torque_Nm": round(torque, 4)},
         "ring": {"center_xy": r5([sx, sy]), "bottom_z": round(SEAT_Z + PUL_H + 0.00005, 6), "lug_dir_deg": round(lug_dir, 3),
                  "spread_N": round(spread_n, 3), "stiffness_N_per_m": round(spread_n / (FREE_AT + PRELOAD), 1)},
         "pulley": {"r": PUL_R, "h": PUL_H, "rim_z0": RIM_Z0, "bore_r": BORE_R, "mass": PUL_MASS, "hub_r": HUB_R,
-                   "pull_off_N": round(pull_off, 3), "press_on_N": round(press_on, 3)},
-        "new_pulley": {"center_xy": r5([nx, ny]), "yaw_deg": round(nyaw, 3)},
+                   "web_deg": web, "pull_off_N": round(pull_off, 3), "press_on_N": round(press_on, 3)},
+        "new_pulley": {"center_xy": r5([nx, ny]), "yaw_deg": round(nyaw, 3),
+                       "register_deg": plug, "index_deg": plug - web},
         "key": {"size": list(KEY), "mass": KEY_MASS, "seat_N": round(key_n, 3)},
         "rack": {"center_xy": r5([kx, ky]), "yaw_deg": round(kyaw, 3), "floor_z": round(BENCH_Z + RACK[2] - POCKET[2], 5), "top_z": round(BENCH_Z + RACK[2], 5)},
         "parts_tray": {"center_xy": r5([tx, ty]), "inner": list(TRAY_IN), "floor_z": round(BENCH_Z + TRAY_FLOOR, 5), "rim_z": round(BENCH_Z + TRAY_H, 5)},
         "mat": {"center_xy": r5([mx, my]), "size": list(MAT), "top_z": round(BENCH_Z + MAT[2], 5)},
         "hidden": ["nut.loosen_sign", "nut.friction_torque_Nm", "ring.spread_N / ring.stiffness_N_per_m", "pulley.pull_off_N",
-                   "pulley.press_on_N", "key.seat_N"],
+                   "pulley.press_on_N", "key.seat_N", "pulley.web_deg", "new_pulley.register_deg", "new_pulley.index_deg", "cap.land_axis_deg"],
     }
 
 
@@ -263,8 +277,8 @@ def build_scene(A, spec, backdrop=True):
     add_cap(A, spec)
     add_circlip(A, spec)
     sx, sy = spec["shaft"]["center_xy"]; kd = spec["shaft"]["key_deg"]; px, py = spec["pocket"]["center_xy"]; n = spec["new_pulley"]; r = spec["rack"]
-    add_pulley(A, "old_pulley", (sx, sy, SEAT_Z + 0.0001), kd, worn=True)
-    add_pulley(A, "new_pulley", (n["center_xy"][0], n["center_xy"][1], BENCH_Z + 0.0002), n["yaw_deg"], worn=False)
+    add_pulley(A, "old_pulley", (sx, sy, SEAT_Z + 0.0001), kd, worn=True, register=spec["pulley"]["web_deg"])
+    add_pulley(A, "new_pulley", (n["center_xy"][0], n["center_xy"][1], BENCH_Z + 0.0002), n["yaw_deg"], worn=False, index=n["index_deg"], register=n["register_deg"])
     add_key(A, "old_key", (px, py, spec["pocket"]["floor_z"] + 0.0001), kd, worn=True)
     add_key(A, "new_key", (r["center_xy"][0], r["center_xy"][1], r["floor_z"] + 0.0001), r["yaw_deg"], worn=False)
     return info
@@ -476,15 +490,13 @@ def _art_root(A, path, iters=32):
     pa.CreateSolverPositionIterationCountAttr(iters); pa.CreateSolverVelocityIterationCountAttr(4)
 
 
-def _world_joint(stage, kind, path, part, pos, quat, brk=None, brk_t=None, in_art=False):
+def _world_joint(stage, kind, path, part, pos, quat, in_art=False):
     """A joint world -> part at the part's pose pos, quat (Gf.Quatf)."""
     k = kind.Define(stage, path)
     k.CreateBody1Rel().SetTargets([Sdf.Path(PARTS[part])])
     k.CreateLocalPos0Attr(Gf.Vec3f(*map(float, pos))); k.CreateLocalRot0Attr(quat)
     k.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0)); k.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
     PhysxSchema.PhysxJointAPI.Apply(k.GetPrim())
-    if brk is not None:
-        k.CreateBreakForceAttr(float(brk)); k.CreateBreakTorqueAttr(float(brk_t))
     k.CreateExcludeFromArticulationAttr(bool(in_art)); k.CreateJointEnabledAttr(True)
     return k
 
@@ -662,10 +674,10 @@ def add_valve(A, spec):
 
 
 def add_screws(A, spec):
-    """Two socket-head screws, each the link of a fixed-base articulation: revolute joint (z), angular drive with
+    """Two captive slotted brass screws, each the link of a fixed-base articulation: revolute joint (z), angular drive with
     stiffness 0, damping, max torque = friction torque (Coulomb friction), one-sided stop at the seat (tightening)."""
     st = A.stage; sc = spec["screws"]; v = spec["valve"]; zt = v["top_z"]
-    steel = A.mat("ScrewBlack", (.06, .06, .07), .35, .8)
+    brass = A.mat("ScrewBrass", (.62, .40, .15), .35, .8)
     pm = A.pmat("screw_steel", .35, .30)
     out = []
     for k in range(2):
@@ -692,8 +704,10 @@ def add_screws(A, spec):
         fl = A.hull(PL + "/Col/Floor", [[x, y, z] for x, y in _poly(HEAD_R, 24) for z in (-HEAD_H, -SLOT_D)], None)
         A.make_collider(fl, pm, .0003); UsdGeom.Imageable(fl).MakeInvisible()
         # visual: cheese head with a dark slot
-        A.prism(PL + "/Vis", (0, 0, -HEAD_H / 2), HEAD_R, HEAD_H, steel, 36)
+        A.prism(PL + "/Vis", (0, 0, -HEAD_H / 2), HEAD_R, HEAD_H, brass, 36)
         A.box(PL + "/VisSlot", (0, 0, -SLOT_D / 2 + 0.0001), (SLOT_W, 2 * HEAD_R - 0.0002, SLOT_D), A.mat("SlotDark", (.02, .02, .02), .7), .00005)
+        burr = A.box(PL + "/RolledEdge", (w2, .002, .00016), (.00065, .0035, .0005), brass, .00012)
+        UsdGeom.Imageable(burr).MakeInvisible()
         PhysxSchema.PhysxRigidBodyAPI.Apply(st.GetPrimAtPath(PL)).CreateEnableSpeculativeCCDAttr(True)
         jt = UsdPhysics.RevoluteJoint.Define(st, PM + "/Thread")
         jt.CreateBody0Rel().SetTargets([base]); jt.CreateBody1Rel().SetTargets([PL])
@@ -702,14 +716,15 @@ def add_screws(A, spec):
         jt.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, float(HEAD_H + 0.004))); jt.CreateLocalRot0Attr().Set(Gf.Quatf(float(qh.GetReal()), *map(float, qh.GetImaginary())))
         jt.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); jt.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
         jt.CreateCollisionEnabledAttr(False)
-        lo, hi = (-0.3, 7200.0) if sc["thread_hand"][k] == "right" else (-7200.0, 0.3)
+        travel = sc["backstop_deg"][k]
+        lo, hi = (-0.3, travel) if sc["thread_hand"][k] == "right" else (-travel, 0.3)
         jt.CreateLowerLimitAttr(float(lo)); jt.CreateUpperLimitAttr(float(hi))   # seated: no turning in the tightening direction
         drv = UsdPhysics.DriveAPI.Apply(jt.GetPrim(), "angular")
         drv.CreateTypeAttr("force"); drv.CreateStiffnessAttr(0.0); drv.CreateDampingAttr(20.0)
         drv.CreateMaxForceAttr(float(sc["friction_torque_Nm"])); drv.CreateTargetVelocityAttr(0.0)
         PhysxSchema.PhysxJointAPI.Apply(jt.GetPrim()).CreateMaxJointVelocityAttr(720.0)
         # visual shank stub below the cover slot
-        A.prism(PM + "/ShankVis", (sx, sy, z_bot - 0.004), 0.0025, 0.008, steel, 16)
+        A.prism(PM + "/ShankVis", (sx, sy, z_bot - 0.004), 0.0025, 0.008, brass, 16)
         out.append(PL)
     return out
 
@@ -821,8 +836,11 @@ def add_vent(A, spec):
     def in_slot(adeg):
         d = (adeg - slot_c + 180.0) % 360.0 - 180.0
         return abs(d) < vt["slot_half_deg"]
-    S.ring_colliders(A, P + "/Boss/Wall", (0, 0), VENT_POCKET_R, VENT_BOSS_R, zf, zt, pm, n=n, skip=in_slot, visual_mat=body)
-    S.ring_colliders(A, P + "/Boss/WallAboveSlot", (0, 0), VENT_POCKET_R, VENT_BOSS_R, slot_top, zt, pm, n=n, skip=lambda a: not in_slot(a), visual_mat=body)
+    S.ring_colliders(A, P + "/Boss/Wall", (0, 0), VENT_POCKET_R, VENT_BOSS_R, zf, zt - .0012, pm, n=n, skip=in_slot, visual_mat=body)
+    S.ring_colliders(A, P + "/Boss/WallAboveSlot", (0, 0), VENT_POCKET_R, VENT_BOSS_R, slot_top, zt - .0012, pm, n=n, skip=lambda a: not in_slot(a), visual_mat=body)
+    lip = A.mat("InspectionLip", (.63, .45, .25), .45, .6)
+    S.ring_colliders(A, P + "/Lip", (ax, ay), VENT_POCKET_R, VENT_BOSS_R,
+                     zt - .0012, zt, pm, n=n, visual_mat=lip)
     pts, faces = [], []
     for k in range(n):
         a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
@@ -830,6 +848,10 @@ def add_vent(A, spec):
              [VENT_BOSS_R * math.cos(a1), VENT_BOSS_R * math.sin(a1)], [VENT_POCKET_R * math.cos(a1), VENT_POCKET_R * math.sin(a1)])
         i = len(pts); pts += [[x, y, zt + 0.0003] for x, y in q]; faces.append([i, i + 1, i + 2, i + 3])
     A.mesh(P + "/Boss/RimFace", pts, faces, mach, 0.05)
+    # The crease becomes visible when the rolled lip buckles.
+    fold = A.box(P + "/Crease", (ax + .019, ay, zt + .00045), (.010, .0008, .00025),
+                 A.mat("LipCrease", (.12, .08, .04), .8), .00006)
+    UsdGeom.Imageable(fold).MakeInvisible()
     _polyprism(A, P + "/Boss/Floor", [[0.0139 * math.cos(2 * math.pi * k / 32), 0.0139 * math.sin(2 * math.pi * k / 32)] for k in range(32)], zf - 0.003, zf,
                A.mat("PocketDark", (.10, .11, .11), .7, .2), pm)
     wr = vt["washer_d_m"] / 2
@@ -928,7 +950,7 @@ def add_beside(A, spec):
     _pocket_block(A, R + "/Top", RACK[0] / 2, RACK[1] / 2, 0.0, zp, RACK[2], wood, pm)
 
 
-def add_pulley(A, name, xyz, yaw_deg, worn):
+def add_pulley(A, name, xyz, yaw_deg, worn, index=0, register=0):
     """A flat-belt pulley: a rim, a hub boss under it, a bore, a slot for the key across the boss's underside at its +x, a
     white line on its top and rim above the slot. Colliders: rings of convex sectors and two fillers beside the slot."""
     P = PARTS[name]
@@ -939,20 +961,52 @@ def add_pulley(A, name, xyz, yaw_deg, worn):
     rb.CreateMaxDepenetrationVelocityAttr(0.1); rb.CreateMaxContactImpulseAttr(MAX_CONTACT_N * PHYS_DT)     # that fight: bound them
     look = A.mat("PulleyWorn", (.34, .28, .23), .65, .6) if worn else A.mat("PulleyNew", (.74, .75, .77), .25, .95)
     pm = A.pmat("pulley_oiled", .20, .16, "min")
-    _wide_sectors(A, P + "/ColRim", BORE_R, PUL_R, RIM_Z0, PUL_H, 0.0, 360.0, 8, pm)
+    if worn:
+        # Belt guide flanges frame the narrower belt track. Cast webs on
+        # the underside carry the extraction load directly into the boss.
+        # Keep a continuous full-height hub under the circlip. A stack
+        # of shallow convex hulls there produces spurious axial contact.
+        _wide_sectors(A, P + "/ColTrack", BORE_R, FLANGE_ROOT, RIM_Z0, PUL_H, 0., 360., 8, pm)
+        _tube(A, P + "/Track", FLANGE_ROOT, BORE_R, RIM_Z0, PUL_H, look, n=72)
+        for label, lo, hi in (("LowerLip", RIM_Z0, RIM_Z0 + .0007), ("UpperLip", PUL_H - .002, PUL_H)):
+            _wide_sectors(A, P + "/Col" + label, FLANGE_ROOT - .001, PUL_R, lo, hi, 0., 360., 16, pm)
+            _tube(A, P + "/" + label, PUL_R, FLANGE_ROOT, lo, hi, look, n=72)
+        for side in (0, 180):
+            a = register + side
+            # The shoes stop short of the edge and cannot be seen from above.
+            _wide_sectors(A, P + f"/ColWeb{side}", BOSS_R - .0005, PUL_R - .0005,
+                          RIM_Z0 - .003, RIM_Z0, a - WEB_HALF_DEG, a + WEB_HALF_DEG, 2, pm)
+            _arc(A, P + f"/Web{side}", BOSS_R - .0005, PUL_R - .0005,
+                 RIM_Z0 - .003, RIM_Z0, a - WEB_HALF_DEG, a + WEB_HALF_DEG, look)
+        crack = A.box(P + "/Fracture", (FLANGE_ROOT + .002, 0, RIM_Z0 + .00072),
+                      (.004, .0006, .00015), A.mat("FractureShadow", (.09, .06, .04), .8), .00004)
+        UsdGeom.Imageable(crack).MakeInvisible()
+    else:
+        _wide_sectors(A, P + "/ColRim", BORE_R, PUL_R, RIM_Z0, PUL_H, 0., 360., 8, pm)
+        _tube(A, P + "/Rim", PUL_R, BORE_R, RIM_Z0, PUL_H, look, n=72)
     _wide_sectors(A, P + "/ColBoss", BORE_R, BOSS_R, KEYSLOT_D, RIM_Z0, 0.0, 360.0, 12, pm)
     a0, w = 30.0, KEYSLOT_W / 2
-    _wide_sectors(A, P + "/ColFoot", BORE_R, BOSS_R, 0.0, KEYSLOT_D, a0, 360.0 - a0, 10, pm)
+    B = P + "/Keyway"
+    A.xform(B, rz=index)
+    _wide_sectors(A, B + "/ColFoot", BORE_R, BOSS_R, 0.0, KEYSLOT_D, a0, 360.0 - a0, 10, pm)
     c, s = math.cos(math.radians(a0)), math.sin(math.radians(a0)); ri, ro = BORE_R / math.cos(math.radians(7.5)), BOSS_R
     for nm_, g in (("P", 1.0), ("M", -1.0)):
         poly = [(math.sqrt(ri ** 2 - w ** 2), w), (math.sqrt(ro ** 2 - w ** 2), w), (ro * math.cos(math.radians(19)), ro * math.sin(math.radians(19))),
                 (ro * c, ro * s), (ri * c, ri * s)]
         pts = [[x, g * y, z] for x, y in poly for z in (0.0, KEYSLOT_D)]
-        _hull(A, P + "/ColSlot" + nm_, pts, pm=pm); _hull(A, P + "/SlotSide" + nm_, pts, look)
-    _tube(A, P + "/Rim", PUL_R, BORE_R, RIM_Z0, PUL_H, look, n=72)
+        _hull(A, B + "/ColSlot" + nm_, pts, pm=pm); _hull(A, B + "/SlotSide" + nm_, pts, look)
     _tube(A, P + "/Boss", BOSS_R, BORE_R, KEYSLOT_D, RIM_Z0, look)
-    _arc(A, P + "/Foot", BORE_R, BOSS_R, 0.0, KEYSLOT_D, a0, 360.0 - a0, look)
+    _arc(A, B + "/Foot", BORE_R, BOSS_R, 0.0, KEYSLOT_D, a0, 360.0 - a0, look)
     _tube(A, P + "/HubFace", HUB_R, HUB_R - 0.0006, PUL_H - 0.0001, PUL_H + 0.0001, A.mat("HubLine", (.10, .10, .11), .5))
+    if not worn:
+        pin = A.mat("IndexPins", (.83, .48, .10), .4, .7)
+        for i, angle in enumerate((-30, 30, 90)):
+            x, y = _turned(angle, .0255, 0)
+            h = .0035 if angle == register else .00015
+            A.prism(P + f"/Index{i}", (x, y, PUL_H + h/2), .003, h, pin, 20)
+            if angle == register:
+                pts = [(x + u, y + v, PUL_H + z) for u, v, z in _cyl(.003, 0, h, 20)]
+                _hull(A, P + "/IndexPinCol", pts, pm=pm)
     white = A.mat("PaintWhite", (.93, .93, .90), .6)
     A.box(P + "/MarkTop", (0.0255, 0, PUL_H), (0.0120, 0.0020, 0.0002), white, .00005)
     A.box(P + "/MarkRim", (PUL_R, 0, (RIM_Z0 + PUL_H) / 2), (0.0004, 0.0020, PUL_H - RIM_Z0 - 0.001), white, .00005)
@@ -966,6 +1020,16 @@ def add_key(A, name, xyz, yaw_deg, worn):
     hx, hy, h = KEY[0] / 2, KEY[1] / 2, KEY[2]; c = 0.0005
     pts = [[u * (hx - d), v * (hy - d), z] for u in (-1, 1) for v in (-1, 1) for d, z in ((c, 0.0), (0.0, c), (0.0, h - c / 2), (c / 2, h))]
     look = A.mat("KeyWorn", (.30, .22, .16), .6, .7) if worn else A.mat("KeyBright", (.80, .81, .82), .2, .95)
+    if not worn:
+        # Spring tongue on the end of the key. The collision envelope includes its tip.
+        A.box(K + "/Tongue", (0., 0., h), (.003, .0012, .00025),
+              A.mat("KeySpringBrass", (.79, .52, .20), .35, .75), .00005)
+        cheeks = K + "/SpringCheeks"
+        A.xform(cheeks)
+        for side in (-1, 1):
+            A.box(cheeks + ("/Left" if side < 0 else "/Right"),
+                  (0, side * hy, h - .0018), (.006, .00016, .0035),
+                  A.mat("KeySpringBrass", (.79, .52, .20), .35, .75), .00006)
     _hull(A, K + "/Body", pts, look)
     _hull(A, K + "/Col", pts, pm=A.pmat("key_steel", .45, .40, "min"))
 
@@ -983,6 +1047,21 @@ def add_cap(A, spec):
     for nm_, ri, za, zb in (("Skirt", CAV_R, 0.0, z1), ("Web", WEB_HOLE, z1, z2), ("Well", WELL_R, z2, CAP_H)):
         _sectors(A, C + "/Col" + nm_, ri, CAP_R, za, zb, 0.0, 360.0, 24, pm)
         _tube(A, C + "/" + nm_, CAP_R, ri, za, zb, alu, n=64)
+    # A drawn outer skin encloses the socket well. A diametral pair of internal
+    # webs backs two proud lifting lands. The well's running bore stays clear.
+    frame = C + "/LiftLands"
+    A.xform(frame, rz=spec["cap"]["land_axis_deg"])
+    land = A.mat("LiftLand", (.12, .46, .64), .35, .7)
+    for side, name in ((1, "A"), (-1, "B")):
+        cx = side * .0248
+        pts = box_pts((cx - .0022, -.005, z2 + .003), (cx + .0022, .005, CAP_H))
+        _hull(A, frame + "/Pad" + name, pts, land)
+        _hull(A, frame + "/Contact" + name, pts, pm=pm)
+    # A fixed datum on the top distinguishes cap yaw from the hidden land axis.
+    A.box(C + "/Datum", (0, .017, CAP_H), (.0012, .007, .00015), zinc, .00005)
+    crease = A.box(frame + "/Fold", (0, CAP_R, CAP_H - .012), (.0015, .0007, .019),
+                   A.mat("FoldShadow", (.12, .12, .13), .65), .0001)
+    UsdGeom.Imageable(crease).MakeInvisible()
     _tube(A, C + "/Washer", 0.0080, WEB_HOLE, z2, z2 + WASHER_T, zinc)
     N = PARTS["nut"]; np_ = S._rigid(A, N, (sx, sy, z0 + NUT_Z), n["rest_deg"], NUT_MASS)
     UsdPhysics.MassAPI(np_).CreateDiagonalInertiaAttr(Gf.Vec3f(2e-6, 2e-6, 2e-6))
@@ -1039,11 +1118,21 @@ def post_build(H, spec):
     """The declared world joints as the scene starts: the cap's thread, the circlip's groove, the old key's seat and the old
     pulley's press fit (see the module's docstring; extra_state changes them)."""
     st = H["stage"]; sh = spec["shaft"]; sx, sy = sh["center_xy"]; p = spec["pocket"]; r = spec["ring"]
-    k = _world_joint(st, UsdPhysics.FixedJoint, THREAD_J, "cap", (sx, sy, spec["cap"]["bottom_z"]), Gf.Quatf(1, 0, 0, 0), 1e6, 1e6, True)
+    k = _world_joint(st, UsdPhysics.FixedJoint, THREAD_J, "cap", (sx, sy, spec["cap"]["bottom_z"]), Gf.Quatf(1, 0, 0, 0), in_art=True)
     k.CreateCollisionEnabledAttr(True)
-    _world_joint(st, UsdPhysics.FixedJoint, GROOVE_J, "ring", (sx, sy, r["bottom_z"]), _q(r["lug_dir_deg"]), 1e6, 1e6, True).CreateCollisionEnabledAttr(False)
-    k = _world_joint(st, UsdPhysics.Joint, KEYSEAT_J, "old_key", (*p["center_xy"], p["floor_z"]), _q(p["yaw_deg"]), spec["key"]["seat_N"], 1e4)
-    la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ"); la.CreateLowAttr(-0.001); la.CreateHighAttr(0.0002); k.CreateCollisionEnabledAttr(True)
+    groove = _world_joint(st, UsdPhysics.PrismaticJoint, GROOVE_J, "ring", (sx, sy, r["bottom_z"]),
+                          _q(r["lug_dir_deg"]), in_art=True)
+    groove.CreateAxisAttr("Z")
+    groove.CreateLowerLimitAttr(0.0)
+    groove.CreateUpperLimitAttr(0.0)
+    groove.CreateCollisionEnabledAttr(False)
+    k = _world_joint(st, UsdPhysics.Joint, KEYSEAT_J, "old_key", (*p["center_xy"], p["floor_z"]), _q(p["yaw_deg"]))
+    k.CreateCollisionEnabledAttr(True)
+    drive = UsdPhysics.DriveAPI.Apply(k.GetPrim(), "transZ")
+    drive.CreateDampingAttr(1e5)
+    drive.CreateStiffnessAttr(0.0)
+    drive.CreateTargetVelocityAttr(0.0)
+    drive.CreateMaxForceAttr(float(spec["key"]["seat_N"]))
     _press_fit(st, FIT_J + "_old_pulley_0", "old_pulley", (sx, sy, SEAT_Z + 0.0001), _q(sh["key_deg"]), spec["pulley"]["pull_off_N"])
     return {"joints": [THREAD_J, GROOVE_J, KEYSEAT_J, FIT_J + "_old_pulley_0"]}
 
@@ -1065,7 +1154,7 @@ def _valve_state(env):
         vh = SingleRigidPrim(prim_path=VMECH + "/Plug", name="vent_plug"); vh.initialize()
         vy0 = _qyaw(np.asarray(vh.get_world_pose()[1], float))
         st = env._valve = {"heads": heads, "prev": y0, "acc": [0.0, 0.0], "max": [0.0, 0.0], "clamp": True, "clamp_path": CLAMP, "n_clamp": 0, "released_once": False,
-                         "vent": vh, "vprev": vy0, "vacc": 0.0, "vmax": 0.0}
+                         "clear": [False, False], "vent": vh, "vprev": vy0, "vacc": 0.0, "vmax": 0.0}
     return st
 
 
@@ -1080,7 +1169,7 @@ def vent_angle(env):
 
 
 def screw_angles(env):
-    """Loosening progress per screw (deg, hand-aware: >= 720 = backed out, <= 30 = at the seat). st["acc"] keeps the
+    """Loosening progress per screw (degrees from its seat, in its own loosening direction). st["acc"] keeps the
     raw head rotation (counter-clockwise from above positive), which is what observe() reports."""
     st = _valve_state(env)
     for k, h in enumerate(st["heads"]):
@@ -1103,14 +1192,22 @@ def cover_seated(env, tol_mm=0.4, tol_deg=5.0):
 
 
 def valve_row(env):
-    """30 Hz: screw angles; declared clamp release (both screws loosened >= 720 deg) / re-engage (cover seated and both
-    screws back within 30 deg of their seat)."""
+    """30 Hz: release when the vent is open and both shoes clear the cover. Re-engage with the cover seated and both
+    screws back within 30 deg of their seat."""
     st = _valve_state(env); acc = screw_angles(env); va = vent_angle(env)
-    if st["clamp"] and all(a >= LOOSE_DEG for a in acc) and va >= VENT_OPEN_DEG:
+    for k, (angle, stop) in enumerate(zip(acc, env.spec["screws"]["backstop_deg"])):
+        clear = angle >= stop - SCREW_CLEAR_DEG
+        if clear != st["clear"][k]:
+            # After the clamping shoe clears the cover, only captive-thread drag remains.
+            thread = env.stage.GetPrimAtPath(ROOT + f"/Mech/Screw{k}/Thread")
+            drive = UsdPhysics.DriveAPI(thread, "angular")
+            drive.GetMaxForceAttr().Set(.045 if clear else env.spec["screws"]["friction_torque_Nm"])
+            st["clear"][k] = clear
+    if st["clamp"] and all(st["clear"]) and va >= VENT_OPEN_DEG:
         UsdPhysics.Joint(env.stage.GetPrimAtPath(st["clamp_path"])).CreateJointEnabledAttr().Set(False)
         st["clamp"] = False; st["released_once"] = True
         env.event("cover_clamp_released", screws_deg=[round(a, 1) for a in acc], vent_deg=round(va, 1),
-                  label="declared: vent plug open (>= 1 turn: line vacuum vented) and both screws backed out (>= 2 turns)")
+                  label="declared: vent plug open (>= 1 turn: line vacuum vented) and both captive screws clear of their cover slots")
     elif (not st["clamp"]) and st["released_once"] and all(a <= TIGHT_DEG for a in acc):
         ok, d = cover_seated(env)
         if ok:
@@ -1142,18 +1239,101 @@ def _yaw(R):
 
 
 def on_contact_wants(n0, n1):
-    return "new_pulley" in (n0, n1) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    return any(n in ("cap", "new_key", "new_pulley", "old_pulley", "screw0", "screw1") for n in (n0, n1)) and any(
+        n.startswith(("tool:", "robot:")) for n in (n0, n1))
+
+
+def grip_contact(env, name, robot, points):
+    """Accumulate a material-frame impulse vector for each contacting body and side.
+    Opposed faces are kept separate, even when both jaws share a tool name."""
+    state = env.part_state(name)
+    p = np.asarray(state["pos"])
+    R = _R(state["quat_wxyz"])
+    if name == "cap":
+        angle = math.radians(env.spec["cap"]["land_axis_deg"])
+        axis = np.array([math.cos(angle), math.sin(angle)])
+    totals = getattr(env, "_grip_impulses", None)
+    if totals is None:
+        totals = env._grip_impulses = {}
+    selected = {}
+    for xyz, impulse in points:
+        x, y, z = R.T @ (np.asarray(xyz) - p)
+        if name == "cap":
+            r = math.hypot(x, y)
+            if z <= CAV_H + WEB_T or r < CAP_R - .001:
+                continue
+            normal = np.array([x/r, y/r])
+            if abs(normal @ axis) >= math.cos(math.radians(CAP_BACKED_DEG)):
+                continue
+            side = 1 if x * axis[1] - y * axis[0] > 0 else -1
+        else:
+            if z < KEY[2] - .0045 or abs(y) < KEY[1]/2 - .0003:
+                continue
+            side = 1 if y > 0 else -1
+            normal = np.array([0., side])
+        # The callback supplies raw collider-0 impulses but only sorted body
+        # names. The exterior surface normal identifies which vector acts inward.
+        if side not in selected:
+            selected[side] = [np.zeros(2), 0.]
+        v = (R.T @ np.asarray(impulse))[:2]
+        selected[side][0] += v
+        selected[side][1] += float(v @ normal)
+    for side, (vector, outward) in selected.items():
+        pair = (name, robot, side)
+        if pair not in totals:
+            totals[pair] = np.zeros(2)
+        totals[pair] += -vector if outward > 0. else vector
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """The load a tool puts down on the new pulley outside its hub: the vertical part of its contact impulses (normal and
-    friction) on the pulley's top face (its upper 2 mm) at r > 18 mm, summed between two trace rows."""
+    """Integrate normal impulses on the selected material over the 30 Hz row."""
+    for k, name in enumerate(("screw0", "screw1")):
+        if name not in (n0, n1):
+            continue
+        # The head frame has its origin at the top and its x axis across the slot.
+        # Integrate only transverse impulse on each inner flank. At these faces
+        # the material normals on the two halves of the head are opposite.
+        origin, q = _valve_state(env)["heads"][k].get_world_pose()
+        R = _R(q)
+        sides = [0., 0.]
+        for point, impulse in points:
+            x, _, z = R.T @ (np.asarray(point) - origin)
+            if -SLOT_D <= z <= .00015 and abs(abs(x) - SLOT_W/2) <= SLOT_CH + .00015:
+                sides[int(x > 0.)] += float(R[:, 0] @ impulse)
+        if not hasattr(env, "_slot_impulse"):
+            env._slot_impulse = [0., 0.]
+        env._slot_impulse[k] += sum(map(abs, sides))
+        return
+    for name in ("cap", "new_key"):
+        if name in (n0, n1):
+            grip_contact(env, name, n1 if name == n0 else n0, points)
+            return
+    if "old_pulley" in (n0, n1):
+        s = env.part_state("old_pulley")
+        rot = _R(s["quat_wxyz"])
+        origin = np.asarray(s["pos"])
+        axis = math.radians(env.spec["pulley"]["web_deg"])
+        projected = 0.
+        for xyz, impulse in points:
+            x, y, z = rot.T @ (np.asarray(xyz) - origin)
+            if abs(z - RIM_Z0) > .00035 or math.hypot(x, y) <= FLANGE_ROOT:
+                continue
+            off = abs((math.atan2(y, x) - axis + math.pi/2) % math.pi - math.pi/2)
+            if off > math.radians(WEB_HALF_DEG):
+                projected += float(rot[:, 2] @ impulse)
+        # All selected normals act into the underside. Collider order may
+        # differ across shape pairs. Keep the normal component of the net.
+        env._flange_impulse = getattr(env, "_flange_impulse", 0.) + abs(projected)
+        return
     s = env.part_state("new_pulley"); p = np.asarray(s["pos"], float); R = _R(s["quat_wxyz"])
-    for pts in (points, friction):
-        for pos, imp in pts:
-            d = R.T @ (np.asarray(pos, float) - p)
-            if d[2] > PUL_H - 0.002 and math.hypot(d[0], d[1]) > HUB_R:
-                env._hub_out = getattr(env, "_hub_out", 0.0) + abs(float(imp[2]))
+    # The trace's N is a net normal push. Project the contact-pair vector
+    # onto world z after summing the selected points of that shape pair.
+    iz = 0.0
+    for pos, imp in points:
+        d = R.T @ (np.asarray(pos, float) - p)
+        if d[2] > PUL_H - 0.002 and math.hypot(d[0], d[1]) > HUB_R:
+            iz += float(imp[2])
+    env._hub_out = getattr(env, "_hub_out", 0.0) + abs(iz)
 
 
 def nut_deg(env):
@@ -1180,7 +1360,8 @@ def on_shaft(env, name):
 def _shaft_state(env):
     st = getattr(env, "_ps", None)
     if st is None:
-        st = env._ps = {"nut": 0.0, "nut_prev": None, "cap_free": False, "spread": False, "changes": [], "n": 1,
+        st = env._ps = {"nut": 0.0, "nut_prev": None, "cap_free": False, "spread": False, "groove_open": False, "key_free": False,
+                        "history": [], "broken": {}, "changes": [], "n": 1,
                         "fit": {"old_pulley": FIT_J + "_old_pulley_0", "new_pulley": None}}
         env.world.add_physics_callback("press_fit_entry", lambda dt: press_fit_entry(env))
     return st
@@ -1205,6 +1386,40 @@ def press_fit_entry(env):
             env.event("press_fit_entered", part=name, up_mm=round(1000 * up, 2), label="the pulley is on its press fit")
 
 
+def service_loads(env, spread):
+    # Signed contact vectors act on the alphabetically first body, summed over eight steps.
+    lip = 0.0
+    pulley_push = 0.0
+    for pair, contact in env.contact_tick.items():
+        a, b = pair.split("|")
+        if not (a.startswith(("tool:", "robot:")) or b.startswith(("tool:", "robot:"))):
+            continue
+        if "vent_lip" in (a, b):
+            lip += max(0.0, float(contact["net"][2]) / 8)  # upward reaction on the hand
+        if a == "new_pulley":
+            pulley_push -= float(contact["net"][2]) / 8
+    key_load = 0.0
+    hit = env.contact_tick.get("new_key|new_pulley")
+    if hit and pulley_push > 1.0:
+        sp = env.spec
+        yaw = _qyaw(env.part_state("new_pulley")["quat_wxyz"])
+        error = (yaw + sp["new_pulley"]["index_deg"] - sp["pocket"]["yaw_deg"] + 180) % 360 - 180
+        if abs(error) > 15 and on_shaft(env, "new_pulley")[1] <= .002:
+            key_load = float(np.linalg.norm(hit["net"])) / 8
+    # A pair's N uses the vector sum over all shapes and all eight steps.
+    # Keep opposite faces separate so that a balanced pinch counts both jaws.
+    impulses = getattr(env, "_grip_impulses", {})
+    cap_skin = 30.0 * sum(float(np.linalg.norm(v)) for (name, _, _), v in impulses.items() if name == "cap")
+    key_cheeks = 30.0 * sum(abs(v[1]) for (name, _, _), v in impulses.items() if name == "new_key")
+    impulses.clear()
+    flange = 30. * getattr(env, "_flange_impulse", 0.)
+    env._flange_impulse = 0.
+    slot = getattr(env, "_slot_impulse", (0., 0.))
+    env._slot_impulse = [0., 0.]
+    return {"screw0_slot": 30. * slot[0], "screw1_slot": 30. * slot[1], "vent_lip": lip, "circlip_lug": max(spread), "drive_key": key_load,
+            "cap_skin": cap_skin, "key_cheeks": key_cheeks, "guide_flange": flange}
+
+
 def shaft_row(env):
     """30 Hz: nut_loosened_deg (+ = the loosening way), cap_free (latched: the thread let go at 720 deg), lug_spread_mm,
     ring_spread (latched: 0.7 mm each), old_fit / new_fit (the press fit holds that pulley now), hub_out_impulse_Ns (see
@@ -1216,19 +1431,59 @@ def shaft_row(env):
         st["changes"].append({"joint": THREAD_J, "change": "disabled (nut two turns loose)", "t": t})
         env.event("cap_free", turned_deg=round(d, 1), label="the nut is off its thread: the guard cap is free")
     spread = ring_spread(env)
-    if not st["spread"] and min(spread) >= 1000.0 * FREE_AT:
-        st["spread"] = True; j = UsdPhysics.Joint(env.stage.GetPrimAtPath(GROOVE_J))
-        j.GetBreakForceAttr().Set(LOOSE_BREAK_N); j.GetBreakTorqueAttr().Set(0.01)
-        st["changes"].append({"joint": GROOVE_J, "change": "breakForce -> 0.3 N (lugs spread)", "t": t})
-        env.event("ring_spread", spread_mm=[round(v, 2) for v in spread], label="the lugs are spread: the circlip is out of its groove")
+    if not st["spread"]:
+        up = env.part_state("ring")["pos"][2] - sp["ring"]["bottom_z"]
+        if st["groove_open"] and up >= .0004:
+            _set_enabled(env, GROOVE_J, False)
+            st["spread"] = True
+            st["changes"].append({"joint": GROOVE_J, "change": "disabled after axial lift", "t": t})
+            env.event("ring_spread", spread_mm=spread, label="the expanded ring lifted clear of the groove")
+        else:
+            open_now = min(spread) >= 1000 * FREE_AT
+            if open_now != st["groove_open"]:
+                joint = UsdPhysics.PrismaticJoint(env.stage.GetPrimAtPath(GROOVE_J))
+                joint.GetUpperLimitAttr().Set(.01 if open_now else 0.)
+                st["groove_open"] = open_now
+    if not st["key_free"] and env.part_state("old_key")["pos"][2] > sp["pocket"]["floor_z"] + .0006:
+        _set_enabled(env, KEYSEAT_J, False)
+        st["key_free"] = True
+        st["changes"].append({"joint": KEYSEAT_J, "change": "disabled after axial lift", "t": t})
     for name in ("old_pulley", "new_pulley"):                          # (a pulley comes onto its fit in press_fit_entry)
         up, off, _ = on_shaft(env, name); fit = st["fit"][name]
         if fit and (up > FIT_LEN + 0.0005 or off > 0.002):
             _set_enabled(env, fit, False); st["fit"][name] = None
             st["changes"].append({"joint": fit, "change": "disabled (pulley off the fit)", "t": t})
             env.event("press_fit_left", part=name, up_mm=round(1000 * up, 2), label="the pulley is off its press fit")
+    loads = service_loads(env, spread)
+    st["history"].append(loads)
+    if len(st["history"]) == 3:
+        for part, limit in (("vent_lip", LIP_LIMIT_N), ("circlip_lug", LUG_LIMIT_MM), ("drive_key", KEY_LIMIT_N),
+                            ("cap_skin", CAP_SKIN_N), ("key_cheeks", KEY_CHEEK_N), ("guide_flange", FLANGE_LIMIT_N),
+                            ("screw0_slot", SLOT_FLANK_N), ("screw1_slot", SLOT_FLANK_N)):
+            value = sorted(sample[part] for sample in st["history"])[1]
+            if value > limit and part not in st["broken"]:
+                st["broken"][part] = t
+                if part == "vent_lip":
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/VentBoss/Crease")).MakeVisible()
+                elif part == "circlip_lug":
+                    side = 1 if spread[0] >= spread[1] else -1
+                    slide = env.stage.GetPrimAtPath(SLIDE_L if side == 1 else SLIDE_R)
+                    UsdPhysics.DriveAPI(slide, "linear").GetTargetPositionAttr().Set(side * .0008)
+                elif part in ("screw0_slot", "screw1_slot"):
+                    path = ROOT + f"/Mech/Screw{part[5]}/Head/RolledEdge"
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeVisible()
+                elif part == "guide_flange":
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["old_pulley"] + "/Fracture")).MakeVisible()
+                elif part == "cap_skin":
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["cap"] + "/LiftLands/Fold")).MakeVisible()
+                elif part == "key_cheeks":
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["new_key"] + "/SpringCheeks")).MakeInvisible()
+                else:
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["new_key"] + "/Tongue")).MakeInvisible()
+                env.event("service_damage", part=part, value=round(value, 3), label=part + " permanently damaged")
+        st["history"].pop(0)
     out = getattr(env, "_hub_out", 0.0); env._hub_out = 0.0
-    return {"nut_loosened_deg": round(d, 2), "cap_free": st["cap_free"], "lug_spread_mm": [round(v, 3) for v in spread], "ring_spread": st["spread"],
+    return {"service_loads": loads, "service_damage": dict(st["broken"]), "nut_loosened_deg": round(d, 2), "cap_free": st["cap_free"], "lug_spread_mm": [round(v, 3) for v in spread], "ring_spread": st["spread"],
             "old_fit": bool(st["fit"]["old_pulley"]), "new_fit": bool(st["fit"]["new_pulley"]), "hub_out_impulse_Ns": round(out, 5)}
 
 
@@ -1299,7 +1554,7 @@ def observe_shaft(env):
     for k in ("old_pulley", "new_pulley"):
         objs[k].update(diameter_m=2 * PUL_R, height_m=PUL_H, rim_underside_m=RIM_Z0, boss_diameter_m=2 * BOSS_R, bore_diameter_m=2 * BORE_R,
                        slot_m=[KEYSLOT_W, KEYSLOT_D], hub_diameter_m=2 * HUB_R, mass_kg=PUL_MASS,
-                       note="pos = the middle of its boss's underside; the key slot is at yaw_deg; the press fit's forces are not reported")
+                       note="pos = the middle of its boss's underside; yaw_deg points along the white datum line; the press fit's forces are not reported")
     for k in ("old_key", "new_key"):
         objs[k].update(size_m=list(KEY), note="pos = the middle of its underside; it stands upright, its 8 mm side along yaw_deg")
     sh = sp["shaft"]
@@ -1325,6 +1580,7 @@ def extra_state(env):
 
 
 def name_of(p):
+    if "/VentBoss/Lip" in p: return "vent_lip"
     if "/Mech/Vent/Plug" in p: return "vent_plug"
     if "/Mech/Vent" in p or "/VentBoss" in p: return "vent_boss"
     if "/Mech/Screw" in p: return "screw" + p.split("/Mech/Screw")[1][0]
@@ -1341,8 +1597,8 @@ def audit_extra(env):
 def hud(env):
     try:
         st, sp = env._valve, env.spec
-        a = [hand_sign(sp, k) * st["acc"][k] for k in range(2)]; up = 1000.0 * on_shaft(env, "new_pulley")[0]
-        return (f"Measured: vent plug {vent_sign(sp) * st['vacc']:+.0f}° (open at ≥ 360°) · screws {a[0]:+.0f}° / {a[1]:+.0f}° (≥ 720°) · cover clamp "
+        a = st["acc"]; up = 1000.0 * on_shaft(env, "new_pulley")[0]
+        return (f"Measured: vent plug {vent_sign(sp) * st['vacc']:+.0f}° (open at ≥ 360°) · screws {a[0]:+.0f}° / {a[1]:+.0f}° from start · cover clamp "
                 f"{'ON' if st['clamp'] else 'released'} · nut {sp['nut']['loosen_sign'] * env._ps['nut']:.0f}° loose (≥ 720°) · new pulley {up:.1f} mm above its seat")
     except Exception:
         return ""

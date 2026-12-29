@@ -98,7 +98,7 @@ screwed on → cap in → done.
 ## 9. What varies between seeds
 `make_spec` (numpy `default_rng(127000 + seed)`): the tap (0.50, 0.05) ± 15 / 20 mm; the handle's yaw ± 44°, the cap's notch any way, the
 screw's slot and the nut any way; the dish (0.47, −0.215) ± 12 / 10 mm; the bin (0.35, 0.33) ± 12 mm; the washer holder (0.52, 0.27) ± 15 mm;
-the worn washer's place on the seat ± 0.8 mm. Hidden: the values in the table at the top. Public seed 11 (a left-hand headgear).
+the worn washer's place on the seat ± 0.8 mm. Hidden: the values in the table at the top. Public seed 11.
 
 ## 10. Assets and licences
 Everything is authored by the scene (this repository, CC-BY-4.0). From the platform image: the RoboDojo Franka (Apache-2.0) and NVIDIA

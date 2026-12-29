@@ -5,7 +5,7 @@
 | Setting / robot | Industrial: a maintenance bench in a pump room; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×8 (slim 13 mm socket, screwdriver bit, vacuum cup, gasket hook, circlip pliers, two-jaw puller, key tweezers, press head); 14 tool changes, six of them change-backs; `max_prints = 8` |
-| Hidden property | the thread hands of the vent plug, of each cover screw and of the guard cap's nut; the label spot (centre, east or west); the groove depth (2.6–3.0 mm); friction torques (vent plug 1.6–3.0 N·m, screws 0.35–0.60 N·m, nut 0.15–0.35 N·m); the circlip's spring (18–30 N per lug at the release spread); the old pulley's pull-off force (50–75 N) and the new one's press-on force (50–80 N); the old key's hold (2–4 N) |
+| Hidden property | each captive screw's 420°, 540° or 660° backstop, the thread hands of the vent plug, of each cover screw and of the guard cap's nut; the label spot (centre, east or west); the groove depth (2.6–3.0 mm); friction torques (vent plug 1.6–3.0 N·m, screws 0.35–0.60 N·m under shoe load and 0.045 N·m when clear, nut 0.15–0.35 N·m); the circlip's spring (18–30 N per lug at the release spread); the old pulley's pull-off force (50–75 N) and the new one's press-on force (50–80 N); the old key's hold (2–4 N); worn pulley web nearest its keyway stripe and spare casting register (worn −60°/0°/+60°, spare −30°/+30°/+90°, drawn independently), replacement keyway angle (spare register minus worn web offset), diameter of the opposed cap lands (−60°, 0° or +60° from its datum) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -36,26 +36,45 @@ high), a light grey mat (120 × 250 mm). Tool station at (−0.02, −0.60).
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - Vent plug (`Vent`): a revolute joint with a Coulomb friction torque (hidden) and a one-sided stop at the seat; the thread hand
-  is hidden; no axial travel. Cover screws (`Screw0`, `Screw1`): the same.
+  is hidden; no axial travel. The captive brass cover screws (`Screw0`, `Screw1`) have a second angular stop at
+  the end of their individual travel. Each screw's drag falls to 0.045 N·m when its shoe clears the cover in the last
+  30° before this stop and returns to its running value on re-entry. The joints represent threaded travel by angle.
+  Contact impulses across the slot flanks determine whether a raised burr appears on that screw.
 - Cover clamp (`CoverClamp`), the valve's line vacuum and the screws: released only while the vent plug is open (≥ 360°) and both
-  screws are backed out (≥ 720°); re-created (as `CoverClamp_<n>`) when the cover is seated again and both screws are back
+  screws are within 30° of their respective backstops; re-created (as `CoverClamp_<n>`) when the cover is seated again and both screws are back
   within 30° of their seat. Both switches are logged as events.
 - Guard cap and nut (`CapNut`): a floating articulation, the nut on a revolute joint in the cap with a Coulomb friction torque
   (hidden) and one-way limits (the thread hand, hidden; three turns at most). The thread's hold is a fixed joint world → cap
   (`CapThread`), disabled when the nut has turned 720° the loosening way. The nut does not rise.
 - Circlip (`Circlip`): a floating articulation, each lug on a prismatic slide with a spring drive (hidden stiffness, preloaded
-  0.5 mm closed); the groove is a fixed joint world → band (`RingGroove`), which lets go once both lugs have been spread
-  0.7 mm.
+  0.5 mm closed); a vertical prismatic joint from world to band (`RingGroove`) opens while both lugs exceed the 0.7 mm release spread.
+  The groove disengages after 0.4 mm of axial lift. Closing the ears before lifting closes the groove again.
 - Press fit (`PressFit_*`): Coulomb friction made by a D6 joint world → pulley with all axes free and saturated velocity-0
   drives: along the shaft (the hidden force), about it (1.5 N·m) and across it (0.3 N·m). It exists only while a pulley is within
   10 mm of its seat on the shaft: disabled when the old pulley leaves, created when a pulley enters (watched at every physics
   step, so a pulley let go above it is caught by the fit too).
-- Old key's seat (`KeySeat`): a breakable D6 joint world → key that resists only lifting (hidden force).
+- Old key's seat (`KeySeat`): a D6 axial friction drive capped at the hidden extraction force, disabled after 0.6 mm of upward travel.
 - The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it.
 
-**Measured, not simulated:** the load on the new pulley outside its hub. The vertical part of every robot contact impulse (normal
-and friction) on its top face more than 18 mm from its axis is summed into the trace (`hub_out_impulse_Ns`). The load of robot and tool on the vent boss (in each 1/30 s
-row the smaller of the contact force and the net force at the wrist, `wrist_N`; the median over 0.1 s) is printed by `verify.py`, not judged.
+The removable inspection sleeve has a separate lip collider. The replacement pulley has three visible index plugs.
+One has a 3.5 mm proud colliding head. Its angle from the replacement broach matches the angle from the worn
+keyway stripe to the near-side extraction web. Two opposed 3 mm deep cast webs support the worn lower flange,
+which projects 4 mm past the belt track and is 0.7 mm thick at its lip. Their colliders stop a radial gauge under
+the lip. The robot can load the underside of either web. A sustained overload elsewhere on the lower lip leaves
+a visible crack and a permanent material failure. This uses contact impulses and a damage latch. It adds no joint.
+The privileged pulley poses use their respective painted datums.
+
+Material damage is recorded irreversibly in the scene and independently checked on the trace. The inspection lip buckles
+above 90 N, either circlip ear takes a permanent set above 2.25 mm of spread, and a misclocked pulley can flatten the replacement key’s brass spring tongue
+above 24 N of transmitted load. See the predicates below. A buckled lip acquires a visible crease. The yielded ear's slide retains a 0.8 mm permanent set.
+The brass tongue disappears flush with the key. The two surface defects retain the original collision envelope.
+The cap has two opposed raised lifting lands on a drawn aluminium skin. The angular setting is independent of
+the nut angle and is absent from both observation modes. The socket liner and the skin share a rigid collision envelope.
+External lands have separate real colliders. The local side load outside the two backed sectors gives the
+crease criterion. On the replacement key, the brass anti-rattle clip has a pair of formed cheeks in addition to the end
+tongue. Point positions select the upper broad faces and the transverse component measures the squeeze. The two
+material failures latch a visible surface change. Neither adds a joint or a scoring stage.
+The segmented outer face of the new pulley also records the vertical component of the net normal impulse at robot contacts.
 
 ## 2. Goal sentence
 "Service the pump unit; two jobs are due in one visit. On its valve: open the vent plug, replace the gasket under the cover (the
@@ -86,7 +105,7 @@ stands on the well's edge 28 mm above the nut; neither turns.
 Open set: stock fingers T00 plus at most 8 printed designs per episode (`max_prints = 8`, 60 s each). Eight access problems need
 eight tools: a hex 65 mm down a Ø 28 mm pocket and one at the bottom of a Ø 24 mm well; 2 mm screw slots; a flush cover with a
 label; a gasket below a seat face; 2 mm lug holes; a 10 mm gap under an oiled rim; a 12 mm ring beside a shaft; a hub with a shaft
-end standing out of it. Reference sequence: T00 (failed attempts) → socket → driver → cup → hook → T00 → cup → driver → socket →
+end standing out of it. Reference sequence: T00 → socket → driver → cup → hook → T00 → cup → driver → socket →
 T00 → circlip pliers → puller → tweezers → puller → press head: fourteen tool changes. The socket's last use on the valve is
 followed by its use on the shaft without a change.
 
@@ -99,16 +118,25 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `old_gasket_in_bin` | centre inside the bin's inner footprint, below its rim |
 | `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° (either face up) |
 | `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 5° of the valve's (mod 180°; the screw heads in its slots stop it at 4.6°) |
+| `screw0_slot_intact`, `screw1_slot_intact` | on each screw, total transverse load on the two brass slot flanks ≤ 320 N, median over 0.1 s |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
 | `vent_closed` | at the end within 30° of its seat, after having been opened ≥ 360° |
 | `cap_on_mat`, `old_pulley_on_mat` | the part's middle over the mat, at most 60 mm above it |
 | `circlip_in_tray`, `old_key_in_tray` | the part's middle inside the parts tray's walls, at most 15 mm above its floor |
 | `new_key_in` | its foot within 1.5 mm of the pocket's floor and middle, leaning at most 10° (either end up) |
 | `new_pulley_seated` | middle of the underside within 0.8 mm of the seat, axis within 1 mm, tilt at most 2° (pressed home and let go it leans by up to 1.4°; the bore's play allows 1.9°), slot within 15° of the key (pressed home it was measured up to 10.6° off, from the play of slot, key and bore; beside the key the pulley stands 4.5 mm proud) |
-| `pressed_on_hub_only` | robot load on the new pulley's top face outside r = 18 mm at most 40 N, mean over any 0.1 s |
+| `vent_lip_intact` | Total downward component of robot contact-pair pushes on the lip ≤ 90 N |
+| `circlip_lug_intact` | Maximum outward spread of either spring ear ≤ 2.25 mm |
+| `drive_key_intact` | Key–pulley net push ≤ 24 N while the slot is > 15° off, the axis is within 2 mm and the robot pushes down on the pulley above 1 N |
+| `cap_skin_intact` | Total transverse robot push ≤ 5 N on the outer wall above the well floor, from 1 mm inside the bare radius outwards, outside ±15° of both lands |
+| `key_cheeks_intact` | Total transverse robot push ≤ 12 N across the broad faces (within 0.3 mm of either face) of the upper 4.5 mm of the replacement key |
+| `guide_flange_intact` | Summed axial robot load ≤ 18 N within 0.35 mm of the worn lower face, outside r = 28 mm and outside the ±22.5° web sectors, median over 0.1 s |
+| `pressed_on_hub_only` | robot load on the new pulley's top face outside r = 18 mm at most 40 N, median over any 0.1 s |
 | `released_and_still_1s` | for the last ≥ 1 s all the end conditions above, no robot contact (> 5 mN) with a part or the vent plug, no vacuum, every part slower than 1 cm/s and 0.1 rad/s |
 | `nothing_dropped` | no contact of a part with the floor above 0.5 N |
 | `physics_integrity` | every part dynamic with gravity at the end; every joint on it declared |
+
+The cap and key loads integrate the selected contact-pair impulses over each 30 Hz sample and add the loads from both jaws. Each damage limit uses the median of three consecutive 30 Hz readings. Damage remains a failure after release.
 
 ## 8. Stages
 1. `vent plug opened` (≥ 360°). 2. `screws loosened` (the clamp released). 3. `cover off` (clear of the valve). 4. `old gasket in
@@ -117,13 +145,12 @@ clear of the shaft). 10. `circlip off the shaft`. 11. `old pulley off`. 12. `old
 seated`. 15. `done`: every predicate holds. An agent that does the shaft first gets the shaft's stages when the valve's are done.
 
 ## 9. What varies between seeds
-The valve (`valve_spec`: rng 16000 + seed, the screw hands 16900 + seed, the vent plug 26000 + seed): valve (0.50, 0.02) ± 12 mm,
+The valve (`valve_spec`: rng 16000 + seed, the screw hands 16900 + seed, independent captive stops 17200 + seed, the vent plug 26000 + seed): valve (0.50, 0.02) ± 12 mm,
 turned ± 10°; groove depth, label spot, screw slot yaws and torque; the gasket tray (0.31, −0.22) and the bin (0.34, 0.26) ± 10 mm;
 pocket depth 55–65 mm, the plug's hex yaw, torque and hand. The shaft (`shaft_spec`: rng 93000 + seed): the stand (0.50, −0.28)
 ± 15 / 20 mm; the key's place round the shaft ± 90°; the circlip's lug direction ± 90°; the nut's rest angle; the new pulley
 (0.555, −0.455) ± 15 / 20 mm, turned ± 90°; the rack (0.29, −0.365) ± 12 / 15 mm, turned ± 30°; the parts tray (0.42, −0.445)
-± 12 mm; the mat (0.655, −0.265) ± 10 mm. Hidden: the values in the table at the top. Public seed 11 (a left-hand vent plug, one
-right-hand and one left-hand screw, a left-hand nut).
+± 12 mm; the mat (0.655, −0.265) ± 10 mm. Hidden: the values in the table at the top. Public seed 11.
 
 ## 10. Assets and licences
 Own geometry (valve, vent boss, shaft, stand and all parts, trays, bin, base plate, bench, pipe rack, cart, room) authored in

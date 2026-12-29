@@ -1,5 +1,5 @@
 """Scene module of the RoboDIY Exam task sample-prep-with-two-arms (Isaac Sim 5.1, two arms): unscrew the orange cap of
-the sample tube in the rack, take the magnetic stir bar out of the graduated cylinder and drop it into the tube, then
+the sample tube in the rack, take the magnetic stir bar out of the graduated cylinder and lower it onto the glass insert inside the tube, then
 screw the cap back on tight; the tube must stay upright in its rack hole.
 
 The scene of uncap-the-sample-tube (two Franka arms side by side at a molecular-biology bench, each with its own tool
@@ -17,11 +17,14 @@ Declared mechanisms (fixed-base articulation /Mech/TubeArt; articulation drives 
     hidden thread hand). The cap itself (the graded part, a free rigid body from the start, 0.2 mm above the shoulder) is
     held to the thread link by a fixed coupling joint (/World/Cell/Mech/CapCouple). At >= 540 deg (1.5 turns) relative
     to the tube in the loosening direction the thread lets go: the coupling joint is switched off;
-  * thread re-catch: a released cap that has been lifted >= 5 mm off the neck and set back on it (axis within 1.5 mm,
-    tilt within 4 deg, its bottom within 1.5 mm of the shoulder) and turned >= 20 deg the tightening way relative to
+  * thread re-catch: a released cap that has cleared the collar, sits squarely on the shoulder
+    and turns 20 deg the tightening way relative to
     the tube catches the thread: the thread link's joint position is set to the cap's angle (160-520 deg short of the
     seat; the drives' velocity targets reset to 0) and the coupling joint is switched on again. From there the cap must
-    be turned the tightening way back to its seat.
+    be turned the tightening way until its face-liner window is green;
+  * entry collar: first clearance of the skirt releases its spring-loaded angular joint to a new working detent;
+  * face liner: after re-catch, thread travel beds the backing under load, compresses the facing, raises the coloured witness and increases
+    the thread drive friction. The thin facing is cut above 24 deg past contact (0.1 s median).
   These joint state changes and joint position writes are declared (listed in audit.json); no pose writes to parts; the
   cap's axial travel is not modelled.
 """
@@ -35,11 +38,11 @@ from robodiy_sim import author as S          # USD authoring helpers, the tool s
 
 TASK_ID = "sample-prep-with-two-arms"
 TITLE = "Sample prep with two arms"
-GOAL = "Unscrew the orange cap of the sample tube in the rack, take the magnetic stir bar out of the graduated cylinder and drop it into the tube, then screw the cap back on tight; the tube must stay upright in its rack hole."
+GOAL = "Unscrew the orange cap of the sample tube in the rack, take the magnetic stir bar out of the graduated cylinder and lower it onto the glass insert inside the tube, then screw the cap back on tight; the tube must stay upright in its rack hole."
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 FOOTER = "Tool change and 3D print = assumed black-box service (per arm) · cap thread = declared joint (friction torque, seat stop); declared release at 1.5 turns and re-catch on the neck"
-INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 3 prints for both arms). Hidden: the cap's thread hand (left/right) and friction torque."
+INTRO_LINE = "Two arms, up to three prints. Read the wire index, locate the insert and the moving thread entry, and seat the face liner by its window."
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 BENCH_Z = 0.80
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -51,7 +54,6 @@ PIP_FOCAL = 36.0
 ART = ROOT + "/Mech/TubeArt"
 PARTS = {"tube": ART + "/Tube", "cap": ROOT + "/Cap", "bar": ROOT + "/StirBar"}
 SEALABLE = {"tube": False, "cap": True, "bar": False}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
 CAP_LINK = ART + "/CapLink"
 COUPLE = ROOT + "/Mech/CapCouple"
 LIFT_Z = 0.0002                                    # the cap rides 0.2 mm above the shoulder while coupled
@@ -60,7 +62,7 @@ FAST_CONTACTS = True
 IK_SMOOTH = True
 
 TUBE_R, NECK_R, NECK_H = 0.0145, 0.0110, 0.006     # tube body radius, neck boss radius / height (inside the cap skirt)
-CAP_R, CAP_H, SKIRT_RIN = 0.0155, 0.016, 0.0120     # cap radius, height, skirt inner radius (1 mm play on the neck: 0.3 mm interlocked the polygons under preload)
+CAP_R, CAP_H, SKIRT_RIN = 0.0155, 0.016, 0.0134     # the skirt clears the indexing ring even with a small eccentricity
 PITCH, N_TUBES = 0.032, 5                           # rack pitch (Ø29 bodies: 3 mm gaps), tubes in the row
 HOLE_R = 0.0150                                     # rack hole radius (0.5 mm radial play)
 TUBE_BOT = BENCH_Z + 0.008                          # tube bottom (rack floor)
@@ -72,6 +74,26 @@ I_TUBE, I_CAP = 2e-5, 2e-5
 I_BAR = 2e-6                                       # stir bar: 15 g and 2e-6 kg m2 (raised: at 4 g squeezed tweezers squirted it out)
 TUBE_RI, NECK_RI, TUBE_FLOOR = 0.0130, 0.0095, 0.003    # T28: hollow target tube (inner radius of the body / neck bore, bottom thickness)
 CATCH_DEG, SEAT_TOL_LAT, SEAT_TOL_TILT, SEAT_TOL_Z = 20.0, 0.0015, 4.0, 0.0015      # declared re-catch of the thread
+CAP_SQUEEZE_N = 26.0
+BAR_SQUEEZE_N = 18.0
+INSERT_PRESS_N = 20.0
+INSERT_DROP_MM = 12.0
+WIRE_TWIST_DEG = 150.0
+LEAD_SCRAPE_DEG = 12.0
+LEAD_TOUCH_N = 0.1
+# Small allowances at nominal limits, in the units of the recorded quantities.
+ANGLE_ALLOW_DEG = 0.05
+LENGTH_ALLOW_M = 0.0001
+LOAD_ALLOW_N = 0.05
+COLLAR = ART + "/EntryCollar"
+COLLAR_JOINT = ART + "/CollarIndex"
+DECLARED_JOINTS = [ART + "/FixToWorld", ART + "/TubeSpin", ART + "/CapThread", COUPLE, COLLAR_JOINT]
+LEAD = COLLAR + "/Col/ThreadLead"
+SEAL_MIN_DEG, SEAL_LIMIT_DEG = 6., 24.
+BEDDING_TIME_S = 1.6
+TAB = PARTS["cap"] + "/Col/StartTab"
+INSERT = PARTS["tube"] + "/Col/Insert"
+
 CYL_FOOT_H, CYL_WALL = 0.018, 0.0016
 
 
@@ -109,7 +131,18 @@ def make_spec(seed, variant=None):
     spec["cylinder"] = {"center_xy": [0.30 + j(0.01), -0.44 + j(0.01)], "inner_d": D, "wall": CYL_WALL,
                         "height": Hc, "foot_h": CYL_FOOT_H, "bottom_z": BENCH_Z + CYL_FOOT_H, "rim_z": BENCH_Z + CYL_FOOT_H + Hc, "mu": 0.5}
     spec["bar"] = {"length": L, "d": 0.006, "mass": 0.015, "mu": 0.10, "yaw_deg": float(rng.uniform(0, 180))}
-    spec["limits"] = {"glass_force_N": 25.0}
+    # A supported glass frit in a removable insert. Its exposed face can be sounded from above.
+    spec["tube"]["insert_z"] = SHOULDER - float(rng.uniform(0.018, 0.083))
+    spec["tube"]["lead_phase_deg"] = float(rng.uniform(0., 120.))
+    # A sprung entry collar indexes to its working detent when the skirt clears.
+    # The collar frees the face liner from its transport recess on first removal.
+    spec["tube"]["collar_return_deg"] = float(rng.uniform(0., 120.))
+    spec["cap"]["liner_touch_deg"] = float(rng.uniform(96., 144.))
+    spec["cap"]["backing_travel_deg"] = float(rng.uniform(8., 76.))
+    spec["hidden"].extend(["tube.insert_z", "tube.lead_phase_deg", "tube.collar_return_deg", "cap.liner_touch_deg", "cap.backing_travel_deg"])
+    spec["limits"] = {"glass_force_N": 25.0, "free_cap_N": CAP_SQUEEZE_N, "bar_N": BAR_SQUEEZE_N,
+                      "seal_min_deg": SEAL_MIN_DEG, "seal_limit_deg": SEAL_LIMIT_DEG,
+                      "wire_twist_deg": WIRE_TWIST_DEG, "lead_scrape_deg": LEAD_SCRAPE_DEG, "insert_N": INSERT_PRESS_N, "insert_drop_mm": INSERT_DROP_MM}
     spec["clear_top_z"] = max(spec["clear_top_z"], spec["cylinder"]["rim_z"] + 0.02)
     return spec
 
@@ -117,6 +150,11 @@ def make_spec(seed, variant=None):
 def hand_sign(spec):
     """+1: right-hand thread (loosens counter-clockwise from above = + relative angle), -1: left-hand."""
     return -1.0 if spec["cap"].get("thread_hand") == "left" else 1.0
+
+
+def cap_mount_angle(spec):
+    """Rotation of the tab frame from the cap's factory-seated pose frame."""
+    return spec["tube"]["lead_phase_deg"] - RELEASE_DEG % 120.
 
 
 def workspace(spec):
@@ -233,6 +271,8 @@ def build_scene(A, spec, backdrop=True):
 def post_build(H, spec):
     """The left arm (/World/Franka2) with its own tool library and station (robodiy_sim.bimanual)."""
     from robodiy_sim import bimanual as BIM
+    physics = H["stage"].GetPrimAtPath(H["info"]["physics_scene"])
+    PhysxSchema.PhysxSceneAPI.Apply(physics).CreateEnableEnhancedDeterminismAttr(True)
     return BIM.add_second_arm(H, spec, None)
 
 
@@ -258,7 +298,7 @@ def add_rack(A, spec):
                 UsdPhysics.CollisionAPI(h).GetCollisionEnabledAttr().Set(False)
     for s in (-1, 1):       # front / back rails of the guide plate
         A.box(ROOT + f"/Rack/Rail{'P' if s > 0 else 'M'}", (rx + s * (W / 2 - 0.0028), ry, (GUIDE_Z0 + GUIDE_Z1) / 2), (0.0056, L, GUIDE_Z1 - GUIDE_Z0), blue, .001)
-    # tubes: the neighbours are static open tubes; the target is a dynamic body with the cap
+    # tubes: the neighbours are solid, uncapped obstacles; the target is a dynamic body with the cap
     pp = A.mat("TubePPFrosted", (.86, .88, .88), .4); liquid = A.mat("SampleLiquid", (.70, .45, .15), .2, opacity=0.8)
     label = A.mat("TubeLabelWhite", (.95, .95, .93), .7); dark = A.mat("TubeInsideDark", (.30, .32, .33), .6)
     pmt = A.pmat("tube_pp", spec["tube"]["mu"], spec["tube"]["mu"] - .05)
@@ -272,6 +312,15 @@ def add_rack(A, spec):
         A.box(P + "/Label", (hx - TUBE_R - 0.0002, hy, TUBE_BOT + 0.075), (0.0004, 0.018, 0.026), label, .0001)
     add_target(A, spec)
     return {"rack": ROOT + "/Rack", "target_index": k}
+
+
+def _arc(A, path, angle, width, inner, outer, z0, z1, material, friction):
+    points = []
+    for radius, offset in ((inner, -width/2), (outer, -width/2),
+                           (outer, width/2), (inner, width/2)):
+        a = math.radians(angle + offset)
+        points.append((radius * math.cos(a), radius * math.sin(a)))
+    return _prism_hull(A, path, points, z0, z1, material, friction, .0001)
 
 
 def add_target(A, spec):
@@ -302,12 +351,49 @@ def add_target(A, spec):
     _ring_local(A, PARTS["tube"] + "/Col/Wall", TUBE_RI, TUBE_R, TUBE_FLOOR - 0.0005, H, pmt, n=24)
     _ring_local(A, PARTS["tube"] + "/Col/Shoulder", NECK_RI, TUBE_R, H - 0.0015, H, pmt, n=24)
     _ring_local(A, PARTS["tube"] + "/Col/Neck", NECK_RI, NECK_R, H, H + NECK_H, pmt, n=24)
+    # Interrupted first thread. Three small cap tabs fall through the gaps in the neck lead.
+    amber = A.mat("LeadAmber", (.82, .44, .09), .55)
+    collar = S._rigid(A, COLLAR, (hx, hy, SHOULDER), t["start_yaw_deg"], .002)
+    UsdPhysics.MassAPI(collar).CreateDiagonalInertiaAttr(Gf.Vec3f(3e-7, 3e-7, 3e-7))
+    cj = UsdPhysics.RevoluteJoint.Define(st, COLLAR_JOINT)
+    cj.CreateBody0Rel().SetTargets([PARTS["tube"]])
+    cj.CreateBody1Rel().SetTargets([COLLAR])
+    cj.CreateAxisAttr("Z")
+    cj.CreateLocalPos0Attr().Set(Gf.Vec3f(0., 0., H))
+    cj.CreateLowerLimitAttr(0.)
+    cj.CreateUpperLimitAttr(0.)
+    cj.CreateCollisionEnabledAttr(False)
+    spring = UsdPhysics.DriveAPI.Apply(cj.GetPrim(), "angular")
+    spring.CreateTypeAttr("force")
+    spring.CreateStiffnessAttr(.001)
+    spring.CreateDampingAttr(.00005)
+    spring.CreateMaxForceAttr(.007)
+    spring.CreateTargetPositionAttr(0.)
+    phase = t["lead_phase_deg"]
+    for i in range(3):
+        for j in range(8):
+            a = phase + i * 120 + 21.5 + 11 * j
+            _arc(A, f"{LEAD}/S{i}_{j}", a, 11., .0108, .01240,
+                 .0034, .0050, amber, pmt)
+    iz = t["insert_z"] - TUBE_BOT
+    frit = A.mat("SinteredGlass", (.57, .78, .82), .75)
+    _prism_hull(A, INSERT, _poly(TUBE_RI, 32), iz - .001, iz, frit, pmt, .0003)
+    _crack_mark(A, PARTS["tube"], (0., 0., iz + .00015), (.020, .0007, .00025))
     clear = A.mat("TubePPClear", (.90, .92, .92), .25, opacity=0.35)
     A.prism(PARTS["tube"] + "/Vis/Body", (0, 0, H / 2), TUBE_R, H, clear, 40)
     A.prism(PARTS["tube"] + "/Vis/Neck", (0, 0, H + NECK_H / 2), NECK_R, NECK_H, clear, 32)
     _see_through(A, clear, PARTS["tube"] + "/Vis/Body", PARTS["tube"] + "/Vis/Neck")
     A.box(PARTS["tube"] + "/Vis/Label", (-TUBE_R - 0.0002, 0, 0.07), (0.0004, 0.018, 0.030), label, .0001)
     A.box(PARTS["tube"] + "/Vis/Stripe", (-TUBE_R - 0.0004, 0, 0.082), (0.0004, 0.012, 0.004), A.mat("LabelStripeRed", (.75, .10, .08), .6), .0001)
+    # Sensor tail runs under the rack. The label and the rack tick show relative twist.
+    wire = A.mat("SensorCable", (.09, .12, .14), .6)
+    A.box(ROOT + "/Rack/SensorTail", (hx + .033, hy, BENCH_Z + .002),
+          (.041, .002, .002), wire, .0004)
+    A.box(ROOT + "/Rack/Index", (hx - .023, hy, GUIDE_Z1 + .0005),
+          (.006, .0015, .001), label)
+    mark = A.box(PARTS["tube"] + "/WireFault", (-TUBE_R - .0007, 0., .073),
+                 (.0007, .014, .004), A.mat("BrokenLead", (.14, .06, .035), .8))
+    UsdGeom.Imageable(mark).MakeInvisible()
     js = UsdPhysics.RevoluteJoint.Define(st, ART + "/TubeSpin")
     js.CreateBody0Rel().SetTargets([ART + "/Base"]); js.CreateBody1Rel().SetTargets([PARTS["tube"]])
     js.CreateAxisAttr("Z"); js.CreateCollisionEnabledAttr(False)
@@ -335,12 +421,16 @@ def add_target(A, spec):
     jt.CreateLowerLimitAttr(float(lo)); jt.CreateUpperLimitAttr(float(hi))
     # the cap (the part): a free rigid body 0.2 mm above the shoulder, held to the thread link by a fixed coupling joint
     # while the thread is engaged (switched off at the release, on again at a re-catch: declared joint state changes)
-    _cap_body(A, PARTS["cap"], (hx, hy, SHOULDER + LIFT_Z), t["start_yaw_deg"], c, pmc, visible=True, colliders=True)
+    # Factory assembly: at the runout the cap tabs line up with the three gaps.
+    # The tab/lead geometry stays physical throughout opening, return and tightening.
+    factory_angle = cap_mount_angle(spec)
+    _cap_body(A, PARTS["cap"], (hx, hy, SHOULDER + LIFT_Z), t["start_yaw_deg"] + factory_angle, c, pmc,
+              visible=True, colliders=True)
     UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(PARTS["cap"])).CreateFilteredPairsRel().SetTargets([CAP_LINK])
     UsdGeom.Scope.Define(st, ROOT + "/Mech")
     cj = UsdPhysics.FixedJoint.Define(st, COUPLE)
     cj.CreateBody0Rel().SetTargets([CAP_LINK]); cj.CreateBody1Rel().SetTargets([PARTS["cap"]])
-    cj.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, float(LIFT_Z))); cj.CreateLocalRot0Attr().Set(Gf.Quatf(1, 0, 0, 0))
+    cj.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, float(LIFT_Z))); cj.CreateLocalRot0Attr().Set(Gf.Quatf(math.cos(math.radians(factory_angle/2)), 0, 0, math.sin(math.radians(factory_angle/2))))
     cj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); cj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
     cj.CreateCollisionEnabledAttr(False); cj.CreateExcludeFromArticulationAttr(True); cj.CreateJointEnabledAttr(True)
     return {"tube": PARTS["tube"], "cap": PARTS["cap"], "cap_link": CAP_LINK, "thread": ART + "/CapThread", "coupling": COUPLE}
@@ -364,7 +454,22 @@ def _cap_body(A, path, pos, yaw, c, pmc, visible, colliders):
         a = 2 * math.pi * kk / 36
         A.box(path + f"/Vis/Rib{kk:02d}", (CAP_R * math.cos(a), CAP_R * math.sin(a), CAP_H / 2 - 0.001), (0.0012, 0.0012, CAP_H - 0.004), orange, .0002)
     A.prism(path + "/Vis/TopDisc", (0, 0, CAP_H + 0.0002), CAP_R - 0.002, 0.0004, A.mat("CapTopOrange", (.98, .55, .15), .4), 40)
+    # A dark bezel outlines the unloaded window. Compression exposes its coloured witness.
+    A.prism(path + "/Vis/WitnessWindow", (0., 0., CAP_H + .00052),
+            .0074, .00028, A.mat("WitnessWindow", (.08, .09, .09), .55), 24)
+    for name, colour in (("Touch", (.97, .77, .04)), ("Sealed", (.03, .73, .18))):
+        flag = A.prism(path + "/Vis/" + name, (0., 0., CAP_H + .00075),
+                       .006, .0008, A.mat("Witness" + name, colour, .4), 24)
+        UsdGeom.Imageable(flag).MakeInvisible()
+    for i in range(3):
+        _arc(A, TAB + str(i), 120 * i, 7., .01190, .01385, .0016, .0023, orange, pmc)
+    _crack_mark(A, path, (0., 0., CAP_H + .0005), (.023, .001, .0003))
     return cp
+
+
+def _crack_mark(A, parent, center, size):
+    mark = A.box(parent + "/DamageMark", center, size, A.mat("Fracture", (.12, .06, .035), .85))
+    UsdGeom.Imageable(mark).MakeInvisible()
 
 
 # ------------------------------------------------------------------------------------------------ T28: cylinder + stir bar (T8)
@@ -407,6 +512,7 @@ def add_bar(A, spec):
     h = A.hull(PB + "/Body", pts, A.mat("PTFE", (.97, .97, .96), .45))
     A.make_collider(h, A.pmat("ptfe", b["mu"], b["mu"] * 0.8, "min"), .0004)
     A.box(PB + "/Ring", (0, 0, 0), (0.0015, d * 1.005, d * 1.005), A.mat("PivotRing", (.3, .3, .32), .4), .0004)
+    _crack_mark(A, PB, (L * .22, 0., 0.), (.0009, d * 1.03, d * 1.03))
     return {"path": PB}
 
 
@@ -449,6 +555,24 @@ def _state(env):
         from isaacsim.core.prims import SingleRigidPrim
         link = SingleRigidPrim(prim_path=CAP_LINK, name="t14_cap_link"); link.initialize()
         env._t14_link = link
+        # The platform groups both finger carriages under one tool name. Keep their
+        # rigid-body identities for net forces, including stock and user-printed jaws.
+        original_name = env.name_of
+        def contact_name(path):
+            path = str(path)
+            if path.startswith(LEAD + "/"):
+                return "thread_lead"
+            if path == INSERT or path.startswith(INSERT + "/"):
+                return "insert"
+            name = original_name(path)
+            if name.startswith("tool:"):
+                for jaw in ("leftfinger", "rightfinger"):
+                    if "/panda_" + jaw + "/" in path:
+                        return name + "/" + jaw
+            return name
+        env.name_of = contact_name
+        env._cname.clear()
+        env._forget_pairs()
         y0 = _rel_yaw(env)
         st = env._t14 = {"prev": y0, "acc": 0.0, "max": 0.0, "engaged": True, "tube_prev": _yaw(env.part_state("tube")["quat_wxyz"]), "tube_acc": 0.0}
     return st
@@ -470,6 +594,109 @@ def _rel_yaw(env):
     return _yaw(_cap_pose(env)[1]) - _yaw(env.part_state("tube")["quat_wxyz"])
 
 
+def handling_state(env, st):
+    """Three 30 Hz samples of each applied load. Compare fall distance only on physical impact."""
+    cp = env.part_state("cap")["pos"]
+    tp = env.part_state("tube")["pos"]
+    supported = math.dist(cp[:2], tp[:2]) <= SEAT_TOL_LAT + LENGTH_ALLOW_M and abs(cp[2] - SHOULDER) <= NECK_H + LENGTH_ALLOW_M
+    loads = {"cap": 0.0, "bar": 0.0, "insert": 0.0}
+    bar_supported = False
+    landed = False
+    for key, tick in env.contact_tick.items():
+        a, b = key.split("|")
+        n = env._contact_row(tick)["N"]
+        for part, other in ((a, b), (b, a)):
+            robot = other.startswith(("robot:", "tool:"))
+            if part == "cap" and robot and not supported:
+                loads["cap"] += n
+            if part == "bar":
+                if robot:
+                    loads["bar"] += n
+                bar_supported |= n >= 0.1
+                landed |= other == "insert" and n >= 0.1
+            if part == "insert" and (robot or other == "bar"):
+                loads["insert"] += n
+
+    # Only tangential travel while bearing on the raised lead scrapes the entry tabs.
+    # Unloading the lead or slipping into a gap separates successive contacts.
+    tick = env.contact_tick.get("cap|thread_lead")
+    lead_n = env._contact_row(tick)["N"] if tick else 0.
+    load_history = st.setdefault("lead_loads", [])
+    high = not st["engaged"] and st.get("lifted") and cp[2] - SHOULDER > SEAT_TOL_Z + LENGTH_ALLOW_M
+    load_history.append(lead_n if high else 0.)
+    del load_history[:-3]
+    bearing = len(load_history) == 3 and sorted(load_history)[1] >= LEAD_TOUCH_N
+    rel = _yaw(env.part_state("cap")["quat_wxyz"]) - _yaw(env.part_state("tube")["quat_wxyz"])
+    if high and bearing and st.get("bearing") and lead_n >= LEAD_TOUCH_N:
+        delta = (rel - st["lead_prev"] + 180.) % 360. - 180.
+        st["scrape"] = max(0., st["scrape"] - hand_sign(env.spec) * delta)
+    elif not high or not bearing:
+        st["scrape"] = 0.
+    st.update(bearing=bearing, lead_prev=rel)
+    scrape = st.get("scrape", 0.)
+    damage = st.setdefault("damage", {})
+    def fracture(name, value):
+        if name not in damage:
+            damage[name] = round(float(env.world.current_time), 4)
+            part = "tube" if name.startswith("insert") or name == "sensor_wire" else ("cap" if name in ("thread_start", "face_liner") else name)
+            mark = "/WireFault" if name == "sensor_wire" else "/DamageMark"
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS[part] + mark)).MakeVisible()
+            env.event("part_damaged", part=name, value=round(value, 3))
+
+    # Closure travel divides between permanent bedding of the crushable backing
+    # and recoverable compression of the facing. Only a loaded backing beds in.
+    now = float(env.world.current_time)
+    elapsed = max(0., now - st.get("liner_time", now))
+    st["liner_time"] = now
+    bed = st.get("bedded_deg", 0.)
+    compression = settled = 0.
+    if st["engaged"] and st.get("n_catch"):
+        cap = env.spec["cap"]
+        travel = cap["liner_touch_deg"] - hand_sign(env.spec) * st["acc"]
+        load = max(0., travel - bed)
+        bed = min(cap["backing_travel_deg"], bed + load * -math.expm1(-elapsed / BEDDING_TIME_S))
+        st["bedded_deg"] = bed
+        compression = max(0., travel - bed)
+        settled = max(0., travel - cap["backing_travel_deg"])
+    band = "sealed" if compression >= SEAL_MIN_DEG - ANGLE_ALLOW_DEG else ("touch" if compression > 0. else "clear")
+    if band != st.get("seal_band", "clear"):
+        for value, name in (("touch", "Touch"), ("sealed", "Sealed")):
+            flag = UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["cap"] + "/Vis/" + name))
+            if value == band:
+                flag.MakeVisible()
+            else:
+                flag.MakeInvisible()
+        # Sliding friction rises as the liner takes load. Backing off unloads it.
+        drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(ART + "/CapThread"), "angular")
+        extra = {"clear": 0., "touch": .05, "sealed": .10}[band]
+        drive.GetMaxForceAttr().Set(env.spec["cap"]["friction_torque_Nm"] + extra)
+    st["seal_band"] = band
+    angular = st.setdefault("angular", [])
+    angular.append((abs(st["tube_acc"]), scrape, compression))
+    del angular[:-3]
+    if len(angular) == 3:
+        for i, (name, limit) in enumerate((("sensor_wire", WIRE_TWIST_DEG), ("thread_start", LEAD_SCRAPE_DEG), ("face_liner", SEAL_LIMIT_DEG))):
+            median = sorted(row[i] for row in angular)[1]
+            if median > limit + ANGLE_ALLOW_DEG:
+                fracture(name, median)
+    hist = st.setdefault("loads", [])
+    hist.append(loads)
+    del hist[:-3]
+    if len(hist) == 3:
+        for part, limit in (("cap", CAP_SQUEEZE_N), ("bar", BAR_SQUEEZE_N), ("insert", INSERT_PRESS_N)):
+            median = sorted(row[part] for row in hist)[1]
+            if median > limit + LOAD_ALLOW_N:
+                fracture(part, median)
+    z = float(env.part_state("bar")["pos"][2])
+    start = st.get("fall_start", z)
+    drop = max(0., 1000 * (start - z)) if landed else 0.
+    if drop > INSERT_DROP_MM + 1000 * LENGTH_ALLOW_M:
+        fracture("insert_impact", drop)
+    st["fall_start"] = z if bar_supported else max(start, z)
+    return {"seal_compression_deg": compression, "settled_seal_deg": settled, "liner_bedded_deg": bed,
+            "lead_scrape_deg": scrape, "handling_N": loads, "landing_drop_mm": drop, "damage": dict(damage)}
+
+
 def extra_state(env):
     """30 Hz: cap angle relative to the tube (loosening = +, counter-clockwise from above); tube spin; declared thread
     release at >= 540 deg."""
@@ -478,17 +705,25 @@ def extra_state(env):
         y = _rel_yaw(env)
         st["acc"] += (y - st["prev"] + 180.0) % 360.0 - 180.0; st["prev"] = y
         st["max"] = max(st["max"], sg * st["acc"])          # loosening progress (hand-aware)
-        if sg * st["acc"] >= RELEASE_DEG:
+        if sg * st["acc"] >= RELEASE_DEG - ANGLE_ALLOW_DEG:
             _release(env, st)
             st["engaged"] = False; st["released_once"] = True; st["seat_ref"] = None; st["lifted"] = False
             env.event("cap_thread_released", cap_turned_deg=round(st["acc"], 1), tube_spin_deg=round(st["tube_acc"], 1),
                       label="declared: cap unscrewed 1.5 turns (thread disengaged)")
     else:
         _maybe_catch(env, st, sg)              # T28: declared re-catch of the thread when the free cap is turned on the neck
+    if st.get("collar_unlatched") and not st.get("collar_indexed"):
+        art = _tube_art(env)
+        pos = math.degrees(float(art.get_joint_positions()[art.get_dof_index("CollarIndex")]))
+        home = env.spec["tube"]["collar_return_deg"]
+        if abs(home - pos) < .35:
+            UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(COLLAR_JOINT)).GetLowerLimitAttr().Set(home)
+            st["collar_indexed"] = True
+            env.event("entry_collar_indexed", label="entry collar in its working detent")
     ty = _yaw(env.part_state("tube")["quat_wxyz"])
     st["tube_acc"] += (ty - st["tube_prev"] + 180.0) % 360.0 - 180.0; st["tube_prev"] = ty
-    return {"cap_turned_deg": round(st["acc"], 2), "cap_max_deg": round(st["max"], 2), "thread_engaged": bool(st["engaged"]),
-            "tube_spin_deg": round(st["tube_acc"], 2), "thread_released_once": bool(st.get("released_once")), "thread_catches": int(st.get("n_catch", 0)),
+    return {**handling_state(env, st), "cap_turned_deg": round(st["acc"], 2), "cap_max_deg": round(st["max"], 2), "thread_engaged": bool(st["engaged"]),
+            "tube_spin_deg": st["tube_acc"], "thread_released_once": bool(st.get("released_once")), "thread_catches": int(st.get("n_catch", 0)),
             "cap_loosen_deg": round(sg * st["acc"], 2), "cap_on_neck_turn_deg": round(sg * st.get("seat_acc", 0.0), 2) if st.get("seat_ref") is not None else None}
 
 
@@ -511,12 +746,23 @@ def _maybe_catch(env, st, sg):
     rel = _yaw(c["quat_wxyz"]) - _yaw(t["quat_wxyz"])
     # v4: a released cap catches only after it has been LIFTED off the neck (>= 5 mm) and set back on (seed 13: the tube twisted
     # under the still-seated cap while the holding arm let go, and the thread caught before the cap was ever taken off)
+    clear = dz >= .005 - LENGTH_ALLOW_M
+    if clear and not st.get("collar_unlatched"):
+        # The skirt has cleared the top of the ring. Its spring runs to the
+        # working detent. Only the revolute limits/drive change, never a part pose.
+        joint = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(COLLAR_JOINT))
+        home = env.spec["tube"]["collar_return_deg"]
+        joint.GetUpperLimitAttr().Set(home)
+        UsdPhysics.DriveAPI(joint.GetPrim(), "angular").GetTargetPositionAttr().Set(home)
+        st["collar_unlatched"] = True
+        env.event("entry_collar_released", label="skirt clear of entry collar")
     if not st.get("lifted"):
-        if dz > 0.005:
+        if clear:
             st["lifted"] = True
         st["seat_ref"] = None
         return
-    seated = lat <= SEAT_TOL_LAT and tilt <= SEAT_TOL_TILT and -0.0008 <= dz <= SEAT_TOL_Z
+    seated = (lat <= SEAT_TOL_LAT + LENGTH_ALLOW_M and tilt <= SEAT_TOL_TILT + ANGLE_ALLOW_DEG
+              and abs(dz) <= SEAT_TOL_Z + LENGTH_ALLOW_M)
     if not seated:
         st["seat_ref"] = None; st["seat_acc"] = 0.0
         return
@@ -524,13 +770,15 @@ def _maybe_catch(env, st, sg):
         st["seat_ref"] = rel; st["seat_prev"] = rel; st["seat_acc"] = 0.0
         return
     st["seat_acc"] = sg * min(0.0, sg * (st["seat_acc"] + (rel - st["seat_prev"] + 180.0) % 360.0 - 180.0)); st["seat_prev"] = rel
-    if -sg * st["seat_acc"] < CATCH_DEG:
+    if -sg * st["seat_acc"] < CATCH_DEG - ANGLE_ALLOW_DEG:
         return
     stg = env.stage
     # joint coordinates (deg): the catch angle J = the free cap's relative angle (mod 360), between 20 and 380 deg short of the
     # release angle (a catch beyond the release angle released again at once: seed 4 v2, -544.9 deg)
     top = RELEASE_DEG - CATCH_DEG
-    a = (sg * rel) % 360.0
+    factory_angle = cap_mount_angle(env.spec)
+    link_rel = rel - factory_angle
+    a = (sg * link_rel) % 360.0
     J = sg * (top - ((top - a) % 360.0))
     art = _tube_art(env); idx = art.get_dof_index("CapThread")
     art.set_joint_positions(np.array([math.radians(J)]), joint_indices=np.array([idx]))
@@ -540,7 +788,7 @@ def _maybe_catch(env, st, sg):
     # drives of this articulation have target velocity 0 (Coulomb friction): restore that.
     art._articulation_view.set_joint_velocity_targets(np.zeros((1, art.num_dof), dtype=np.float32))
     UsdPhysics.Joint(stg.GetPrimAtPath(COUPLE)).GetJointEnabledAttr().Set(True)
-    st["engaged"] = True; st["acc"] = J; st["prev"] = rel; st["n_catch"] = st.get("n_catch", 0) + 1
+    st["engaged"] = True; st["acc"] = J; st["prev"] = link_rel; st["n_catch"] = st.get("n_catch", 0) + 1
     st.setdefault("catches", []).append({"t": round(float(env.world.current_time), 4), "joint_deg": round(J, 2), "lat_mm": round(lat * 1000, 3),
                                          "tilt_deg": round(tilt, 2), "dz_mm": round(dz * 1000, 3)})
     st["seat_ref"] = None; st["seat_acc"] = 0.0; st["lifted"] = False
@@ -557,9 +805,10 @@ def _release(env, st):
 
 def audit_extra(env):
     st = getattr(env, "_t14", None) or {}
-    return {"declared_joint_changes": {"joint": COUPLE, "releases (jointEnabled -> False)": st.get("releases", []),
+    return {"declared_joint_changes": {"joint": COUPLE, "entry_collar": COLLAR_JOINT,
+                                       "collar_unlatched": bool(st.get("collar_unlatched")), "collar_indexed": bool(st.get("collar_indexed")), "releases (jointEnabled -> False)": st.get("releases", []),
                                        "catches (thread joint position set, jointEnabled -> True)": st.get("catches", [])},
-            "note": "the cap is a free rigid body held to the articulated thread link by a fixed coupling joint while the thread is "
+            "note": "The entry collar spring turns its permanent contact faces to the working detent on first lift. The backing beds under load and the compressed facing loads the thread drive on reclosure. The cap is a free rigid body held to the articulated thread link by a fixed coupling joint while the thread is "
                     "engaged; the joint is switched off at the release and on again at a re-catch. No pose writes to parts."}
 
 
@@ -567,8 +816,8 @@ def hud(env):
     try:
         st = getattr(env, "_t14", None)
         if st is None: return ""
-        return (f"Measured: cap turned {st['acc']:+.0f}° vs tube ({'right' if hand_sign(env.spec) > 0 else 'left'}-hand thread: free at {540 * hand_sign(env.spec):+.0f}°) · tube spun {st['tube_acc']:+.0f}° in the rack · "
-                f"thread {'engaged' if st['engaged'] else 'released'}{' (re-caught)' if st.get('n_catch') else ''} · active arm: {getattr(env, 'arm', 'right')}")
+        return (f"Measured: cap turned {st['acc']:+.0f}° vs tube · tube spun {st['tube_acc']:+.0f}° in the rack · "
+                f"seal window {st.get('seal_band', 'clear')} · thread {'engaged' if st['engaged'] else 'released'}{' (re-caught)' if st.get('n_catch') else ''} · active arm: {getattr(env, 'arm', 'right')}")
     except Exception:
         return ""
 
@@ -582,21 +831,30 @@ def privileged_observation(env):
     sp = env.spec; r = sp["rack"]; o = {"objects": {}, "fixtures": {}}
     for k in PARTS:
         s = env.part_state(k)
-        o["objects"][k] = {"pos": np.round(s["pos"], 5).tolist(), "quat_wxyz": np.round(s["quat_wxyz"], 5).tolist()}
+        quat = s["quat_wxyz"]
+        if k == "cap":
+            # The collision mesh's axes index the hidden tabs. Report the cap's
+            # seated frame, which moves rigidly with it and preserves its tilt.
+            half = math.radians(-cap_mount_angle(sp)) / 2
+            c, s_half = math.cos(half), math.sin(half)
+            w, x, y, z = quat
+            quat = (w*c - z*s_half, x*c + y*s_half, y*c - x*s_half, z*c + w*s_half)
+        o["objects"][k] = {"pos": np.round(s["pos"], 5).tolist(), "quat_wxyz": np.round(quat, 5).tolist()}
     o["objects"]["tube"].update(size_m={"body_diameter": 2 * TUBE_R, "body_length": SHOULDER - TUBE_BOT, "neck_diameter": 2 * NECK_R, "neck_height": NECK_H},
                                 note="pos = centre of the tube bottom; local z = tube axis; the cap sits on the neck (its bottom at the body top)")
-    o["objects"]["cap"].update(size_m={"diameter": 2 * CAP_R, "height": CAP_H}, note="pos = centre of the cap bottom (= tube shoulder); knurled polypropylene")
+    o["objects"]["cap"].update(size_m={"diameter": 2 * CAP_R, "height": CAP_H}, note="pos = centre of the cap bottom; pose axes align with the tube when factory seated and move with the cap")
     st = getattr(env, "_t14", None)
     o["fixtures"] = {
         "rack": {"row_axis": "world y", "pitch_m": PITCH, "holes_xy": [[round(v, 5) for v in h] for h in r["holes_xy"]], "target_index": r["target_index"],
                  "hole_diameter_m": 2 * HOLE_R, "guide_plate_z": [round(v, 5) for v in r["guide_z"]], "floor_z": r["floor_z"],
-                 "note": "single row; the other holes hold open tubes (same body, no cap); 3 mm gaps between neighbouring tube bodies"},
+                 "note": "single row; the other tubes are fixed, solid neighbours with no caps"},
         "target_tube_axis_xy": [round(v, 5) for v in r["holes_xy"][r["target_index"]]], "tube_shoulder_z": round(SHOULDER, 5),
         "cap": {"turned_deg": round((st["acc"] if st else 0.0), 1), "thread": ("engaged" if (st is None or st["engaged"]) else "released"),
+                "witness": st.get("seal_band", "clear") if st else "clear",
                 "release_after_deg": RELEASE_DEG, "tube_spin_deg": round((st["tube_acc"] if st else 0.0), 1),
                 "note": "turned_deg = cap rotation relative to the tube, counter-clockwise seen from above = positive; the thread lets go after "
                         "540 deg in its loosening direction (counter-clockwise for a right-hand thread, clockwise for a left-hand one; the "
-                        "thread hand is not reported); turned the tightening way the cap is at its seat (no rotation relative to the tube)"},
+                        "thread hand is not reported). At the start the tightening direction is blocked by the factory stop"},
         "cap_tray": {"center_xy": [round(x, 5) for x in sp["tray"]["center_xy"]], "inner_size_m": sp["tray"]["inner"], "floor_z": sp["tray"]["floor_z"], "wall_height_m": sp["tray"]["wall_h"]},
         "bench_top_z": BENCH_Z,
         "arms": {"right": {"base_xyz": sp["arms"]["right"]["base"], "tool_station_center_xy": sp["station"]["center_xy"]},
@@ -604,14 +862,14 @@ def privileged_observation(env):
         "tool_station_top_z": sp["station"]["top_z"]}
     o["objects"]["tube"]["size_m"].update(inner_diameter=2 * TUBE_RI, neck_bore_diameter=2 * NECK_RI, bottom_thickness=TUBE_FLOOR)
     b = sp["bar"]; cy_ = sp["cylinder"]
-    o["objects"]["bar"].update(size_m={"length": round(b["length"], 5), "diameter": b["d"]}, note="PTFE magnetic stir bar (μ 0.1); pos = centre, local x = bar axis")
+    o["objects"]["bar"].update(size_m={"length": round(b["length"], 5), "diameter": b["d"]}, note="PTFE magnetic stir bar; pos = centre, local x = bar axis")
     o["fixtures"]["graduated_cylinder"] = {"center_xy": [round(v, 5) for v in cy_["center_xy"]], "inner_diameter_m": round(cy_["inner_d"], 5),
                                            "inner_bottom_z": round(cy_["bottom_z"], 5), "rim_z": round(cy_["rim_z"], 5), "wall_m": cy_["wall"],
                                            "glass_force_limit_N": sp["limits"]["glass_force_N"], "note": "glass, clamped in a retort stand (rod on its -y side)"}
     o["fixtures"]["cap"].update(released_once=bool(st.get("released_once")) if st else False, catches=int(st.get("n_catch", 0)) if st else 0,
                                 note_catch="a released cap that has been lifted off the neck and set back on it (axis within 1.5 mm, tilt within 4 deg, seated on the shoulder) and turned 20 deg "
                                            "the tightening way catches the thread again; turned_deg then jumps to the thread angle matching the cap's orientation "
-                                           "(160-520 deg short of the seat, loosening direction)")
+                                           "(160-520 deg short of the factory stop, loosening direction). The seal window can fade while the backing beds in")
     return o
 
 

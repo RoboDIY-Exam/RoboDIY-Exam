@@ -89,8 +89,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 9. What varies between seeds
 Pump (rng 41000 + seed): centre (0.50, 0.02) ± 12 mm, yaw ± 10°, groove depth, label spot, screw slot yaws ± 90°, screw torque, tray (0.36, −0.24)
 ± 10 mm, gasket yaw ± 30°, bin (0.34, 0.26) ± 10 mm; the screw hands from rng 41900 + seed. Drain plug (rng 42000 + seed): pocket depth 55–65 mm, hex yaw,
-torque, thread hand. Bearings (rng 43000 + seed): shoulder depth, shoe preload, pull-out force, both bearings' yaw ± 30°. Public seed 11 (a right-hand
-drain plug, one right-hand and one left-hand screw); the maintainers keep one hidden seed.
+torque, thread hand. Bearings (rng 43000 + seed): shoulder depth, shoe preload, pull-out force, both bearings' yaw ± 30°. Public seed 11; the maintainers keep one hidden seed.
 
 ## 10. Assets and licences
 Own geometry (pump body, drain boss and plug, bore, shoes, bearings, cover, screws, gaskets, tray, bin, bench, pipe rack, cart, room) authored in

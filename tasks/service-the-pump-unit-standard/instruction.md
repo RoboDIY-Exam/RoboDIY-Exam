@@ -21,16 +21,22 @@ The valve:
   grip, and lifted or lowered tilted it binds on the recess wall. A paper label is stuck on its top; a vacuum cup does not
   seal where its lip lies on paper.
 - A boss cast onto the valve body beside the cover has a narrow, deep vent pocket. At its bottom sits the **vent plug**, a
-  13 mm hex bolt head on a washer; a narrow inspection slot in the boss wall shows it. The valve is on a vacuum line: while
+  13 mm hex bolt head on a washer. A thin inspection sleeve lines the mouth. Its lip can buckle permanently
+  under the hand or a tool. Early contact at the mouth shows up on the wrist before the plug is reached. A narrow inspection slot in the boss wall shows the plug. The valve is on a vacuum line: while
   the vent plug is closed, the line vacuum holds the cover down. The plug starts at its seat; loosened by at least one full
   turn (360°), it vents the valve.
-- Two slotted **cheese-head screws** hold the cover down. Their heads sit just below the cover top, in two open slots at the
+- Two captive slotted brass **cheese-head screws** hold the cover down. Their heads sit just below the cover top, in two open slots at the
   cover's edge; each has a screwdriver slot across it. They are screwed down to their seat.
 - The vent plug and each screw are either right-hand (loosening counter-clockwise seen from above) or left-hand (loosening
   clockwise), and nothing visible tells which. Turned the tightening way at its seat, a fastener does not move at all; turned
-  the loosening way, it turns against a friction torque. All three stay in the valve. The cover is free to lift only while the
-  vent plug is open (one full turn or more) and both screws have been loosened by at least two full turns (720°); it is held
-  again when it is back on its seat and both screws have been turned back the tightening way to their seat.
+  the loosening way, it turns against a friction torque. All three stay in the valve. The cover clamp releases when the
+  vent plug is open (one full turn or more) and both clamping shoes have cleared the cover. Each screw has its own
+  captive backstop at 420°, 540° or 660° from its tight seat in the loosening direction. Its setting is hidden in both
+  modes. The shoe clears 30° before that stop. In this last 30° the running torque falls from 0.35–0.60 N·m to
+  0.045 N·m. Feel the wrist torque **while the head is turning**. At either hard stop the head stops following and
+  the torque rises sharply. Take up play gently when finding the hand, unload before lifting out of a slot, and
+  record the rotation of each head for the return. The cover is held again when seated with both screws within
+  30° of their original tight seats.
 - Under the cover, the **old gasket** (a black flat rubber ring) lies in a groove in the cover's seat face, its top a little
   below the seat face. At one point a removal notch cuts through the groove's outer wall and runs deeper than the groove. The
   old gasket is not stuck: hooked under its outer edge at the notch and lifted, it comes out.
@@ -42,19 +48,38 @@ The drive shaft (everything on it comes off upwards; from the top):
   well sits a 13 mm hex nut (6.5 mm tall) on the shaft's threaded end, which stands up through the nut and ends just above it.
   The nut is captive in the cap: it turns in it but stays with it. It turns only one way, the way that loosens it, and resists
   with a friction torque; its thread may be right- or left-handed. The cap is held until the nut has been turned two full
-  turns (720°) the loosening way; then it lifts off with its nut.
+  turns (720°) the loosening way; then it lifts off with its nut. The thin aluminium wall surrounding the well has two opposed,
+  rib-backed blue lifting lands. Their diameter can lie at −60°, 0° or +60° from the short datum stripe on the top.
+  Its orientation varies between caps and is hidden in both modes. View the two proud lands from above, or gauge the
+  three diameters with clearance over the bare wall. Only the backed diameter stops the closing jaws early.
+  Open clear before turning to measure another diameter. Grip across the two lands to lift.
 - Under the cap, on the pulley's top face, a **circlip** sits in a groove of the shaft: a dark spring-steel ring, 1.2 mm thick,
   with two lugs side by side, each with a 2 mm square hole (6 mm apart). It comes out of the groove once both lugs have been
-  spread at least 0.7 mm each from their rest places, against their spring force; let go, they spring back.
+  spread at least 0.7 mm each from their rest places, against their spring force. Watch both holes or measure their separation as the jaws open. Hold both lugs spread and
+  lift the ring straight up 0.4 mm to clear the groove. If you unload before it clears, it can spring back into the groove
+  and you can engage it again. Excess spread permanently yields the spring ear.
 - The worn brown **pulley**: a flat rim 64 mm across with a narrower hub boss under it, which goes down into a round socket in
   the stand. Under the rim there is a gap of 10 mm above the socket's wall. The pulley is a press fit on the shaft: along the
-  last 10 mm above its seat it moves only against a steady force. Pulleys are oiled and slippery.
+  last 10 mm above its seat it moves only against a steady force. Its belt runs between two guide flanges. The worn
+  lower flange can crack if used to pull the fit. Two opposed webs run from the boss out under this flange. Read
+  their position from low on the side, or gauge radially just under the flange before lifting. The webs stop an
+  inward approach early. Open clear before changing angle. The white stripe on the worn pulley marks its keyway.
+  The web nearest the stripe lies at −60°, 0° or +60° from it, seen from above. Record this signed angle. Pull
+  under the web pair. Pulleys are oiled and slippery.
 - Under the pulley, in the narrow ring between the shaft and the socket's wall (12 mm wide), the old **key** stands upright in
-  a pocket of the socket's floor: a steel bar 4 x 8 mm and 13 mm tall, 4.5 mm of it proud. It is lightly held in the pocket.
+  a pocket of the socket's floor: a steel bar 4 x 8 mm and 13 mm tall, 4.5 mm of it proud. It is lightly held for the first 0.6 mm of upward withdrawal.
   The pulley's boss has a slot across its underside that goes over the key.
-- Beside the stand: a brass rack with the bright **new key**, standing in a pocket just like the shaft's; the bright **new
-  pulley**, the same as the old one, standing on its boss on the bench (a white line on its top and rim marks where its slot
-  is; the dark circle on its top marks its hub, 18 mm from the axis); an open blue parts tray; a light grey mat.
+- Beside the stand are a brass rack holding the **new key**, the **new pulley** standing on its boss, an open blue parts
+  tray and a light grey mat. The replacement key has a brass anti-rattle clip with two spring cheeks on the wide faces of
+  its proud end. A hard pinch flattens them. Watch the jaw opening at first contact and increase grip only enough to hold
+  the key on a short test lift. The key stands in a pocket like the shaft's. The dark circle on the pulley marks the edge
+  of its hub, 18 mm from the axis. A white line on its top and rim is the angular datum.
+- Three brass index plugs lie on the new pulley's top at −30°, +30° and +90° from the white line. One stands proud at the
+  casting register. The two pulleys are a matched pair: from the slot to this register on the spare is the same
+  signed angle as from the stripe to the nearer web on the worn pulley. Sight across the spare or lightly feel
+  the three tops for the step in height. Subtract the worn pulley's signed angle from the proud plug's angle
+  to get the spare's slot angle from its own white line. Positive angles run counter-clockwise viewed from above.
+  Both register positions vary and are hidden in both modes.
 
 A tool station (a black box with green rim stripes on a grey pedestal) stands beside the bench. The robot starts with its
 stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
@@ -84,16 +109,42 @@ The drive shaft, at the end:
 
 During the whole episode:
 
+- **Vent lip intact:** the thin rolled lip buckles above 90 N of total downward push from the robot. A crease remains in its face.
+- **Circlip reusable:** neither lug may spread more than 2.25 mm outward from its rest position.
+- **Drive key intact:** a misindexed pulley flattens the thin brass spring tongue on the end of the replacement key. With the pulley
+  axis within 2 mm of the shaft and its slot more than 15° off the pocket, a downward push above 1 N from the robot on
+  the pulley must never transmit more than 24 N of net contact load between pulley and key. A pulley standing proud with
+  increasing wrist force is a warning. Unload it and correct the alignment before applying seating pressure.
+- **Guard cap intact:** more than 5 N of total transverse robot push on the unsupported outer wall above the well
+  floor permanently creases the cap. Each land backs the wall within 15° of its centreline. The outer surface band
+  extends 1 mm inward from the bare outside radius. The push is measured in the plane perpendicular to the cap axis.
+- **Key spring cheeks intact:** more than 12 N across the broad faces of the replacement key's upper 4.5 mm permanently
+  flattens its brass cheeks. The face band extends 0.3 mm into each face. The load counts the normal component across
+  the key's narrow dimension. A damaged clip loses its two raised brass faces.
+- **Worn guide flange intact:** outside the belt track (beyond 7/8 of the outer radius), each web supports the lower
+  flange within 22.5° of its centreline. More than 18 N of total axial robot load on the remaining underside cracks
+  the flange permanently. The underside contact band is within 0.35 mm of the lower face. Both jaws count together.
+  A rising wrist load before the pulley moves warns that the fit is still holding. Unload and reposition if the
+  support is uncertain.
+- **Screw slots intact:** more than 320 N across either screw's slot rolls the brass edge permanently and leaves a
+  raised burr. Count the net transverse robot push on each of that head's two slot flanks and add their magnitudes.
+  The flank contact band is within 0.45 mm of either inner sidewall, from the slot floor to 0.15 mm above the head.
+  A purely axial push contributes zero.
+- These damage limits use the median over any 0.1 s (three successive 1/30 s measurements). Once exceeded, the
+  part is unserviceable for the rest of the episode. Contact loads use the net push of each contacting pair. Both jaws count together on the lip, the unsupported cap wall and the key cheeks. Each circlip reading is the larger of the two lug spreads. A yielded ear
+  sits 0.8 mm wider at rest. On a damaged replacement key the brass tongue is flattened flush.
 - **Pressed on its hub only:** the new pulley's rim is thin cast metal. The robot must never push on its top face outside the
-  hub (more than 18 mm from its axis) with more than 40 N up or down in total, averaged over any 0.1 s.
-- **Nothing dropped:** no part ever touches the floor.
+  hub (more than 18 mm from its axis) with more than 40 N up or down in total, as the median over any 0.1 s.
+- **Nothing dropped:** no part ever touches the floor. The floor contact detector registers a part above 0.5 N.
 - **Released and still:** for at least the last 1 s of the episode all the end conditions above hold, nothing of the robot or
-  its tool touches a part or the vent plug, no vacuum is on, and all parts are still (speed below 1 cm/s, angular speed below
+  its tool touches a part or the vent plug (contact detection above 0.005 N), no vacuum is on, and all parts are still (speed below 1 cm/s, angular speed below
   0.1 rad/s).
 
 The two jobs may be done in either order; only the count of stages reached follows the order above (the valve's, then the drive
 shaft's). The circlip, the guard cap and the nut do not go back on. Except for the closed cover, none of the placing and fitting
-conditions holds at the start.
+conditions holds at the start. For stage counting, the cover is off when its underside clears the valve top or its axis
+is more than 60 mm sideways from the valve axis. A removed shaft part is off when its underside clears the stud top or is
+more than 40 mm sideways from the shaft axis. Mat and tray height checks allow 2 mm of settlement below the surface.
 
 What differs from scene to scene: where the valve, the stand, the trays, the bin, the rack, the new pulley and the mat are; how
 the valve, the rack and the new pulley are turned; the orientation of the screw slots, of the vent plug's head and of the nut;

@@ -6,84 +6,52 @@ that arm. Everything you do happens in the scene that is graded: there are no re
 
 ## The task
 
-Unscrew the orange cap of the sample tube in the rack, take the magnetic stir bar out of the graduated cylinder and drop
-it into the tube, then screw the cap back on tight; the tube must stay upright in its rack hole.
+Unscrew the orange cap on the sample tube. Take the white magnetic stir bar out of the graduated cylinder and lower it onto the glass insert inside the tube. Screw the cap back on and leave the tube upright in its rack.
 
-Two robot arms stand side by side on a lab bench in a molecular-biology lab (Isaac Sim 5.1, PhysX: real contacts,
-gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
-`use_arm left` selects the arm that the following requests drive (the right arm at the start); the other arm keeps its
-last pose and keeps squeezing whatever its jaws hold. The two arms are real bodies: keep them out of each other's way.
+The blue rack holds five closely spaced tubes. Only the clear tube with the orange cap is hollow. Its rack hole keeps it upright but lets it spin. A green cap tray stands between the rack and the tall glass cylinder. The cylinder is clamped to a stand. The slippery bar lies at the bottom.
 
-- In front of the arms, a blue rack holds five 50 mL tubes in one row along world y, close together: only narrow gaps
-  separate their bodies. Four tubes are open. One, an empty clear tube, carries an orange, knurled screw cap on its
-  neck.
-- The capped tube stands loose in its hole: it cannot tilt or come out of the rack, but it turns freely about its own
-  axis. Turned on its own, the cap simply drags the tube round with it.
-- The cap's thread is either right-hand (it loosens counter-clockwise seen from above) or left-hand (it loosens
-  clockwise), and nothing visible tells them apart. The cap is screwed down to its seat: turned the tightening way it
-  does not move relative to the tube at all; turned the loosening way it turns against a friction torque. The thread
-  lets go once the cap has turned 540° (1.5 turns) relative to the tube in its loosening direction. The cap does not
-  rise on the thread: after the thread has let go, the cap still sits on the neck and must be lifted off it. A cap that
-  has been lifted off the neck and set back on it (centred on the tube, upright, resting on the tube's shoulder) and is
-  then turned 20° the tightening way relative to the tube catches the thread again; from there it turns the tightening
-  way, against the same friction torque, until it reaches its seat, 160° to 520° further on.
-- A green cap tray stands on the bench to the right of the rack. Further right, a tall, narrow glass graduated cylinder
-  stands in a retort stand (its clamp rod on its far side); a small white PTFE magnetic stir bar (a rounded rod,
-  slippery) lies at its bottom. Glass breaks: do not press hard on the cylinder.
-- Each arm has its own light-grey tool-station cabinet with a black box on top (orange rim stripes) beside it. Both arms
-  start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or has
-  one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The prints
-  of both arms count toward one limit; a design used on both arms is printed twice.
+### The tube and cap
 
-Success is judged on the episode:
+A slack sensor wire runs under the rack from the base of the clear tube. More than **150°** of tube rotation either way from its starting angle tears the wire. Count full turns. The red stripe is on the tube label and turns with the tube. The white tick on the rack stays fixed. A jaw can hide the stripe. The wire gives no warning pull before it tears.
 
-- **Cap unscrewed:** at some time the thread has let go (the cap turned at least 540° relative to the tube in its
-  loosening direction).
-- **Stir bar in the tube:** its centre inside the tube's bore, at least 0.5 mm from the bore's wall, between the tube's
-  bottom and its shoulder.
-- **Cap screwed back on:** at the end the cap's thread is engaged again (after having let go) and the cap is within 30°
-  of its seat.
-- **Tube upright in its rack hole:** the tube's axis within 1.5 mm of its hole's axis, its bottom within 2 mm of where
-  it started, tilted less than 3°.
-- **Glassware intact:** the arms and their tools never press on the graduated cylinder (its glass or its foot) with more
-  than 25 N (the push on it, averaged over 1/30 s, as the median over any 0.1 s).
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of either arm or its
-  tool touches the cap, the tube or the stir bar, no vacuum holds one, and all three are still (speed below 1 cm/s,
-  angular speed below 0.1 rad/s).
-- **Nothing dropped:** none of the cap, the tube and the stir bar ever touches the floor.
-- A touch counts from 0.4 N on the cap or the tube and from 0.1 N on the stir bar (a little less than each weighs).
+All thread angles are turns of the cap *relative to the tube*. The thread hand and friction are hidden. At the factory stop there is a little play in the tightening direction. In the loosening direction the cap turns against resistance. It releases after **540°**. It stays at the same height as it unscrews. The tabs under the skirt can still catch under the amber thread lead if they miss its exits.
 
-The first three conditions do not hold at the start.
+Lifting the cap bottom **5 mm** above the shoulder frees the entry collar. Its three gaps shift together to a new angle. Both their starting position and the shift are hidden. The gaps are visible on the open neck. A cap whose tabs rest on the lead sits high. A missed entry can be tried again. More than **12°** of tightening while the tabs bear on the raised lead permanently strips the thread start. Backing off reduces this angle. Unloading the tabs or dropping into a gap clears it.
 
-What differs from scene to scene: where the rack, the tray and the cylinder stand, which hole holds the capped tube, how
-the tube is turned at the start, the cylinder's bore and depth, the stir bar's length and how it lies, the cap's thread
-hand and its friction torque. The thread hand and the friction torque are hidden:
-they are not reported in either mode.
+To engage again, the cap must sit on the shoulder with its axis within **1.5 mm** of the tube axis, its bottom within the same distance of the shoulder, and its tilt within **4°**. A **20°** tightening turn in that position catches the thread.
 
-Conventions:
+The cap has a foam-backed face liner. First contact and the amount its backing can settle are hidden. After contact, some thread travel beds the backing and the rest compresses the facing. At a fixed angle the backing can keep settling, taking pressure off the facing. This bedding is permanent. Backing off relieves the remaining compression.
 
-- Units: metres, seconds, degrees. World frame: z up; the bench top is at z = 0.80; the right arm's base is at
-  (0, −0.32, 0.812) and the left arm's at (0, +0.32, 0.812). Quaternions are (w, x, y, z).
-- `observe` reports the active arm in its usual fields (joints, TCP, hand pose, jaw opening, tool, wrist force/torque)
-  and both arms under `arms` (`right`, `left`); `arm` names the active one. In the contact names, the left arm's links
-  and tools are `robot:L.<link>` and `tool:L.<tool>`. Each hand carries a wrist camera: `wrist` (right) and
-  `wrist_left`.
-- `move_hand` moves the working point (TCP) of the active arm's mounted tool: for the stock fingers the centre between
-  the pads, for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
-  `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a finger tool's jaws close along world
-  (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a yaw within 170° of 0. `tilt_deg` (at most 75°) tilts
-  the tool axis about the jaw axis: at yaw ψ, a positive tilt leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and
-  reach 112 mm below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the
-  opening, and closed on something wider than the commanded opening they push with a force that grows with the
-  difference, up to the tool's force limit.
-- A station's box opening is 250 mm along world x and 150 mm along world y and the box is 340 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A design that is too wide for
-  that opening is not printed.
+The window is dark when unloaded, yellow on contact and green from **6°** of facing compression. Resistance rises with the colour changes and eases as the backing settles. The seal must still be green after settling. On an intact liner, green that holds for **3 s** at a fixed angle confirms this. More than **24°** of facing compression splits the liner permanently, even if it later relaxes.
+
+### Handling limits
+
+The load ratings apply over **0.1 s**. The net pushes from both jaws, arms and tools add together. A squeeze counts even with the hand held still. Damage is permanent.
+
+- The thin cap skirt creases above **26 N** when unsupported. A squeeze shows in the gap between the commanded and measured jaw openings. The neck supports a centred cap within the centring tolerance above while its bottom is within **6 mm** of the shoulder.
+- The white jacket on the bar splits above **18 N**. Jaw opening and wrist force show when something resists the hand.
+- The pale glass insert sits at a hidden depth. Its face is visible through the open neck and bears weight on contact. More than **20 N** on it from the bar, arms and tools combined cracks it. So does a landing after an unsupported fall of more than **12 mm**, measured at the bar's centre.
+- The graduated cylinder, including its foot, breaks above **25 N** from the arms and tools.
+
+### At the finish
+
+The bar must rest on the insert. Its centre must be between the inner floor and shoulder and at least **0.5 mm** inside the bore wall. The cap must have come off its thread and caught again. The liner must hold a seal and all parts must be intact. Dark marks show damage to the wire, skirt, thread start, liner, bar or insert.
+
+Keep the tube axis within **1.5 mm** of the centre of its original hole, the bottom within **2 mm** of its starting height, and the tilt within **3°**. The cap, tube and bar must never touch the floor.
+
+Leave the parts in their finished positions and still for the final **1 s**. Both arms and all tools must be clear of the cap, tube, bar, insert and thread lead. Release every vacuum hold. Keep the parts as rigid bodies under gravity. Only the built-in task mechanisms and the robot's vacuum attachment may join a part.
+
+### The cell
+
+The fixtures can stand in different places. The capped tube's hole and starting angle, the cylinder bore and depth, and the bar's length and orientation can change. Neither mode reports the hidden properties. In privileged mode the cap fixture also reports the visible window colour as `clear`, `touch` or `sealed`.
+
+Both arms face +x. The left arm is on the +y side. The right arm starts active. Select one with `use_arm right` or `use_arm left`. The other stays in place and keeps its grip. Each arm starts with stock fingers and uses its own station. Printing the same design on both arms counts as two prints.
+
+Positions are in metres, time in seconds and hand angles in degrees. World z points up. Quaternions use (w, x, y, z). The bench top is at z = 0.80. The arm bases are at (0, −0.32, 0.812) on the right and (0, +0.32, 0.812) on the left.
+
+`observe` reports the active arm and lists both arms under `arms`. The wrist cameras are `wrist` and `wrist_left`. `move_hand` moves the working point of the mounted tool. At zero yaw its jaws close along world y. At yaw ψ the closing direction is (−sin ψ, cos ψ, 0). Positive tilt leans the tool toward (cos ψ, sin ψ, 0). Yaw reaches 170° either way and tilt reaches 75°. The hand normally takes the shorter turn. The reply reports when a wrist stop changes or prevents it.
+
+The stock fingers open to 80 mm. Finger jaws are position driven. When something blocks closure, force increases with the difference between actual and commanded opening up to the tool's force limit. Each station opening is 250 mm along world x and 150 mm along y. It is 340 mm deep. The hand enters pointing down with its long axis along x and its jaws fully open.
 
 ## How you control the robot
 

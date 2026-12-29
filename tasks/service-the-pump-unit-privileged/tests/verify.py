@@ -111,6 +111,8 @@ def key_in(row, sp):
 
 def pulley_geom(row, sp, name="new_pulley"):
     p, _, tl, yaw = pose(row, name); s = sp["shaft"]
+    if name == "new_pulley":
+        yaw += sp["new_pulley"]["index_deg"]
     return {"up_mm": round(1000 * (p[2] - s["seat_z"]), 3), "axis_mm": round(1000 * math.hypot(p[0] - s["center_xy"][0], p[1] - s["center_xy"][1]), 3),
             "tilt_deg": round(tl, 3), "slot_off_deg": round(abs((yaw - s["key_deg"] + 180.0) % 360.0 - 180.0), 2)}
 
@@ -156,11 +158,24 @@ def boss_load(trace):
 
 
 def outside_hub_load(trace):
-    """The load on the new pulley outside its hub: the mean over any 0.1 s (3 rows)."""
-    imp = np.cumsum([0.0] + [float(r.get("hub_out_impulse_Ns", 0.0)) for r in trace]); n = 3
-    dt = np.array([max(trace[i]["t"] - trace[max(i - n, 0)]["t"], n / 30) for i in range(len(trace))])
-    load = np.array([imp[i + 1] - imp[max(i + 1 - n, 0)] for i in range(len(trace))]) / dt; i = int(np.argmax(load))
-    return {"ok": bool(load[i] <= TOL["hub_out_N"]), "max_outside_hub_N": round(float(load[i]), 2), "at_t": trace[i]["t"]}
+    rows = np.array([r["hub_out_impulse_Ns"] * 30 for r in trace])
+    load = np.median(np.lib.stride_tricks.sliding_window_view(rows, 3), axis=1)
+    i = int(np.argmax(load))
+    return {"ok": bool(load[i] <= TOL["hub_out_N"]), "max_outside_hub_N": round(float(load[i]), 2), "at_t": trace[i + 1]["t"]}
+
+
+def service_integrity(trace):
+    """Reconstruct the rolling peaks and check the scene's permanent damage record."""
+    results = {}
+    for part, unit, limit in (("vent_lip", "N", 90.0), ("circlip_lug", "mm", 2.25), ("drive_key", "N", 24.0),
+                              ("cap_skin", "N", 5.0), ("key_cheeks", "N", 12.0), ("guide_flange", "N", 18.0),
+                              ("screw0_slot", "N", 320.), ("screw1_slot", "N", 320.)):
+        values = np.array([r["service_loads"][part] for r in trace])
+        med = np.median(np.lib.stride_tricks.sliding_window_view(values, 3), axis=1)
+        i = int(np.argmax(med))
+        results[part + "_intact"] = {"ok": bool(med[i] <= limit and part not in trace[-1]["service_damage"]),
+                                    "unit": unit, "limit": limit, "peak": round(float(med[i]), 4), "at_t": trace[i + 1]["t"]}
+    return results
 
 
 def released_and_still(trace, sp):
@@ -184,10 +199,22 @@ def verify(ep_dir):
     sp = json.loads((ep / "scene_spec.json").read_text())
     trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
     audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
-    if len(trace) < 40:
-        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
+    samples = ("vent_lip", "circlip_lug", "drive_key", "cap_skin", "key_cheeks", "guide_flange", "screw0_slot", "screw1_slot")
+    complete = ("backstop_deg" in sp.get("screws", {}) and "index_deg" in sp.get("new_pulley", {}) and "web_deg" in sp.get("pulley", {}) and "land_axis_deg" in sp.get("cap", {}) and len(trace) >= 40
+                and all(all(k in row.get("service_loads", {}) for k in samples) and "service_damage" in row for row in trace))
+    if not complete:
+        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace),
+                                                           "reason": "incomplete service inspection record"}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     preds = final_state(trace[-1], sp)
+    # Check that the vent and both shoes were clear together when the clamp released.
+    stops = sp["screws"]["backstop_deg"]
+    release = next((r for r in trace if r.get("clamp_released_once")), None)
+    cleared = bool(release and release["vent_deg"] >= TOL["vent_open_deg"]
+                   and all(angle >= stop - 30. for angle, stop in zip(release["screw_deg"], stops)))
+    preds["screws_tight"]["ok"] &= cleared
+    preds["screws_tight"]["shoe_clear_at_release"] = cleared
+    preds.update(service_integrity(trace))
     preds["pressed_on_hub_only"] = outside_hub_load(trace)
     preds["released_and_still_1s"] = released_and_still(trace, sp)
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()

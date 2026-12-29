@@ -85,7 +85,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 `make_spec`: the fixture from rng(2000 + seed) as in the shim-and-pin task (slot width, pad and shoe preloads hidden;
 part and fixture positions); the counterbore depth 20–26 mm from rng(9200 + seed) (hidden); the clamp from
 rng(32900 + seed): its place, pocket depth 55–65 mm, hex yaw, friction torque 1.6–3.0 N·m and thread hand (hidden).
-The key setting uses rng(61300 + seed). Public seed 11 (a left-hand bolt); the maintainers keep one hidden seed.
+The key setting uses rng(61300 + seed). Public seed 11; the maintainers keep one hidden seed.
 
 ## 10. Assets and licences
 Own geometry (bench, tooling plate, locator, boss, clamp, draw bar, bolt, springs, stands, parts, CNC machine, trolley,
