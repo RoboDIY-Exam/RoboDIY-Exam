@@ -130,6 +130,9 @@ task with one tool is still welcome.
 
 6. **Run the official models (required).**
 
+   Before every round of runs, get the newest code: `git pull` (in a fork: from this repository's `main`), then
+   `robodiy sync $T`. Runs of an old platform or an old version of the task do not count.
+
    First the difficulty check, with the two strongest models of the benchmark: run GPT-6.2 Astra and Claude Opus 5.5
    five times each, in the standard mode, on your scene and on the current platform. **Each of them may succeed at most
    twice in its five runs.** Three or more successes of one of them: the task is too easy; make it harder, check it
