@@ -6,34 +6,44 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Install the SSD and replacement graphics card, park the old card in the red tray and close the case.
+Install the SSD and the green-striped graphics card. Leave the red-striped card in the red tray and close the case.
 
-A desktop PC lies on its side, fixed to a service bench. Its metal side panel rests in a shallow recess; its top is 1.8 mm above the rim. Two captive slotted fasteners sit in notches on opposite edges. Each has a quarter turn of travel and a hard stop in the other direction. The paper service label interrupts the smooth panel surface. Vacuum holds on the bare metal of the panel only, not on the paper, the cards or the SSD. Yellow tape marks the panel's place on the mat.
+The PC lies on its side. Only its metal panel holds vacuum, and the paper label can leak. Yellow tape marks its place on the mat. The old card covers the SSD socket. The SSD is in the open tray. The replacement stands on the blue carrier. Positions, cam headings and the label vary. Cam hands, release angles, friction and spring forces are hidden. The marks move, the parts click and the wrist feels resistance.
 
-The red stripe identifies the installed card. A pale latch is visible through a deep, narrow guide beside one end. Pressing it over centre leaves it down so the same arm can withdraw the card. The connector resists extraction and binds when pulled at more than about 8° of tilt. The red tray has two rests for the shroud. The replacement stands on a blue carrier and has a green stripe.
+### Service order
 
-The old shroud covers the SSD connector. The SSD, the little green board, rests at an angle on an open tray. With the wrist pointing down, present the gold edge to the socket at the board's entry angle. Its seat is on the lower lip of the socket, midway between the side guides and 1.4 mm in front of the black block. The edge engages when it comes to rest within 2 mm of the seat, at 20–25° and square to the socket within 3° (yaw and roll). An engaged board stays up at its slant when released and pivots about that edge; a board that drops flat has not engaged and must be presented again at the slant. Press the opposite end down until the retaining clip catches, about 0.5° before flat; a tail that has not caught springs up again. The replacement graphics card goes straight into the vacant slot; pressed right home, within 0.5 mm of its seated height, it latches and the retention latch returns. Finish by putting the panel in its recess and turning both fasteners home.
+Complete each operation before the next. An early click can leave the assembly permanently out of order.
 
-The placements, fastener slot orientations and label position vary. The cam hands, friction torque, latch resistance, connector extraction and insertion forces and SSD clip force are hidden. The paper can be located by sight or by loss of seal.
+1. Open the two cams. Both followers must be clear at the same time. Each releases between 50° and 100° from home. Its yellow index snaps ahead as the follower clears. The head resists at either end of its travel.
+2. Leave the panel on the mat with suction detached. Park its centre within 15 mm of the mark and within 1 mm of resting height. Keep tilt within 1° here and when the panel goes back on the case.
+3. Release the old card’s keeper. The pale carriage runs under a slotted bezel. The cooler scale marks identical stations on the concealed keeper strip. Blind pockets bottom shallow. One opening yields farther. The first detent can hold the carriage down while the card is still captive. Below the lip, one side gives against a spring and the other binds. The opening and the yielding side vary independently. Check the orange tongue flag against the green release mark. A captive cross-pin resists lifting. An intact carriage can back out.
+4. Release the old card in the red tray. Its connector binds at about 8° of tilt. The whole shroud must be inside the rim from above, supported by the tray. Its lowest edge must be below the rim and no more than 1 mm below the floor of the tray.
+5. Engage the SSD’s gold edge between the socket guides. At rest, its nose should be within 2 mm of the seat, including after clipping. The board must slope up from the nose at 20–25°, with yaw and roll each within 3° of square. An engaged board stays inclined when released. A loose board can be picked up again. Whenever the robot touches the SSD, keep the wrist within 3° of vertically down.
+6. Catch the tail under the clip. A loose tail springs back up. The clipped board must lie within 1.5° of flat.
+7. Seat and latch the replacement card. Keep it within 2 mm of the seat on each horizontal axis and within 2° in tilt and yaw. The slot spring resists, then the card clicks home within 0.5 mm of seated height. Its final height must be within 1 mm of the seat. The button must return to within 0.8 mm of its raised height.
+8. Secure the panel in its recess. Its centre must be within 2 mm horizontally and 0.8 mm vertically of its seat. Allow 2° of yaw error, with either end forward. With the replacement latched and the panel seated, turn each cam from outside to inside 12° of home.
 
-**Success conditions**
+### Loads and damage
 
-The order counts: each of the steps 1 to 8 must be reached after the one before it.
+Loads count throughout service. Each reading reflects a short interval. High load counts when it predominates over any 0.1 s, even if the hand has come to rest. A brief knock can drop out. Use the net push at each contact. Add the loads on opposite jaws, even when little shows at the wrist.
 
-1. Open both captive fasteners through at least 86° in their respective releasing directions.
-2. Release the level panel on the mat. Its centre must be within 15 mm of the marked centre, its height within 1 mm of resting height, and its tilt at most 1°.
-3. Press the retention latch until it clicks down.
-4. Clear the old card from the slot and leave it resting in the red tray, released, with the whole shroud inside the rim in plan view. Its lowest shroud edge must lie below the rim and at or above the tray floor with 1 mm allowance.
-5. Engage the SSD nose at 20–25° to the motherboard. Keep the wrist within 3° of vertically down whenever the tool or hand contacts the SSD above 0.005 N.
-6. Catch the tail under its spring clip. Its final angle must be within 1.5° of flat and its nose within 2 mm of the socket seat.
-7. Seat and latch the replacement card. Its error in each horizontal direction must be at most 2 mm, its height error at most 1 mm and its tilt at most 2°. The latch must return to within 0.8 mm of its raised height.
-8. Secure the seated panel. Its centre must be within 2 mm horizontally and 0.8 mm vertically of its seat, with at most 1° tilt and 2° yaw error. With the panel in its recess, turn both captive fasteners from open to within 12° of closed.
-9. Do not push or pull vertically with the hand or its tool on the latch with more than 30 N, nor with more than 80 N on any of these: the replacement card, the case (walls, rim, panel ledge, fastener posts and motherboard), the card slot (with the shroud rests), the SSD socket (with its lip, side guides, standoff and clip) and the adjacent coolers (with the latch guide). What counts is the smaller of the vertical contact force on the part and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median over any 0.1 s, at any time in the episode. On the SSD the vertical contact force alone counts, limit 30 N, as the same median over the whole episode; the forces of both jaws add up.
-10. Keep every workpiece off the floor throughout (floor contact above 0.02 N fails).
-11. Hold the completed assembly for the last second with all parts released, no vacuum attachment, hand or tool contact at most 0.005 N, part speeds below 0.01 m/s and angular speeds below 0.20 rad/s.
-12. The platform checks that every workpiece stayed a free body under gravity, held only by contact, by suction and by the PC's own fasteners, latch, slot, socket and clip. Nothing you can do through the robot breaks this.
+- **Cam drives.** More than 1.6 N·m about either cam’s vertical axis shears its drive dog. The turning load from the arm, hand and tool counts in either direction. A dark line appears and the head spins free. The panel needs both drives to release and lock. On this bench, a guarded `move_hand` (`--stop N` or `stop_on_contact_N`) also has a 1.0 N·m torque stop on either cam. The arm unloads and reports the measured torque, which can overshoot the setting. An unguarded turn can shear the dog between wrist readings.
+- **Release carriage.** An axial overload buckles the stem. A sideways overload splits the guide. Strength varies between cases. The wrist feels travel stop. Two amber indicators above the bezel warn well before failure and stay lit briefly after unloading. The indicator nearer the case centre monitors the stem. The other monitors the guide. Either stays red after fracture and retention fails permanently.
+- **Card slot.** Until the old card rises 11 mm clear, a crooked pull can peel the end contacts. The stripe shows end-to-end tilt. While the robot bears on the card above 2.5° of end-to-end tilt, a rise of more than 0.30 mm from its lowest tilted height causes damage. Pauses still count. Peeled contacts prevent latching.
+- **SSD.** A raised brass shoe marks the hidden standoff. Its backing extends 6 mm fore and aft. Once the nose engages, pressing outside that strip within 10° of flat can crack a solder joint above 2.4 N. After the click the shoe’s bonded insert takes the load. Count the whole push into the upper face within 45° of perpendicular. A dark seam marks either fracture.
+- **Replacement card.** Excess vertical load cracks its edge carrier, including after the latch clicks. A dark line appears across the green stripe. Add vertical push or pull at the contacts, including friction. Count the smaller of that load and total wrist force.
+- **Strain flags.** Two blue windows on the cooler beside the slot turn white well before damage. The window nearer the SSD socket monitors its clipped insert. The next monitors the replacement carrier. Their strengths vary independently. A white warning does no harm. It stays visible under load and for two seconds after the load eases. Both windows are visible from above.
+- **Fan shrouds.** Three identical spring tabs show where metal backs each housing. On the old card the tab over its brace stops almost immediately. The others dip. The replacement has a folded bracket. One tab stops on its high roof lug. Another dips, then meets a firm lower flange which backs the side walls. The third springs freely. The wrist feels the stop and the tab travel shows which surface it met. The locations vary. More than 14 N of inward push outside 13 mm fore and aft of the side-wall backing splits either housing. Count the whole push within 45° of the transverse axis, summed over both sides.
 
-World coordinates are metres, z up. Yaw is positive counter-clockwise viewed from above. The card pose is at the centre of its footprint at connector-tip height. The SSD pose is at the middle of its gold edge, with local +y toward the tail. Use newtons for forces and degrees for angles.
+Damage is permanent. Vertical push or pull is limited to 30 N on the SSD and button and 80 N on the case, slot, SSD socket and adjacent coolers. The case includes the rim, ledge, cam posts and motherboard. The slot includes its rests, the socket includes the guides, lip, standoff and clip, and the coolers include the button guide. Count the full vertical load on the SSD. For the button and fixed fittings use the smaller of the vertical load and total wrist force.
+
+### Finish
+
+Keep all five moving parts off the floor. Floor contact above 0.02 N fails. The tray must support more than that load for the old card to count as parked. For the SSD wrist rule and for release, a push above 0.005 N from the arm, hand or tool counts as touch. Release means suction detached and contact clear.
+
+For the final second, keep the old card parked, SSD clipped, replacement latched, button raised and panel secured, all at their finished poses. All five parts must stay released. Keep their speeds within 0.01 m/s and their angular speeds within 0.20 rad/s. They remain under gravity, held by contact, suction or the PC’s own mechanisms.
+
+World coordinates are in metres, with z up. Positive yaw is counter-clockwise from above. A card’s pose is at the centre of its footprint at connector-tip height. The SSD pose is at the middle of the gold edge, with local +y toward the tail. Forces are in newtons and angles in degrees.
 
 ## How you control the robot
 
@@ -59,7 +69,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1600 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1350 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

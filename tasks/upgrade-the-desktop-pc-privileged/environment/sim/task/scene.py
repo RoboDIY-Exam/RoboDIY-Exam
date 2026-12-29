@@ -1,5 +1,7 @@
 """One-arm PC service bench. Geometry is in metres, with z up."""
+from collections import deque
 import math
+from statistics import median
 import numpy as np
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
 from robodiy_sim import author as S
@@ -13,7 +15,11 @@ MECH = ROOT + "/Mech"
 CLAMP_J = MECH + "/PanelClamp"
 PARTS = {k: ROOT + "/" + k.title().replace("_","") for k in ("cover","old_card","new_card","ssd","latch")}
 SEALABLE = {k: k == "cover" for k in PARTS}
-DECLARED_JOINTS = [MECH + "/"]
+DECLARED_JOINTS = [MECH + "/" + name for name in (
+    "Screw0", "Screw1", "PanelClamp", "LatchSlide", "OldLatch", "SlotFriction",
+    "M2Socket", "SSDClip", "NewContacts", "NewLatch", "ButtonDetent")]
+PAD_BANKS = {"old_card": "OldPads", "new_card": "NewPads"}
+DECLARED_JOINTS += [MECH + f"/{bank}/Slide{i}" for bank in PAD_BANKS.values() for i in range(3)]
 TOOL_NAMES = {"T00": "stock fingers"}
 FAST_CONTACTS = IK_SMOOTH = True
 BT = 0.78
@@ -28,6 +34,16 @@ CARD_L, CARD_W, CARD_H = 0.150,0.034,0.100
 TONGUE_X, TONGUE_DEPTH = -0.014,0.014
 SSD_L, SSD_W, SSD_T = 0.080,0.022,0.0035
 SSD_ANGLE = 22.5
+KEEPER_PITCH = .0035
+KEEPER_STATIONS = tuple(i*KEEPER_PITCH for i in range(-3,4))
+LAMP_ROOT = ROOT+"/Coolers/LoadLamp"
+SLOT_PEEL_DEG = 2.5
+SSD_UNSUPPORTED_N = 2.4
+SHROUD_WALL_N = 14.
+RIB_HALF_SPAN = .013
+RIB_STATIONS = (-.028, 0., .028)
+SHOE_HALF_SPAN = .006
+SHOE_STATIONS = (.046, .061, .076)
 # The gold edge engages anywhere within SEAT_REACH of its seat and is drawn to within SEAT_PLAY of it (the verifier allows 2 mm).
 SEAT_REACH, SEAT_DEEP, SEAT_PLAY, SEAT_SQUARE = 0.0020, 0.00075, 0.0013, 3.0
 NODE = (0.260, 0.360, 0.135)                  # outer x, y, tall
@@ -46,8 +62,15 @@ HEAD_R, HEAD_H = 0.0050, 0.005                # slotted cheese head
 HEAD_TOP = COVER[2] - RECESS - 0.0005         # its top above the rim: 0.5 mm below the cover's top (it also stops the cover from being slid off)
 SLOT_W, SLOT_D, SLOT_CH = 0.0020, 0.0025, 0.0003
 SCREW_MASS, SCREW_INERTIA = 0.05, 5e-6
-LOOSE_DEG, TIGHT_DEG = 86.0, 12.0
-SEAT_TOL = {"xy_mm": 2.0, "z_mm": 0.8, "tilt_deg": 1.0, "yaw_deg": 2.0}
+TIGHT_DEG = 12.0
+CAM_RELIEF_DEG = 12.0
+CAM_SHEAR_NM = 1.6
+CAM_GUARD_NM = 1.0
+# Clearance for measurement and settling at the published pose tolerances.
+MM_ALLOW = .1
+DEG_ALLOW = .1
+SEAT_TOL = {"xy_mm": 2.0 + MM_ALLOW, "z_mm": 0.8 + MM_ALLOW,
+            "tilt_deg": 1.0 + DEG_ALLOW, "yaw_deg": 2.0 + DEG_ALLOW}
 def _qz(yaw_deg):
     h = math.radians(yaw_deg) / 2
     return Gf.Quatf(float(math.cos(h)), 0.0, 0.0, float(math.sin(h)))
@@ -245,11 +268,16 @@ def add_screws(A, spec):
             _hull(A, PL + f"/Half{side + 1}", [[x, y, z] for x, y in lo for z in (-HEAD_H, -SLOT_CH)] + [[x, y, 0.0] for x, y in hi], steel, pm)
         _hull(A, PL + "/SlotFloor", [[x, y, z] for x, y in _poly(HEAD_R, 24) for z in (-HEAD_H, -SLOT_D)], A.mat("SlotDark", (.02, .02, .02), .7), pm)
         PhysxSchema.PhysxRigidBodyAPI.Apply(st.GetPrimAtPath(PL)).CreateEnableSpeculativeCCDAttr(True)
+        # Visible witness on the slotted head and a fracture line across its drive.
+        A.box(PL + "/Index", (.0031, 0., .00005), (.0022, .0011, .0001), A.mat("CamIndex", (.92,.66,.12), .55), .00002)
+        crack = A.box(PL + "/ShearLine", (-.0030, 0., .00008), (.0028,.00065,.00012), A.mat("ShearedDieCast", (.12,.08,.06), .65), .00002)
+        UsdGeom.Imageable(crack).MakeInvisible()
         jt = UsdPhysics.RevoluteJoint.Define(st, PM + "/Thread"); jt.CreateBody0Rel().SetTargets([PM + "/Base"]); jt.CreateBody1Rel().SetTargets([PL])
         jt.CreateAxisAttr("Z"); jt.CreateCollisionEnabledAttr(False)
         jt.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, HEAD_H + 0.004)); jt.CreateLocalRot0Attr().Set(_qz(hy))
         jt.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); jt.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
-        lo, hi = (-0.3, 90.5) if sc["thread_hand"][k] == "right" else (-90.5, 0.3)
+        stop = sc["release_deg"][k] + CAM_RELIEF_DEG
+        lo, hi = (-0.3, stop) if sc["thread_hand"][k] == "right" else (-stop, 0.3)
         jt.CreateLowerLimitAttr(lo); jt.CreateUpperLimitAttr(hi)                # seated: no turning the tightening way
         dr = UsdPhysics.DriveAPI.Apply(jt.GetPrim(), "angular"); dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(20.0)
         dr.CreateMaxForceAttr(float(sc["friction_torque_Nm"])); dr.CreateTargetVelocityAttr(0.0)
@@ -353,7 +381,7 @@ def make_spec(seed, variant=None):
     seat = [nx,ny,board+.005]
     stand = xy(.28,-.30)
     tray = xy(.47,-.31)
-    return {"seed":int(seed),"task":TASK_ID,"worktop_z":BT,"robot_base":[0,0,BT+.008],"clear_top_z":rim+.005,
+    spec = {"seed":int(seed),"task":TASK_ID,"worktop_z":BT,"robot_base":[0,0,BT+.008],"clear_top_z":rim+.005,
             "node":{"center_xy":[nx,ny],"outer":list(NODE),"rim_z":rim,"board_top_z":board},
             "cover":{"seat_xyz":[nx,ny,rim-RECESS+COVER[2]/2],"rest_xy":list(REST_AREA),
                      "label":{"local_xy":xy(0,0,.023),"size":list(LABEL)}},
@@ -368,7 +396,30 @@ def make_spec(seed, variant=None):
             "station":{"center_xy":[-.02,-.60],"top_z":BT+.32,"opening":[.25,.15],"depth":.27},
             "forces":{"latch":float(rng.uniform(4,8)),"unplug":float(rng.uniform(15,30)),
                       "insert":float(rng.uniform(12,23)),"clip":float(rng.uniform(3,6))},
-            "hidden":["forces","screws.thread_hand","screws.friction_torque_Nm","cover.label.local_xy"]}
+            "shoe_station_m":float(rng.choice(SHOE_STATIONS)),
+            "old_rib_station_m":float(rng.choice(RIB_STATIONS)),
+            "hidden":["screws.release_deg","old_rib_station_m","rib_station_m","shoe_station_m","forces","screws.thread_hand","screws.friction_torque_Nm","cover.label.local_xy"]}
+    spec["screws"]["release_deg"] = rng.uniform(50., 100., 2).tolist()
+    spec["rib_station_m"] = float(rng.choice(RIB_STATIONS))
+    spec["keeper_offset_m"] = float(rng.choice([v for v in KEEPER_STATIONS if v]))
+    spec["keeper_hand"] = int(rng.choice([-1,1]))
+    spec["hidden"].extend(("keeper_offset_m","keeper_hand"))
+    # The original roof mounting lug stays put. Either of the other two
+    # attachment stations can carry the folded side-wall flange.
+    spec["lug_station_m"] = spec["rib_station_m"]
+    lug_index = RIB_STATIONS.index(spec["lug_station_m"])
+    flange_index = (lug_index + int(rng.choice((-1, 1)))) % len(RIB_STATIONS)
+    spec["rib_station_m"] = RIB_STATIONS[flange_index]
+    # Material lot and bond coverage vary independently of the required service forces.
+    spec["strength_N"] = {part: float(nominal * rng.uniform(.7, 1.3))
+                          for part, nominal in (("latch", 18.), ("guide", 10.),
+                                                ("shoe", 9.4), ("edge", 46.))}
+    # The clip spring is rated at a 75 mm lever. With a nearer pressure shoe,
+    # specify a lighter leaf if its full moment exceeds the insert's working load.
+    rated_clip = spec["strength_N"]["shoe"] * spec["shoe_station_m"] / (.075 * 1.5)
+    spec["forces"]["clip"] = min(spec["forces"]["clip"], rated_clip)
+    spec["hidden"].extend(("lug_station_m", "strength_N"))
+    return spec
 
 
 def block(A,path,center,size,look,pm,offset=.0003):
@@ -403,6 +454,35 @@ def add_slot(A,sp):
         block(A,G+"/Contacts",(TONGUE_X,0,.007),(.0016,.117,.014),gold,pg)
         block(A,G+"/Body",(0,0,.057),(CARD_W,CARD_L,.086),A.mat("Shroud",(.083,.091,.104),.42,.35),pg)
         A.box(G+"/Stripe",(0,0,.10005),(.012,.124,.0001),mark,.00004)
+        # Three identical spring tongues sit over the housing. A cross-member
+        # restricts travel under one. The other two flex into the fan cavity.
+        bank=MECH+"/"+PAD_BANKS[part]
+        rib=sp["old_rib_station_m" if part=="old_card" else "rib_station_m"]
+        for j,station in enumerate(RIB_STATIONS):
+            body=bank+f"/Pad{j}"
+            anchor=(0.,station,.1045)
+            S.rigid(A,body,tuple(np.array(pose)+anchor),0.,.012)
+            block(A,body+"/Cap",(0,0,0),(.012,.010,.0016),gold,pg)
+            # The sleeve belongs to the housing. The tongue slides through its top.
+            block(A,G+f"/Sleeve{j}",(0,station,.101),(.007,.006,.002),black,pg)
+            travel = .00012 if station == rib else .0036
+            if part == "new_card":
+                # A folded carrier has a top lug and a lower return across the side walls.
+                # Only the lower return supports a squeeze between the fan housings.
+                if station == sp["lug_station_m"]:
+                    travel = .00012
+                elif station == rib:
+                    travel = .00165
+            joint=_joint(A.stage,bank+f"/Slide{j}",body,anchor,_qz(0.),
+                         locked=("rotX","rotY","rotZ","transX","transY"),
+                         limits={"transZ":(-travel,0.)},collide=False)
+            joint.CreateBody0Rel().SetTargets([G])
+            _spring(joint,320.,1.5,.0009)
+        split=A.box(G+"/SplitShroud",(.0172,0,.085),(.0003,.073,.0012),mark,.00005)
+        UsdGeom.Imageable(split).MakeInvisible()
+        if part == "new_card":
+            crack=A.box(G+"/EdgeFracture",(0,-.058,.10025),(.025,.003,.0003),black,.00006)
+            UsdGeom.Imageable(crack).MakeInvisible()
         for j,dy in enumerate((-.038,.038)):
             A.prism(G+f"/Fan{j}",(.0171,dy,.058),.033,.0002,black,40,axis="X")
             A.prism(G+f"/Hub{j}",(.0173,dy,.058),.010,.0002,metal,24,axis="X")
@@ -419,15 +499,16 @@ def add_slot(A,sp):
             block(A,P,(cx,y+(lo+hi)/2,z+.051),(.022,hi-lo,height),metal,pm)
             for n in range(6):
                 A.box(P+f"Fin{n}",(cx,y+lo+(hi-lo)*(n+.5)/6,z+.1016),(.021,.0015,.00025),black,.00005)
-    lx,ly,lz=sp["latch_xyz"]
-    lp=S.rigid(A,PARTS["latch"],(lx,ly,lz),0,.018)
-    # The collider is .2 mm smaller all round, with a rest offset of .2 mm: it is felt where it is drawn. A narrow flat pin never
-    # enters the box then; when it did, by some hundredths of a millimetre, the solver threw it sideways with up to 60 N.
-    A.box(PARTS["latch"]+"/Button",(0,0,-.002),(.009,.013,.004),A.mat("LatchIvory",(.87,.84,.68),.55),.0005)
-    face=A.collider_box(PARTS["latch"]+"/ButtonCol",(0,0,-.002),(.0086,.0126,.0036),pm,.001)
-    PhysxSchema.PhysxCollisionAPI(face).GetRestOffsetAttr().Set(.0002)
-    # The insulating guide has a small inspection opening above the recessed button.
-    block(A,ROOT+"/Coolers/LatchGuide",(lx+.006,ly,lz+.025),(.005,.017,.003),black,pm)
+    add_release_carriage(A,sp,pm,metal,black)
+    # Two strain telltales on the cooler, clear of the part being pressed.
+    # The white peak indication holds briefly after unloading.
+    for part, dy in (("shoe", -.059), ("edge", -.033)):
+        center=(x+.035,y+dy,z+.1024)
+        path=ROOT+"/Coolers/Witness/"+part
+        A.box(path+"/Window",center,(.016,.017,.001),blue,.00015)
+        flag=A.box(path+"/White",(center[0],center[1],center[2]+.00065),
+                   (.014,.015,.0005),A.mat("WitnessWhite",(.98,.98,.96),.65),.0001)
+        UsdGeom.Imageable(flag).MakeInvisible()
     # Visible board furniture and stamped ventilation slots in the case wall.
     for j in range(5):
         for sign in (-1,1):
@@ -444,6 +525,69 @@ def add_slot(A,sp):
             block(A,ROOT+f"/RedBin/Cheek{side+1}_{edge+1}",(edge*.022,side*.067,.024),(.005,.009,.025),blue,pm)
 
 
+def add_release_carriage(A,sp,pm,metal,black):
+    """A sliding index plunger over a punched keeper strip, mounted below the cooler lip."""
+    x,y,z=sp["latch_xyz"]
+    cap=PARTS["latch"]
+    ivory=A.mat("LatchIvory",(.87,.84,.68),.55)
+    amber=A.mat("LoadWarning",(.99,.60,.018),.22)
+    flag=A.mat("KeeperOrange",(.98,.29,.035),.40)
+    rail=A.pmat("keeper_sheet",.12,.09,combine="min")
+    S.rigid(A,cap,(x,y,z),0,.018)
+    block(A,cap+"/CupFloor",(0,0,-.0008),(.0066,.0072,.0016),ivory,pm,.00015)
+    for side in (-1,1):
+        block(A,cap+f"/Ear{side+1}",(0,side*.00295,.0016),(.0066,.0013,.0032),ivory,pm,.00015)
+    block(A,cap+"/IndexPin",(0,0,-.0038),(.0014,.0011,.0044),metal,rail,.00012)
+    block(A,cap+"/CrossPin",(.00155,0,-.00560),(.0025,.00090,.00080),metal,rail,.00012)
+    # Roof hides the stamping. Its long, narrow service slot gives access to the cup.
+    base=ROOT+"/Coolers/Release"
+    A.xform(base,(x,y,z))
+    for side in (-1,1):
+        block(A,base+f"/Bezel{side+1}",(side*.0036,0,.0052),(.0034,.038,.0016),black,pm,.00015)
+    # A split elastomer seal around the pin covers the strip down its entire length.
+    # Its lips part around the pin and contribute negligible reaction.
+    A.box(base+"/DustSeal",(0,0,-.0047),(.0082,.039,.0004),black,.00008)
+    A.box(base+"/BackCover",(0,0,-.0135),(.009,.039,.001),black,.0001)
+    # A cross-pin enters the working notch and slides under one of its lips.
+    # The adjacent half lands have clearance below the lip on that side only.
+    half=KEEPER_PITCH/2
+    index=round(sp["keeper_offset_m"]/KEEPER_PITCH)
+    hand=sp["keeper_hand"]
+    for i in range(-4,5):
+        dy=i*KEEPER_PITCH
+        for side in (-1,1):
+            undercut=(i==index and side==hand) or (i==index+hand and side==-hand)
+            bottom=-.00865 if undercut else -.013
+            pts=[[u,dy+side*v,h] for u in (.00125,.00325)
+                 for v,h in ((.00116,bottom),(half,bottom),(half,-.00755),(.00116,-.00805))]
+            _hull(A,base+f"/Land{i+4}_{side+1}",pts,metal,rail,.00010)
+        if i!=index:
+            block(A,base+f"/Blind{i+4}",(.00225,dy,-.0109),(.002,.00235,.0052),metal,rail,.00010)
+
+    # A skirt prevents seeing the underside from the service opening.
+    for side in (-1,1):
+        block(A,base+f"/Skirt{side+1}",(side*.0042,0,-.0068),(.001,.039,.014),black,pm,.0001)
+        block(A,base+f"/End{side+1}",(0,side*.0186,-.003),(.009,.001,.021),black,pm,.0001)
+    # A service scale, keeper flag and strain indicators are readable above the cooler.
+    A.box(base+"/Fascia",(.014,0,.0622),(.016,.035,.0004),black,.0001)
+    for i,dy in enumerate(KEEPER_STATIONS):
+        A.box(base+f"/Index{i}",(.0085,dy,.06248),(.004,.00055,.00012),ivory,.00004)
+    for i in range(2):
+        at=(x+.018,y-.007+i*.014,z+.0628)
+        A.box(LAMP_ROOT+f"/Base{i}",at,(.005,.008,.0004),black,.0001)
+        lamp=A.box(LAMP_ROOT+f"/Amber{i}",(at[0],at[1],at[2]+.0004),(.004,.006,.0004),amber,.0001)
+        UsdGeom.Imageable(lamp).MakeInvisible()
+        fault=A.box(LAMP_ROOT+f"/Fault{i}",(at[0],at[1],at[2]+.0008),(.004,.006,.0004),
+                    A.mat("KeeperFault",(.98,.035,.018),.25),.0001)
+        UsdGeom.Imageable(fault).MakeInvisible()
+    A.box(base+"/ReleaseMark",(.013,.0035,.06253),(.005,.006,.00016),
+          A.mat("ReleaseGreen",(.12,.77,.22),.5),.00003)
+    for name,dy in (("Holding",-.0035),("Clear",.0035)):
+        witness=A.box(base+"/"+name,(.013,dy,.06285),(.0038,.004,.00035),flag,.00005)
+        if name=="Clear":
+            UsdGeom.Imageable(witness).MakeInvisible()
+
+
 def add_ssd(A,sp):
     pm=A.pmat("ssd_substrate",.65,.57)
     tray=A.mat("SSDTray",(.12,.27,.38),.65)
@@ -457,6 +601,12 @@ def add_ssd(A,sp):
     block(A,G+"/PCB",(0,SSD_L/2,0),(SSD_W,SSD_L,SSD_T),A.mat("SSDGreen",(.035,.25,.12),.52),pm)
     for j in range(3):
         A.box(G+f"/Flash{j}",(0,.024+.018*j,.0018),(.014,.012,.00015),black,.00006)
+    # The load shoe caps a through-board spacer above the matching chassis standoff.
+    shoe=sp["shoe_station_m"]
+    block(A,G+"/PressShoe",(0,shoe,.00325),(.007,.007,.003),gold,pm)
+    # A fractured solder fillet exposes a dark seam beside the pressure shoe.
+    seam=A.box(G+"/CrackedFillet",(.0038,shoe,.00192),(.0007,.009,.0002),black,.00005)
+    UsdGeom.Imageable(seam).MakeInvisible()
     for j in range(10):
         A.box(G+f"/Pad{j}",(-.009+.002*j,.002,.0018),(.0012,.0038,.0001),gold,.00003)
     P=ROOT+"/SSDTray"
@@ -476,7 +626,7 @@ def add_ssd(A,sp):
     # contacts and slides in without a step up to the black block. 0.1 mm of air under the flat board.
     sec=((-.0015,-.0045),(-.0015,-.00185),(.0062,-.00185),(.0088,-.0045))
     _hull(A,P+"/Lip",[[sx+dx,sy+u,sz+v] for u,v in sec for dx in (-.0117,.0117)],black,A.pmat("socket_lip",.15,.12,combine="min"))
-    block(A,P+"/Standoff",(sx,sy+.075,sz-.0033),(.013,.011,.003),gold,pm)
+    block(A,P+"/Standoff",(sx,sy+shoe,sz-.0033),(.013,.011,.003),gold,pm)
     A.box(P+"/ClipLip",(sx,sy+.0807,sz+.00265),(.008,.006,.0016),tray,.0002)
     block(A,P+"/ClipFoot",(sx,sy+.084,sz-.001),(.008,.004,.006),tray,pm)
 
@@ -490,8 +640,10 @@ def post_build(H,sp):
     dr=UsdPhysics.DriveAPI.Apply(slide.GetPrim(),"transZ")
     dr.CreateStiffnessAttr(0.); dr.CreateDampingAttr(1e4); dr.CreateMaxForceAttr(sp["forces"]["unplug"])
     btn=_joint(stage,MECH+"/LatchSlide",PARTS["latch"],sp["latch_xyz"],_qz(0),
-               locked=("rotX","rotY","rotZ","transX","transY"),limits={"transZ":(-.0035,0.)})
-    _spring(btn,sp["forces"]["latch"]/.002,4.,0.)
+               locked=("rotX","rotY","rotZ","transX"),limits={"transY":(-.013,.013),"transZ":(-.0047,0.)})
+    _spring(btn,sp["forces"]["latch"]/.003,3.,0.)
+    guide=UsdPhysics.DriveAPI.Apply(btn.GetPrim(),"transY")
+    guide.CreateStiffnessAttr(65.); guide.CreateDampingAttr(.65); guide.CreateTargetPositionAttr(0.)
     spring=_joint(stage,MECH+"/NewContacts",PARTS["new_card"],seat,_qz(0),enabled=False)
     _spring(spring,sp["forces"]["insert"]/.0045,18.,.0045)
     hinge=UsdPhysics.RevoluteJoint.Define(stage,MECH+"/M2Socket")
@@ -506,11 +658,64 @@ def post_build(H,sp):
 
 def name_of(p):
     # No name contains a part's name: the guarded move looks for the held part's name inside the contact names.
+    for part,bank in PAD_BANKS.items():
+        if "/Mech/"+bank+"/" in p: return part
     if "/Mech/Screw" in p: return "screw"+p.split("/Mech/Screw")[1][0]
     for key,name in (("Node","case"),("Coolers","cooler"),("M2","m2 socket"),("Slot","slot"),("Bench","bench"),
                      ("RedBin","red tray"),("Stand","card stand"),("SSDTray","m2 tray")):
         if "/"+key+"/" in p: return name
     return None
+
+
+def install_cam_guard(env, st):
+    """Add the service bench's torque stop to a force-guarded Cartesian move."""
+    move = env.move_tcp
+
+    class CamTorqueStop(Exception):
+        pass
+
+    def guarded_move(tcp_xyz, yaw_deg=0., tilt_deg=0., speed=.10, settle=.25, servo=True, stop_force=None):
+        if stop_force is None:
+            return move(tcp_xyz, yaw_deg, tilt_deg, speed, settle, servo)
+
+        # Stop at the controller rate. The next frame of the slower service
+        # record could already contain a damaging load.
+        step = env.step
+        start = env.world.current_time
+        start_q = env.robot.get_joint_positions()[:7].copy()
+        def guarded_step(n=1):
+            for _ in range(n):
+                step(1)
+                if getattr(env, "_pc_tick", None) == env.world.current_time_step_index:
+                    torque = max(map(abs, st["cam_tick_Nm"]))
+                    if torque >= CAM_GUARD_NM:
+                        raise CamTorqueStop(torque)
+
+        env.step = guarded_step
+        try:
+            return move(tcp_xyz, yaw_deg, tilt_deg, speed, settle, servo, stop_force)
+        except CamTorqueStop as stop:
+            torque = float(stop.args[0])
+        finally:
+            env.step = step
+
+        # Retrace the last fraction of the approach to relieve elastic twist,
+        # then yield at the measured position. Keep recording actual contacts.
+        previous = next((r["q"][:7] for r in reversed(env.trace)
+                         if start <= r["t"] <= env.world.current_time - .065), start_q)
+        env.cmd_vel[:] = 0.
+        env.cmd[:7] = previous
+        step(16)
+        for _ in range(6):
+            env.cmd[:7] = env.robot.get_joint_positions()[:7]
+            step(8)
+        env._yaw, env._tilt = env.measured_yaw_tilt()
+        remaining = round(float(np.linalg.norm(tcp_xyz - env.tcp())) * 1000, 2)
+        result = dict(stopped_by="cam_torque", cam_torque_Nm=round(torque, 3), remaining_mm=remaining)
+        env.event("guarded_stop", **result)
+        return dict(reached=False, stopped_on_contact=True, **result)
+
+    env.move_tcp = guarded_move
 
 
 def _st(env):
@@ -519,9 +724,11 @@ def _st(env):
         heads=[]
         for k in range(2):
             h=SingleRigidPrim(prim_path=MECH+f"/Screw{k}/Head",name=f"fastener{k}"); h.initialize(); heads.append(h)
-        env._desktop={"heads":heads,"prev":[_yaw(h.get_world_pose()[1]) for h in heads],"acc":[0.,0.],
+        env._desktop={"heads":heads,"prev":[_yaw(h.get_world_pose()[1]) for h in heads],"acc":[0.,0.], "relieved":[False,False],
+                      "cam_impulse":[0.,0.], "cam_tick_Nm":[0.,0.], "cam_samples":{}, "wall_samples":{}, "damage":{}, "windows":{}, "peel_start":None,
                       "clamp":CLAMP_J,"clamped":True,"opened":False,"n_clamp":0,
-                      "released":False,"button_caught":False,"old_out":False,"insert":False,"home":False,"socket":False,"edge":None,"clip":False,"changes":[]}
+                      "released":False,"in_keyway":False,"pilot":False,"keeper_samples":{},"service_samples":{},"witness":set(),"strain_until":{},"lamps":[False,False],"lamp_until":[-1,-1],"button_caught":False,"old_out":False,"insert":False,"home":False,"socket":False,"edge":None,"clip":False,"changes":[]}
+        install_cam_guard(env, env._desktop)
     return env._desktop
 
 
@@ -530,12 +737,25 @@ def update_cover(env,st,sp):
         y=_yaw(h.get_world_pose()[1])
         st["acc"][k]+=(y-st["prev"][k]+180.)%360.-180.; st["prev"][k]=y
     a=[hand_sign(sp,k)*st["acc"][k] for k in range(2)]
+    for k,angle in enumerate(a):
+        relieved = angle >= sp["screws"]["release_deg"][k]
+        if relieved != st["relieved"][k] and f"cam{k}" not in st["damage"]:
+            # The spring follower drops into its open pocket and carries the head forward.
+            thread = env.stage.GetPrimAtPath(MECH + f"/Screw{k}/Thread")
+            drive = UsdPhysics.DriveAPI(thread, "angular")
+            target = hand_sign(sp,k)*(sp["screws"]["release_deg"][k]+10.)
+            drive.GetTargetPositionAttr().Set(target if relieved else 0.)
+            drive.GetStiffnessAttr().Set(.09 if relieved else 0.)
+            drive.GetDampingAttr().Set(.003 if relieved else 20.)
+            drive.GetMaxForceAttr().Set(.23 if relieved else sp["screws"]["friction_torque_Nm"])
+            st["relieved"][k] = relieved
+    intact = not any(f"cam{k}" in st["damage"] for k in range(2))
     c=env.part_state("cover"); g=cover_geom(sp,c)
-    if st["clamped"] and min(a)>=LOOSE_DEG:
-        _enable(env,st,st["clamp"],False,"quarter turns open")
+    if intact and st["clamped"] and all(st["relieved"]):
+        _enable(env,st,st["clamp"],False,"both cam followers clear")
         st["clamped"]=False; st["opened"]=True
         env.event("cover_released",label="Both cam fasteners are open")
-    elif not st["clamped"] and max(a)<=TIGHT_DEG and cover_seated(g):
+    elif intact and not st["clamped"] and max(map(abs,a))<=TIGHT_DEG+DEG_ALLOW and cover_seated(g):
         st["n_clamp"]+=1; st["clamp"]=CLAMP_J+str(st["n_clamp"])
         _fixed(env.stage,st["clamp"],PARTS["cover"],c["pos"],c["quat_wxyz"])
         _change(env,st,st["clamp"],"seated, both cams closed"); st["clamped"]=True
@@ -543,46 +763,88 @@ def update_cover(env,st,sp):
     return a,g
 
 
-def update_cards(env,st,sp):
+def update_cards(env,st,sp,touches):
     p=env.part_state("old_card"); n=env.part_state("new_card"); seat=np.array(sp["slot"]["seat_xyz"])
     old=np.array(p["pos"])-seat; new=np.array(n["pos"])-seat
     button=env.part_state("latch")
     depth=sp["latch_xyz"][2]-button["pos"][2]
     dr=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"/LatchSlide"),"transZ")
-    if not st["released"] and depth>=.002:
+    if not st["pilot"] and depth>=.0010:
+        st["pilot"]=True
+        dr.GetTargetPositionAttr().Set(-.00125)
+        env.event("pilot_detent",label="Release carriage settles into its first detent")
+    lateral=button["pos"][1]-sp["latch_xyz"][1]
+    offset=lateral-sp["keeper_offset_m"]
+    guide=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"/LatchSlide"),"transY")
+    if not st["released"]:
+        entered=depth>=.00355 if not st["in_keyway"] else depth>.0028
+        if entered!=st["in_keyway"]:
+            # The cross-pin bears on the spring-loaded tongue only below the lip.
+            st["in_keyway"]=entered
+            guide.GetTargetPositionAttr().Set(sp["keeper_offset_m"] if entered else 0.)
+            guide.GetStiffnessAttr().Set(1100. if entered else 65.)
+    if (not st["released"] and not {"latch","guide"}.intersection(st["damage"]) and
+            depth>=.00360 and sp["keeper_hand"]*offset>=.00138 and st["in_keyway"]):
+        guide.GetTargetPositionAttr().Set(lateral)
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Coolers/Release/Holding")).MakeInvisible()
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Coolers/Release/Clear")).MakeVisible()
         _enable(env,st,MECH+"/OldLatch",False,"button over centre")
         _enable(env,st,MECH+"/SlotFriction",True,"connector grip")
-        dr.GetTargetPositionAttr().Set(-.0035); st["released"]=True
+        dr.GetTargetPositionAttr().Set(-.0045); st["released"]=True
         env.event("latch_down",label="The retention latch clicks down")
+    skew=travel=0.
     if st["released"] and not st["old_out"]:
-        tilt=_tilt(_R(p["quat_wxyz"]))
+        R=_R(p["quat_wxyz"])
+        touching=any("old_card" in pair.split("|") and push>0 for pair,push in touches.items())
+        if touching:
+            skew=abs(math.degrees(math.asin(float(np.clip(R[2,1],-1,1)))))
+        # Measure outward travel over a continuous skewed pull. A stationary
+        # tilt, sideways adjustment, or a downward press cannot peel the slot.
+        height=min(.011,old[2])
+        if skew>SLOT_PEEL_DEG+DEG_ALLOW:
+            start=st["peel_start"]
+            st["peel_start"]=height if start is None else min(start,height)
+            travel=max(0.,1000*(height-st["peel_start"]))
+        else:
+            st["peel_start"]=None
+        tilt=_tilt(R)
         grip=sp["forces"]["unplug"] if tilt<8 else 200.
         slide=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"/SlotFriction"),"transZ")
         slide.GetMaxForceAttr().Set(grip)
         if old[2]>.011:
             _enable(env,st,MECH+"/SlotFriction",False,"gold fingers clear")
             st["old_out"]=True; env.event("card_out",label="Old card clear of the slot")
+    check_damage(env,st,"slot",travel,.30,"Slot end contacts peeled")
     tilt=_tilt(_R(n["quat_wxyz"])); yaw=abs(_yaw(n["quat_wxyz"]))
     if st["old_out"] and not st["home"]:
-        near=max(abs(new[:2]))<.002 and tilt<4 and yaw<3
+        near=max(abs(new[:2])) <= (2+MM_ALLOW)/1000 and tilt<4 and yaw<3
         want=bool(near and new[2]<.00465); was=st["insert"]
         if want!=st["insert"]:
             _enable(env,st,MECH+"/NewContacts",want,"card on connector contacts" if want else "contacts clear")
             st["insert"]=want
         # Pressed home against the contacts: a card that only fell between two samples has not met them yet.
-        if was and near and abs(new[2])<.0005 and tilt<2 and yaw<1.8:
+        if "slot" not in st["damage"] and not {"latch","guide"}.intersection(st["damage"]) and "edge" not in st["damage"] and was and near and abs(new[2]) <= (.5+MM_ALLOW)/1000 and tilt <= 2+DEG_ALLOW and yaw <= 2+DEG_ALLOW:
             _enable(env,st,MECH+"/NewContacts",False,"replacement seated")
             _fixed(env.stage,MECH+"/NewLatch",PARTS["new_card"],n["pos"],n["quat_wxyz"])
             _change(env,st,MECH+"/NewLatch","latched"); st["home"]=True
-            dr.GetTargetPositionAttr().Set(0.)
+            # The replacement resets the keeper, drawing the cross-pin back to the mouth.
+            guide.GetTargetPositionAttr().Set(sp["keeper_offset_m"])
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Coolers/Release/Clear")).MakeInvisible()
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Coolers/Release/Holding")).MakeVisible()
             env.event("card_home",label="Replacement card latched")
-    if st["home"] and not st["button_caught"] and abs(depth)<.00010:
+    if st["home"] and st["in_keyway"] and abs(offset)<.00048:
+        dr.GetTargetPositionAttr().Set(0.)
+        st["in_keyway"]=False
+    if st["home"] and not st["button_caught"] and depth<.0013 and not st["in_keyway"]:
+        guide.GetTargetPositionAttr().Set(0.)
+        guide.GetStiffnessAttr().Set(200.)
+    if st["home"] and not st["button_caught"] and abs(depth)<.00010 and abs(lateral)<.00022:
         # The returning button enters its upper detent only after the card catches.
         _enable(env,st,MECH+"/LatchSlide",False,"button reached the upper detent")
         _fixed(env.stage,MECH+"/ButtonDetent",PARTS["latch"],button["pos"],button["quat_wxyz"])
         _change(env,st,MECH+"/ButtonDetent","retention button caught at its upper stop")
         st["button_caught"]=True
-    return depth,new,tilt
+    return depth,new,tilt,skew,travel
 
 
 def update_ssd(env,st,sp):
@@ -591,7 +853,9 @@ def update_ssd(env,st,sp):
     off=float(np.linalg.norm(d)); yaw=_yaw(s["quat_wxyz"]); was=st["edge"]; st["edge"]=d
     slow=was is not None and np.linalg.norm(d-was)<.0002                          # by its path: a squeezed board reports a false velocity
     # A moving edge slides on towards the seat; one that stops anywhere within reach of it engages there.
-    if not st["socket"] and off<=(SEAT_REACH if slow else SEAT_DEEP) and 20<=angle<=25 and abs(yaw)<SEAT_SQUARE and abs(R[2,0])<math.sin(math.radians(SEAT_SQUARE)):
+    if not st["socket"] and (off <= (SEAT_REACH if slow else SEAT_DEEP) + MM_ALLOW/1000
+            and 20-DEG_ALLOW <= angle <= 25+DEG_ALLOW and abs(yaw) <= SEAT_SQUARE+DEG_ALLOW
+            and abs(R[2,0]) <= math.sin(math.radians(SEAT_SQUARE+DEG_ALLOW))):
         # The hinge sits where the edge is, drawn in to the contacts' play, clear of the slot beside it, and high enough for
         # the flat board to clear the lip.
         at=d*min(1.,SEAT_PLAY/max(off,1e-9)); at[0]=max(at[0],-.0003); at[2]=max(at[2],-.00005)
@@ -599,7 +863,9 @@ def update_ssd(env,st,sp):
         hinge.GetLocalPos0Attr().Set(Gf.Vec3f(*map(float,at+sp["ssd_socket_xyz"])))
         _enable(env,st,MECH+"/M2Socket",True,"angled board nose in socket")
         env.event("ssd_entered",angle_deg=round(angle,2),label="SSD edge engaged"); st["socket"]=True
-    if st["socket"] and not st["clip"] and angle<.55:                             # also a tail that passed level between two samples
+    # A compliant hinge can briefly deflect under a press. Catch a board only
+    # when its pose can actually be held inside the stated assembled fit.
+    if st["socket"] and not st["clip"] and -1.5-DEG_ALLOW <= angle < .55 and off <= (2+MM_ALLOW)/1000:
         _enable(env,st,MECH+"/M2Socket",False,"tail clipped")
         _fixed(env.stage,MECH+"/SSDClip",PARTS["ssd"],s["pos"],s["quat_wxyz"])
         _change(env,st,MECH+"/SSDClip","spring clip holds tail")
@@ -612,30 +878,263 @@ LOAD_PARTS = ("ssd","new_card","latch","case","m2 socket","slot","cooler")
 
 
 def on_contact_wants(n0,n1):
-    return (n0 in LOAD_PARTS or n1 in LOAD_PARTS) and any(n.startswith(("tool:","robot:")) for n in (n0,n1))
+    return (n0.startswith("screw") or n1.startswith("screw") or n0 in PARTS or n1 in PARTS or n0 in LOAD_PARTS or n1 in LOAD_PARTS) and any(
+        n.startswith(("tool:","robot:")) for n in (n0,n1))
+
+
+def contact_pair(env, header):
+    # The platform hook merges printed fingers and sorts body names. The original
+    # collider order gives the impulse sign; the finger path identifies the jaw.
+    from pxr import PhysicsSchemaTools
+    ids=(header.collider0,header.collider1)
+    cache=env._pc_pairs
+    if ids not in cache:
+        paths=[str(PhysicsSchemaTools.intToSdfPath(c)) for c in ids]
+        names=[env.name_of(p) for p in paths]
+        info=None
+        if on_contact_wants(*names):
+            i=0 if names[1].startswith(("tool:","robot:")) else 1
+            path=paths[1-i]
+            jaw="left" if "/panda_leftfinger/" in path else "right" if "/panda_rightfinger/" in path else None
+            info=(names[i],names[1-i],jaw,1. if i==0 else -1.)
+        cache[ids]=info
+    return cache[ids]
 
 
 def on_contact(env,n0,n1,pts,friction=()):
-    # Accumulate vertical impulses across all colliders, independent of collider order.
-    # Horizontal grip forces do not load the board in its insertion direction.
-    part=n0 if n0 in LOAD_PARTS else n1
-    loads=getattr(env,"_pc_impulses",None)
-    if loads is None:
-        loads=env._pc_impulses={}
-    loads[part]=loads.get(part,0.)+abs(sum(float(i[2]) for _,i in pts))+abs(sum(float(i[2]) for _,i in (friction or ())))
+    tick=env.world.current_time_step_index
+    if getattr(env,"_pc_tick",None)==tick:
+        return
+    env._pc_tick=tick
+    if not hasattr(env,"_pc_pairs"):
+        env._pc_pairs={}
+    if not hasattr(env,"_pc_loads"):
+        env._pc_loads={}
+        env._pc_contact_vectors={}
+    headers,points,anchors=env.sim_if.get_full_contact_report()
+    frames={}
+    state=_st(env)
+    state["cam_tick_Nm"] = [0.,0.]
+    wall_vectors={}
+    keeper_vectors={}
+    shoe_vectors={}
+    edge_vertical={}
+    loaded_ssd=False
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        pair=contact_pair(env,h)
+        if pair is None:
+            continue
+        part,other,jaw,sign=pair
+        if part in ("screw0","screw1"):
+            k = int(part[-1])
+            cx, cy = env.spec["screws"]["xy"][k]
+            moment = 0.
+            for samples, start, count in ((points, h.contact_data_offset, h.num_contact_data),
+                                          (anchors, h.friction_anchors_offset, h.num_friction_anchors_data)):
+                for i in range(start, start + count):
+                    sample = samples[i]
+                    moment += (sample.position[0]-cx)*sample.impulse[1] - (sample.position[1]-cy)*sample.impulse[0]
+            state["cam_tick_Nm"][k] += 240. * sign * moment
+            state["cam_impulse"][k] += sign * moment
+            continue
+        key=(part,other,jaw)
+        load=env._pc_loads.setdefault(key,np.zeros(4))
+        if part in ("ssd","old_card","new_card") and part not in frames:
+            pos,quat=env.parts[part].get_world_pose()
+            rotation=_R(quat)
+            frames[part]=(np.asarray(pos),rotation)
+            if part=="ssd":
+                loaded_ssd=state["socket"] and abs(math.degrees(math.atan2(rotation[2,1],rotation[1,1])))<=10
+        for i in range(h.contact_data_offset,h.contact_data_offset+h.num_contact_data):
+            point=points[i]
+            impulse=np.asarray(tuple(point.impulse))*sign
+            if part=="latch":
+                keeper_vectors.setdefault((other,jaw),np.zeros(3))[:] += impulse
+            if part=="new_card":
+                edge_vertical[key]=edge_vertical.get(key,0.)+impulse[2]
+            load[:3]+=impulse
+            if part not in frames:
+                continue
+            origin,rotation=frames[part]
+            local=(np.asarray(tuple(point.position))-origin) @ rotation
+            channel=fragile_face(part,local,impulse @ rotation,env.spec,loaded_ssd,state["clip"])
+            if channel in ("old_shroud","shroud"):
+                wall_vectors.setdefault((channel,other,jaw),np.zeros(3))[:] += impulse
+            elif channel=="shoe":
+                shoe_vectors.setdefault((other,jaw),np.zeros(3))[:] += impulse
+            elif channel:
+                total=env._pc_contact_vectors.setdefault((channel,other,jaw),np.zeros(3))
+                total+=impulse
+        for i in range(h.friction_anchors_offset,h.friction_anchors_offset+h.num_friction_anchors_data):
+            vertical=sign*anchors[i].impulse[2]
+            load[3]+=vertical
+            if part=="new_card":
+                edge_vertical[key]=edge_vertical.get(key,0.)+vertical
+    if shoe_vectors or edge_vertical:
+        state["service_samples"][tick]=[
+            240.*sum(float(np.linalg.norm(v)) for v in shoe_vectors.values()),
+            240.*sum(abs(v) for v in edge_vertical.values())]
+    if keeper_vectors:
+        state["keeper_samples"][tick]=[
+            240.*sum(abs(float(vec[2])) for vec in keeper_vectors.values()),
+            240.*sum(math.hypot(*vec[:2]) for vec in keeper_vectors.values())]
+    if wall_vectors:
+        loads=[0.,0.]
+        for (channel,other,jaw),vec in wall_vectors.items():
+            loads[int(channel=="shroud")] += 240.*float(np.linalg.norm(vec))
+        state["wall_samples"][tick]=loads
+    if any(state["cam_tick_Nm"]):
+        state["cam_samples"][tick] = state["cam_tick_Nm"]
+
+
+def fragile_face(part,local,normal,sp,loaded_ssd,clipped):
+    if part in ("old_card","new_card"):
+        old = part=="old_card"
+        station=sp["old_rib_station_m" if old else "rib_station_m"]
+        if (abs(local[0])>=.015 and abs(local[1]-station)>RIB_HALF_SPAN
+                and -math.copysign(1.,local[0])*normal[0]>=math.hypot(normal[1],normal[2])):
+            return "old_shroud" if old else "shroud"
+    elif loaded_ssd and local[2]>=.001 and -normal[2]>=math.hypot(normal[0],normal[1]):
+        if abs(local[1]-sp["shoe_station_m"])>SHOE_HALF_SPAN:
+            return "ssd"
+        if clipped:
+            return "shoe"
+
+
+def sustained_pair(samples, end):
+    """Peak median in any 0.1 s window ending during this record interval."""
+    # An absent tool contact is zero. Keep the 23 preceding ticks for the
+    # earliest window, including contacts on the other side of a row boundary.
+    for tick in tuple(samples):
+        if tick < end-30:
+            del samples[tick]
+    if len(samples) < 12:
+        return [0., 0.]
+    series = [samples.get(tick, (0.,0.)) for tick in range(end-30, end+1)]
+    peaks = []
+    for channel in zip(*series):
+        magnitudes = list(map(abs, channel))
+        peaks.append(max(median(magnitudes[i:i+24]) for i in range(8)))
+    return peaks
+
+
+def check_damage(env,st,part,value,limit,label,*,filtered=False):
+    if not filtered:
+        window=st["windows"].setdefault(part,deque(maxlen=3))
+        window.append(value)
+        if len(window)<3:
+            return
+        value=median(window)
+    if part not in st["damage"] and value>limit+1e-6:
+        st["damage"][part]=True
+        if part in ("cam0","cam1"):
+            path = MECH + "/Screw" + part[-1]
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(path + "/Head/ShearLine")).MakeVisible()
+            joint = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(path + "/Thread"))
+            # PhysX updates a live bounded joint with finite stops. A hundred turns
+            # either way lets the stripped spindle run free throughout a service.
+            joint.GetLowerLimitAttr().Set(-36000.)
+            joint.GetUpperLimitAttr().Set(36000.)
+            drive = UsdPhysics.DriveAPI(joint.GetPrim(), "angular")
+            drive.GetStiffnessAttr().Set(0.)
+            drive.GetDampingAttr().Set(20.)
+            drive.GetMaxForceAttr().Set(.055)
+            _change(env,st,path+"/Thread","drive dog sheared, spindle free")
+        if part in ("latch","guide"):
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(LAMP_ROOT+f"/Fault{int(part=='guide')}")).MakeVisible()
+        if part in ("shroud","old_shroud"):
+            card = "old_card" if part=="old_shroud" else "new_card"
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS[card]+"/SplitShroud")).MakeVisible()
+        if part=="edge":
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["new_card"]+"/EdgeFracture")).MakeVisible()
+        if part in ("ssd","shoe"):
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["ssd"]+"/CrackedFillet")).MakeVisible()
+        env.event("part_damaged",part=part,value=round(value,4),label=label)
 
 
 def extra_state(env):
     sp=env.spec; st=_st(env)
-    a,g=update_cover(env,st,sp); depth,new,tilt=update_cards(env,st,sp); angle,d=update_ssd(env,st,sp)
-    loads={k:round(30*v,3) for k,v in getattr(env,"_pc_impulses",{}).items()}
-    env._pc_impulses={}
-    return {"vertical_load_N":loads,"wrist_N":round(float(np.linalg.norm(env.wrist_wrench()[0])),3),"screw_deg":np.round(a,2).tolist(),"cover_held":st["clamped"],"cover_opened":st["opened"],
-            **{"cover_"+k:round(v,3) for k,v in g.items()},"latch_down":st["released"] and not st["home"],
-            "latch_depth_mm":round(depth*1000,2),"old_out":st["old_out"],"new_latched":st["home"],
-            "new_error_mm":np.round(new*1000,2).tolist(),"new_tilt_deg":round(tilt,2),
-            "ssd_inserted":st["socket"],"ssd_clipped":st["clip"],"ssd_angle_deg":round(angle,2),
-            "ssd_error_mm":np.round(d*1000,2).tolist()}
+    forces=dict.fromkeys(("ssd","latch"),0.)
+    loads={}; touches={}
+    for (part,other,jaw),vec in getattr(env,"_pc_loads",{}).items():
+        if part in LOAD_PARTS:
+            loads[part]=loads.get(part,0.)+30*abs(vec[2]+vec[3])
+        if part in PARTS:
+            pair="|".join(sorted((part,other)))
+            push=30*float(np.linalg.norm(vec[:3]))
+            touches[pair]=touches.get(pair,0.)+push
+            if part=="latch":
+                forces["latch"]+=push
+    for (part,other,jaw),vec in getattr(env,"_pc_contact_vectors",{}).items():
+        forces[part]+=30*float(np.linalg.norm(vec))
+    env._pc_loads={}
+    env._pc_contact_vectors={}
+    keeper=sustained_pair(st["keeper_samples"],env.world.current_time_step_index)
+    tick=int(env.world.current_time_step_index)
+    for i,(part,limit,label) in enumerate((("latch",sp["strength_N"]["latch"],"Release stem buckled"),
+                                           ("guide",sp["strength_N"]["guide"],"Release carriage guide split"))):
+        if keeper[i]>=.55*limit:
+            st["lamp_until"][i]=tick+240
+        lit=tick<st["lamp_until"][i]
+        if lit!=st["lamps"][i]:
+            lamp=UsdGeom.Imageable(env.stage.GetPrimAtPath(LAMP_ROOT+f"/Amber{i}"))
+            if lit:
+                lamp.MakeVisible()
+            else:
+                lamp.MakeInvisible()
+            st["lamps"][i]=lit
+        check_damage(env,st,part,keeper[i],limit,label,filtered=True)
+    check_damage(env,st,"ssd",forces["ssd"],SSD_UNSUPPORTED_N,"Unsupported SSD solder joint fractured")
+    # The edge carrier takes the transmitted vertical load. Opposed jaw
+    # friction can remain high on a stationary latched card. Cap each new
+    # physics sample with the simultaneous net wrist force before filtering.
+    samples=st["service_samples"]
+    for age,wrench in enumerate(reversed(env._wr_hist)):
+        reading=samples.get(tick-age)
+        if reading is not None:
+            reading[1]=min(reading[1],float(np.linalg.norm(wrench[:3])))
+    service=sustained_pair(samples,tick)
+    for part,value,label in zip(("shoe","edge"),service,
+                                ("Clipped SSD pressure insert debonded","Replacement edge carrier cracked")):
+        limit=sp["strength_N"][part]
+        if value>=.55*limit:
+            st["strain_until"][part]=tick+480
+        white=tick<st["strain_until"].get(part,-1)
+        if white!=(part in st["witness"]):
+            flag=UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Coolers/Witness/"+part+"/White"))
+            if white:
+                flag.MakeVisible()
+                st["witness"].add(part)
+                env.event("strain_warning",part=part,value_N=round(value,4),label="White strain flag")
+            else:
+                flag.MakeInvisible()
+                st["witness"].remove(part)
+        check_damage(env,st,part,value,limit,label,filtered=True)
+    walls=sustained_pair(st["wall_samples"],env.world.current_time_step_index)
+    for part,value in zip(("old_shroud","shroud"),walls):
+        check_damage(env,st,part,value,SHROUD_WALL_N,"Unbraced fan housing split",filtered=True)
+    cam_torque = [abs(value)*30. for value in st["cam_impulse"]]
+    st["cam_impulse"] = [0.,0.]
+    sustained = sustained_pair(st["cam_samples"], env.world.current_time_step_index)
+    for k,value in enumerate(sustained):
+        check_damage(env,st,f"cam{k}",value,CAM_SHEAR_NM,f"Cam {k+1} drive dog sheared",filtered=True)
+    a,g=update_cover(env,st,sp); depth,new,tilt,skew,travel=update_cards(env,st,sp,touches); angle,d=update_ssd(env,st,sp)
+    for pair,reading in env.contact_tick.items():
+        bodies=pair.split("|")
+        if pair=="old_card|red tray" or ("floor" in bodies and any(name in PARTS for name in bodies)):
+            # The standard record rounds tiny support forces to 0.001 N.
+            touches[pair]=float(np.linalg.norm(reading["net"]))/8
+    _,hand_quat=env.hand_pose()
+    wrist_tilt=180.-_tilt(_R(hand_quat/np.linalg.norm(hand_quat)))
+    return {"sustained_keeper_N":keeper,"keeper_lamps":list(st["lamps"]),"pilot_detent":st["pilot"],"sustained_cam_Nm":sustained,"cam0_Nm":cam_torque[0],"cam1_Nm":cam_torque[1],"sustained_wall_N":walls,"shroud_N":walls[1],"sustained_service_N":service,"white_flags":sorted(st["witness"]),"damage":sorted(st["damage"]),"button_N":forces["latch"],
+            "peel_deg":skew,"skew_pull_mm":travel,"unsupported_N":forces["ssd"],"vertical_load_N":loads,
+            "contact_load_N":touches,"wrist_tilt_deg":wrist_tilt,"wrist_N":float(np.linalg.norm(env.wrist_wrench()[0])),"screw_deg":a,
+            "cover_held":st["clamped"],"cover_opened":st["opened"],**{"cover_"+k:v for k,v in g.items()},
+            "latch_down":st["released"] and not st["home"],"latch_depth_mm":depth*1000,"old_out":st["old_out"],"new_latched":st["home"],
+            "new_error_mm":(new*1000).tolist(),"new_tilt_deg":tilt,"ssd_inserted":st["socket"],"ssd_clipped":st["clip"],
+            "ssd_angle_deg":angle,"ssd_error_mm":(d*1000).tolist()}
 
 
 def audit_extra(env):
@@ -663,6 +1162,7 @@ def privileged_observation(env):
     return {"objects":objs,"fixtures":{"screws":screws,"node":{**sp["node"],"cover_seat_xyz":sp["cover"]["seat_xyz"]},
              "cover_rest_area_xy":sp["cover"]["rest_xy"],"slot":slot,"red_bin":sp["bin"],"worktop_z":BT,
              "latch_xyz":sp["latch_xyz"],"ssd_socket_xyz":sp["ssd_socket_xyz"],"ssd_entry_deg":[20,25],
+             "strain_windows":{part:("white" if part in st["witness"] else "blue") for part in ("shoe","edge")},
              "state":{"cover_held":st["clamped"],"old_released":st["released"],"old_out":st["old_out"],"new_latched":st["home"],
                       "ssd_inserted":st["socket"],"ssd_clipped":st["clip"]}}}
 

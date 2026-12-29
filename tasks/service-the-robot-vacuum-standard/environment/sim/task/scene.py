@@ -5,7 +5,7 @@ wheel out, pebble out of the wheel's socket; then wheel, roller and guard back.
 
 A room at home. On a table the round vacuum (330 across, 98 tall) lies upside down in a low stand and does not move. In its
 underside (z = 0 of its frame, x along the brush, mm): a guard plate 200 x 116 in a recess 3 deep, held by two spring
-latches 100 apart, each 17 down a 7 x 14 slot; under it a bed 38 wide and 42 deep with the brush roller (170 long, bristles 34
+latches 100 apart, each 18.5 down a 7 x 14 slot; under it a bed 38 wide and 42 deep with the brush roller (170 long, bristles 34
 across, two bare collars 18 across; its square end 8.5 deep in the drive's square socket, its other shaft end in a cradle);
 beside it the front wheel unit (36 x 40 x 22, flush, 2 of gap round it) in its socket, whose floor has a well 18 x 22 going
 down to 42 with a pebble in it. Beside the vacuum a stand with two V-blocks for the roller, a bin under the end of its shaft, a mat.
@@ -15,7 +15,8 @@ touch is a real PhysX collider; the room around is visual only.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   LatchA, LatchB  prismatic joints world -> latch button, a spring up (stiffness hidden);
-  GuardLock       fixed joint world -> guard. The runtime hook takes it off when both buttons are pushed 2.5 mm down at once,
+  GuardLock       fixed joint world -> guard. GuardEdge models rocking at the remaining catch after the first button clears.
+                  When both button strokes are reached together the hook releases the guard,
                   and turns GuardSpring on (a D6 joint, sideways and turns locked, a spring to 5 mm up) until the guard has been lifted 8 mm
                   or is pushed home again (against the same spring force as GuardPress): it clicks;
   GuardPress      D6 joint world -> guard, free, a spring up within 5 mm of the seat, while the guard is put back;
@@ -56,11 +57,12 @@ MECH = ROOT + "/Mech"
 PARTS = {"guard": ROOT + "/Guard", "latch_a": MECH + "/ButtonA", "latch_b": MECH + "/ButtonB", "roller": ROOT + "/Roller", "spindle": ROOT + "/SquareSpindle",
          "hair": ROOT + "/HairRing", "wheel": ROOT + "/WheelUnit", "pebble": ROOT + "/Pebble"}
 SEALABLE = {k: False for k in PARTS}
+EDGE_J = MECH + "/GuardEdge"
 LOCK_J, POP_J, GPRESS_J = MECH + "/GuardLock", MECH + "/GuardSpring", MECH + "/GuardPress"
 SNAP_J, WPRESS_J, HAIR_J, SLIDE_J = MECH + "/WheelSnap", MECH + "/WheelPress", MECH + "/HairGrip", MECH + "/HairSlide"
 DRAG_J = MECH + "/SocketDrag"
 SPINDLE_J = MECH + "/SpindleIndex"
-DECLARED_JOINTS = [MECH + "/LatchA", MECH + "/LatchB", LOCK_J, POP_J, GPRESS_J, SNAP_J, WPRESS_J, HAIR_J, SLIDE_J, SPINDLE_J, DRAG_J]
+DECLARED_JOINTS = [MECH + "/LatchA", MECH + "/LatchB", LOCK_J, EDGE_J, POP_J, GPRESS_J, SNAP_J, WPRESS_J, HAIR_J, SLIDE_J, SPINDLE_J, DRAG_J]
 SNAP_TRAVEL = 0.0018
 HOOK_TILT, PRESS_LIMIT, SOCKET_LIMIT = 2.5, 10.0, 12.0
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
@@ -78,7 +80,13 @@ BED = (-0.090, 0.099, -0.019, 0.019, 0.042)   # x0, x1, y0, y1, depth
 AXIS_D = 0.022                                # the roller's axis below the underside
 DRV_FACE, DRV_BACK, DRV_H, DRV_OUT = -0.0765, -0.0865, 0.0055, 0.0120   # the drive: its mouth, its floor, half the socket, half its outside
 CRADLE = (0.080, 0.084, 0.0058)               # the cradle: x0, x1, half its slot
-LATCH_Y, LATCH_TRAVEL, LATCH_FREE, LATCH_PRELOAD = 0.050, 0.004, 0.0025, 0.001
+LATCH_Y, LATCH_PRELOAD = 0.050, 0.001
+OVERTRAVEL = 0.00115             # clearance after the nose has withdrawn, before its slider bottoms
+STOP_LIMIT = 26.0                # N on a bottomed brittle plunger
+PEEL_LIMIT = 3.8                 # degrees opening about the remaining guard tooth
+EDGE_K = .12                     # Nm per degree of retained-lip rotation
+EDGE_ARM = .057                  # pivot at the outer rim next to the retained catch
+EDGE_POP = 1.8                   # nominal free angle with just one catch released
 BUTTON = (0.018, 0.011, 0.008)                # a latch button: x, y, tall; its top 0.5 mm under the guard
 BUTTON_MASS = 0.03
 # ---- the guard (its frame: its underside's middle)
@@ -158,24 +166,27 @@ def make_spec(seed, variant=None):
     latch, snap, wpress, gpress, hair = u(8.0, 16.0), u(12.0, 25.0), u(10.0, 18.0), u(14.0, 24.0), u(6.0, 15.0)   # hidden (N)
     r5 = lambda v: [round(float(x), 5) for x in v]   # noqa: E731
     w = _at(vxy, vyaw, *WC)
+    slip = round(float(rng.choice([-1, 1])) * u(12, 45), 3)
+    strokes = [round(u(.00095, .00210), 6), round(u(.0048, .0088), 6)]
+    rng.shuffle(strokes)
     return {
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": round(ZS + 0.05, 5),
         "vacuum": {"center_xy": r5(vxy), "yaw_deg": round(vyaw, 3), "underside_z": round(ZS, 5), "guard_seat_z": round(ZS - RECESS_D, 5),
                    "axis_z": round(ZS - AXIS_D, 5), "drive_deg": round(drive, 3)},
         "latches": {"xy": {"a": r5(_at(vxy, vyaw, 0, LATCH_Y)), "b": r5(_at(vxy, vyaw, 0, -LATCH_Y))},
-                    "button_top_z": round(ZS - RECESS_D - 0.0005, 5), "release_N": round(latch, 3), "release_m": LATCH_FREE},
+                    "button_top_z": round(ZS - RECESS_D - 0.0005, 5), "release_N": round(latch, 3), "stroke_m": strokes},
         "guard": {"press_N": round(gpress, 3), "mass": GUARD_MASS},
         "wheel": {"center_xy": r5(w), "pull_N": round(snap, 3), "press_N": round(wpress, 3), "mass": WHEEL_MASS},
         "well": {"center_xy": r5(w), "size": list(WELL), "floor_z": round(ZS - WELL[2], 5)},
         "pebble": {"offset": r5(pxy), "yaw_deg": round(pyaw, 2), "mass": PEB_MASS},
-        "hair": {"slip_deg": round(float(rng.choice([-1, 1])) * u(12, 45), 3), "grip_N": round(hair, 3), "mass": HAIR_MASS},
+        "hair": {"slip_deg": slip, "grip_N": round(hair, 3), "mass": HAIR_MASS},
         "stand": {"center_xy": r5(sxy), "yaw_deg": round(syaw, 3), "axis_z": round(BT + AXIS_UP, 5)},
         "bin": {"center_xy": r5(_at(sxy, syaw, BIN[0] + BIN[1] / 2, 0.0)), "yaw_deg": round(syaw, 3), "inner": [BIN[1], BIN[2]],
                 "floor_z": round(BT + BIN[4], 5), "rim_z": round(BT + BIN[3], 5)},
         "mat": {"center_xy": r5(mxy), "size": list(MAT), "top_z": round(BT + MAT[2], 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["hair.slip_deg", "vacuum.drive_deg", "latches.release_N", "wheel.pull_N", "wheel.press_N", "guard.press_N", "hair.grip_N"],
+        "hidden": ["latches.stroke_m", "hair.slip_deg", "vacuum.drive_deg", "latches.release_N", "wheel.pull_N", "wheel.press_N", "guard.press_N", "hair.grip_N"],
     }
 
 
@@ -309,7 +320,7 @@ def add_vacuum(A, spec):
     b = (BUTTON[0] / 2 + 0.001, BUTTON[1] / 2 + 0.001)
     holes = [BED, (-rx, rx, -ry, ry, RECESS_D), (WC[0] - wx, WC[0] + wx, WC[1] - wy, WC[1] + wy, WU[2]),
              (WC[0] - WELL[0] / 2, WC[0] + WELL[0] / 2, WC[1] - WELL[1] / 2, WC[1] + WELL[1] / 2, WELL[2])]
-    holes += [(-b[0], b[0], s * LATCH_Y - b[1], s * LATCH_Y + b[1], 0.018) for s in (-1, 1)]
+    holes += [(-b[0], b[0], s * LATCH_Y - b[1], s * LATCH_Y + b[1], 0.024) for s in (-1, 1)]
     for k, (lo, hi) in enumerate(_carve(INNER, holes, -BODY_H, 0.0)):
         _solid(A, P + f"/Core{k:02d}", lo, hi, shell if hi[2] > -1e-6 else inside, pm, .0001, .0005)
     # the drive at the bed's -x end: a square hub with a square socket, turned by the drive's angle; its mouth opens 1 mm
@@ -390,20 +401,31 @@ def add_guard(A, spec):
     for k, (lo, hi) in enumerate(boxes):
         _solid(A, G + f"/B{k:02d}", lo, hi, org, pm, .0002)
 
+    path = G + "/PeelWitness"
+    A.box(path, (0., 0., RIB[2] + .0002), (.045, .003, .0004),
+          A.mat("StressWhite", (.98, .98, .94), .55), .0001)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
+
 
 def add_buttons(A, spec):
     """The two latch buttons under the guard's slots: free bodies on spring slides to the world; the guard passes them."""
     v, l = spec["vacuum"], spec["latches"]; blue = A.mat("LatchBlue", (.10, .35, .80), .4); pm = A.pmat("latch_pom", .3, .25)
-    k = l["release_N"] / (LATCH_FREE + LATCH_PRELOAD); X, Y, Z = BUTTON
-    for key in ("a", "b"):
+    X, Y, Z = BUTTON
+    for key, stroke in zip(("a", "b"), l["stroke_m"]):
+        k = l["release_N"] / (max(l["stroke_m"]) + LATCH_PRELOAD)
         x, y = l["xy"][key]; z = l["button_top_z"]
         B = _body(A, "latch_" + key, (x, y, z), v["yaw_deg"], BUTTON_MASS, (2e-6, 2e-6, 2e-6), (0, 0, -Z / 2))
         _solid(A, B + "/Body", (-X / 2, -Y / 2, -Z), (X / 2, Y / 2, 0), blue, pm)
+        # A travel indicator on the moving slider, visible through the long side of its slot.
+        witness = B + "/StopWitness"
+        A.box(witness, (.0053, 0., .0001), (.0018, .005, .0002),
+              A.mat("TravelAmber", (.99, .73, .04), .45), .00005)
+        UsdGeom.Imageable(A.stage.GetPrimAtPath(witness)).MakeInvisible()
         UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(B)).CreateFilteredPairsRel().SetTargets([Sdf.Path(PARTS["guard"])])
         j = UsdPhysics.PrismaticJoint.Define(A.stage, MECH + "/Latch" + key.upper()); j.CreateBody1Rel().SetTargets([B]); j.CreateAxisAttr("Z")
         j.CreateLocalPos0Attr().Set(Gf.Vec3f(x, y, z)); j.CreateLocalRot0Attr().Set(_qz(v["yaw_deg"]))
         j.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); j.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
-        j.CreateLowerLimitAttr(-LATCH_TRAVEL); j.CreateUpperLimitAttr(0.0); j.CreateCollisionEnabledAttr(False)
+        j.CreateLowerLimitAttr(-stroke - OVERTRAVEL); j.CreateUpperLimitAttr(0.0); j.CreateCollisionEnabledAttr(False)
         d = UsdPhysics.DriveAPI.Apply(j.GetPrim(), "linear"); d.CreateTypeAttr("force"); d.CreateStiffnessAttr(float(k)); d.CreateDampingAttr(15.0)
         d.CreateTargetPositionAttr(LATCH_PRELOAD); PhysxSchema.PhysxJointAPI.Apply(j.GetPrim())
 
@@ -555,7 +577,20 @@ def on_contact(env, n0, n1, points, friction=()):
     for pos, imp in points:
         d = R.T @ (np.asarray(pos, float) - p)
         if BRISTLE[0] - 0.0005 <= d[0] <= BRISTLE[1] + 0.0005 and math.hypot(d[1], d[2]) > 0.0100:
-            env._bristle = getattr(env, "_bristle", 0.0) + float(np.linalg.norm(imp))
+            # A tool name can cover both finger bodies. Their printed volumes
+            # lie on opposite sides of the hand's jaw midplane.
+            tool = n1 if n0 == "roller" else n0
+            finger = None
+            if tool.startswith("tool:") and env.jaw_opening() is not None:
+                hand, quat = env.hand_pose()
+                finger = float((np.asarray(pos) - hand) @ _R(quat)[:, 1]) > 0.
+            impulses = env.__dict__.setdefault("_bristle", {})
+            total = impulses.setdefault((tool, finger), np.zeros(3))
+            # The hook supplies collider0's impulse with the pair names sorted.
+            # Orient it into the convex cylinder before summing a body's pushes.
+            radial = d - np.array([.5 * (BRISTLE[0] + BRISTLE[1]), 0., 0.])
+            vector = np.asarray(imp)
+            total += vector if float(vector @ (R @ radial)) <= 0. else -vector
 
 
 def in_frame(xy, yaw, pos):
@@ -588,7 +623,7 @@ def _st(env):
     st = getattr(env, "_vac", None)
     if st is None:
         st = env._vac = {"lock": LOCK_J, "pop": None, "popped": False, "stiff": False, "gpress": False, "opened": False, "snap": SNAP_J, "wpress": False, "wheel_out": False,
-                         "hooks_intact": True, "socket_intact": True, "hair_on": True, "hair_loose": False, "hair_N": 0.0, "hair_side_N": [0.0, 0.0], "n": 0, "changes": []}
+                         "plungers_intact": True, "guard_lip_intact": True, "hooks_intact": True, "socket_intact": True, "hair_on": True, "hair_loose": False, "hair_N": 0.0, "hair_side_N": [0.0, 0.0], "n": 0, "changes": []}
     return st
 
 
@@ -622,19 +657,90 @@ def _click_guard(env, st, s, g, off_path, why):
     env.event("guard_clicked", up_mm=round(g["up"], 2), label="both latches click: the guard is held")
 
 
+def _witness(env, st, path, visible):
+    if visible != st.get(path, False):
+        strip = UsdGeom.Imageable(env.stage.GetPrimAtPath(path))
+        if visible:
+            strip.MakeVisible()
+            env.event("strain_mark_visible", mark=path.rsplit("/", 1)[-1], part=path.split("/")[-2])
+        else:
+            strip.MakeInvisible()
+        st[path] = visible
+
+
+def _bottom_loads(env, st, down):
+    loads = []
+    for i, (name, stroke) in enumerate(zip(("latch_a", "latch_b"), env.spec["latches"]["stroke_m"])):
+        load = 0.
+        # Allow one micron for the single-precision world pose at the hard stop.
+        if down[i] >= 1000 * (stroke + OVERTRAVEL) - .001:
+            for key, pair in env.contact_tick.items():
+                a, b = key.split("|")
+                if name in (a, b) and any(n.startswith(("robot:", "tool:")) for n in (a, b)):
+                    # Net downward component on the slider from hand and mounted tool.
+                    load += pair["net"][2] * (-1. if a == name else 1.) / 8.
+        load = _median3(st, "bottom_" + name, max(0., load))
+        _witness(env, st, PARTS[name] + "/StopWitness", load >= .55 * STOP_LIMIT)
+        if round(load, 1) > STOP_LIMIT and st["plungers_intact"]:
+            st["plungers_intact"] = False
+            env.event("plunger_split", button=name, bottom_N=round(load, 2))
+        loads.append(load)
+    return max(loads)
+
+
+def _one_catch(env, st, s, side):
+    # The retained lip pivots about the perimeter next to the other tower.
+    # Make the joint at the actual seated pose, including a half-turned refit.
+    R = _R(s["quat_wxyz"])
+    local_side = side if R[:2, 1] @ np.array(_rot(env.spec["vacuum"]["yaw_deg"], 0., 1.)) > 0 else -side
+    offset = np.array([0., -local_side * EDGE_ARM, 0.])
+    anchor = np.array(s["pos"]) + R @ offset
+    st["n"] += 1
+    path = f"{EDGE_J}_{st['n']}"
+    j = _joint(env.stage, path, PARTS["guard"], anchor, s["quat_wxyz"], locked=XYZ + ("rotY", "rotZ"))
+    j.GetLocalPos1Attr().Set(Gf.Vec3f(*map(float, offset)))
+    free_angle = EDGE_POP + GUARD_MASS * 9.81 * EDGE_ARM / EDGE_K
+    _drive(j, "rotX", EDGE_K, .008, local_side * free_angle)
+    _enable(env, st, st["lock"], False, "one catch withdrawn")
+    st.update(edge=path, edge_seat=s, perched=False)
+    _made(env, st, path, "one edge rests on the remaining catch")
+    env.event("guard_one_edge", label="one edge rises; the other catch still holds")
+
+
 def _update_guard(env, st, sp, down):
     s = env.part_state("guard"); g = seat_geom(sp, "guard", s)
-    if st["lock"] and min(down) >= 1000 * LATCH_FREE:
-        _enable(env, st, st["lock"], False, "both latches down"); st["lock"] = None; _guard_spring(env, st, sp, s)
-        env.event("guard_released", latches_mm=[round(v, 2) for v in down], label="both latches down: the guard springs up")
+    clear = [d >= 1000 * stroke for d, stroke in zip(down, sp["latches"]["stroke_m"])]
+    st["bottom_N"] = _bottom_loads(env, st, down)
+    peel = _median3(st, "edge_angles", g["tilt"] if st.get("edge") else 0.)
+    st["peel_deg"] = peel
+    _witness(env, st, PARTS["guard"] + "/PeelWitness", peel >= .55 * PEEL_LIMIT)
+    if round(peel, 2) > PEEL_LIMIT and st["guard_lip_intact"]:
+        st["guard_lip_intact"] = False
+        env.event("guard_lip_torn", angle_deg=round(peel, 3))
+    if st["lock"] and all(clear):
+        _enable(env, st, st.get("edge") or st["lock"], False, "both catches withdrawn")
+        st.update(edge=None, lock=None)
+        _guard_spring(env, st, sp, st.pop("edge_seat", s))
+        env.event("guard_released", latches_mm=[round(v, 2) for v in down], label="both edges spring free")
+    elif st.get("edge"):
+        # The released edge rests on the outer step when its button rebounds.
+        # Pressing the guard flat with the buttons released restores the original seat.
+        st["perched"] |= g["tilt"] > .6
+        if st["perched"] and not any(clear) and abs(g["up"]) < .6 and g["tilt"] < .5:
+            _enable(env, st, st["edge"], False, "edge settled back")
+            _enable(env, st, st["lock"], True, "catch returned")
+            st["edge"] = None
+            st.pop("edge_seat", None)
+    elif st["lock"] and any(clear):
+        _one_catch(env, st, s, 1 if clear[0] else -1)
     elif st["pop"] and g["up"] >= 1000 * GUARD_FREE:
         _enable(env, st, st["pop"], False, "the guard lifted 8 mm"); st["pop"] = None
     elif st["pop"]:                                                        # it has sprung up: pushed down again it meets the latches' springs, and clicks
-        st["popped"] = st["popped"] or (g["up"] >= 800 * POP and min(down) < 1000 * LATCH_FREE); stiff = st["popped"] and g["up"] < 800 * POP; was = st["stiff"]
+        st["popped"] = st["popped"] or (g["up"] >= 800 * POP and not all(clear)); stiff = st["popped"] and g["up"] < 800 * POP; was = st["stiff"]
         if stiff != st["stiff"]:
             k = sp["guard"]["press_N"] / POP if stiff else POP_K; d = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(st["pop"]), "transZ"); st["stiff"] = stiff
             d.GetStiffnessAttr().Set(float(k)); d.GetTargetPositionAttr().Set(float(POP + GUARD_MASS * 9.81 / k))
-        if stiff and was and min(down) < 1000 * LATCH_FREE and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 0.6:
+        if stiff and was and not all(clear) and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 0.6:
             _click_guard(env, st, s, g, st["pop"], "the guard pushed home again")
     elif not st["lock"] and not st["pop"]:
         on = _near_home(g, 1000 * POP); was = st["gpress"]                 # no click in the row the spring comes on: a part that fell home is pushed up again first
@@ -681,7 +787,7 @@ def _update_drive(env, st, sp):
     half = SQ[2] * np.sum(np.abs(flats @ R[:, 1:]), axis=1)
     misaligned = np.any(np.abs(flats @ (tip - centre)) + half > DRV_H)
     load = _median3(st, "socket_load", force if misaligned else 0.)
-    if load > SOCKET_LIMIT and st["socket_intact"]:
+    if round(load, 1) > SOCKET_LIMIT and st["socket_intact"]:
         st["socket_intact"] = False
         env.event("socket_rounded", axial_N=round(load, 2))
     engagement = DRV_FACE - in_frame(v["center_xy"], v["yaw_deg"], tip)[0]
@@ -710,11 +816,11 @@ def _update_wheel(env, st, sp):
     pressing = (abs(x) <= WU[0] / 2 + WGAP and abs(y) <= WU[1] / 2 + WGAP
                 and low <= ZS + .0003)
     push = _median3(st, "wheel_load", max(0., press) if pressing else 0.)
-    at_risk = snapped or (pressing and push > PRESS_LIMIT)
+    at_risk = snapped or (pressing and round(push, 1) > PRESS_LIMIT)
     st["pull_tilt"] = g["tilt"] if snapped else 0.0
-    st["press_tilt"] = g["tilt"] if pressing and push > PRESS_LIMIT else 0.0
+    st["press_tilt"] = g["tilt"] if pressing and round(push, 1) > PRESS_LIMIT else 0.0
     st["wheel_push"] = push
-    if at_risk and g["tilt"] > HOOK_TILT and st["hooks_intact"]:
+    if at_risk and round(g["tilt"], 2) > HOOK_TILT and st["hooks_intact"]:
         st["hooks_intact"] = False
         env.event("wheel_hook_broken", tilt_deg=round(g["tilt"], 3), push_N=round(push, 2))
     if st["snap"]:
@@ -762,8 +868,10 @@ def extra_state(env):
     st, sp = _st(env), env.spec
     down = [1000 * (sp["latches"]["button_top_z"] - float(env.part_state(k)["pos"][2])) for k in ("latch_a", "latch_b")]
     g, w, h = _update_guard(env, st, sp, down), _update_wheel(env, st, sp), _update_hair(env, st, sp); rd = lambda d: {k: round(float(x), 3) for k, x in d.items()}   # noqa: E731
-    br = getattr(env, "_bristle", 0.0); env._bristle = 0.0
-    return {"socket_misaligned_N": round(float(_update_drive(env, st, sp)), 4),
+    br = sum(float(np.linalg.norm(v)) for v in env.__dict__.pop("_bristle", {}).values())
+    return {"guard_plungers_intact": st["plungers_intact"], "guard_lip_intact": st["guard_lip_intact"],
+            "plunger_bottom_N": round(st["bottom_N"], 4), "guard_peel_deg": round(st["peel_deg"], 4),
+            "guard_half_open": bool(st.get("edge")), "socket_misaligned_N": round(float(_update_drive(env, st, sp)), 4),
             "socket_intact": st["socket_intact"], "hooks_intact": st["hooks_intact"],
             "pull_tilt_deg": round(st["pull_tilt"], 4), "press_tilt_deg": round(st["press_tilt"], 4),
             "wheel_push_N": round(st["wheel_push"], 4), "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3), "latch_mm": [round(v, 3) for v in down], "guard_latched": bool(st["lock"]), "guard_opened": st["opened"], "guard_seat": rd(g), "wheel_seat": rd(w),

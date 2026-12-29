@@ -3,52 +3,38 @@
 | Field | Value |
 |---|---|
 | Setting | Laboratory bench, one fixed-base Franka Panda |
-| Simulator | Isaac Sim 5.1, PhysX at 240 Hz, record at 30 Hz |
-| DIY | Four printed designs, eight tool changes |
+| Simulator | Isaac Sim 5.1 with PhysX |
+| Equipment | Stock fingers and a printer, up to four prints |
 | Author | Yunbei Zhang |
 
-## 1. Scenario
+## Scenario
 
-A spring-latched lid covers a deep sample port. A quartz blank occupies the holder, a filled sample stands in the four-well rack, and a loose PTFE stopper rests beside it. A red method card specifies a numbered filter. The start switch sits below the instrument face.
+A spring-latched lid covers the blank in the sample port. The filled quartz sample stands in the rack beside a loose PTFE stopper. The red method card gives the required filter number. Exchange the cells, seal the sample, select the filter and start the measurement.
 
-## 2. Goal sentence
+## Handling and indications
 
-Exchange the blank for the sample, seal it, select the method filter and start the measurement.
+The socket and spring rail must engage together on both lid strokes. The rail catches a released lid. The blank resists lifting until its retaining spring releases. Loads from both jaws count, even when little force reaches the wrist. The jaw opening and the yellow load strip along the method card show strain on the blank. Both cells are fragile during descent.
 
-## 3. Design intent
+The sample floor is out of sight. At the seat, travel stops and wrist load rises. One corner of the rim carries a raised glass vent. The collar has a matching relief. A collar standing high or an early contact at the rim warns that the vent is bearing load. A click marks the seal. Each filter has a metal rim around an exposed glass window. Its height is felt inside the rim. The yellow strip by the wheel display warns of contact load on the glass. The metal can carry the detent load. The display shows the selected position.
 
-The sliding socket and recessed release rail require two simultaneous contacts. Extracting the spring-held blank by friction risks an excessive squeeze. The open sample must follow its gripper below the instrument face without spilling. The overflow capillary at one rim corner must enter the single relief in the seal collar. A wrongly clocked plug bears on a glass tip before its load reaches the main rim. The switch can crease from excess travel after electrical make at a force well below its gross overload rating.
+The three start wells look alike. Two contain spring-return contacts wired in series. The third holds a calibration leaf. The front panel repeats the triangular layout. Each amber pilot shows one closed contact. Red warns of excess leaf load or diaphragm travel while the part can still recover. The green lamp shows that both contacts have stayed closed with the assembly in place.
 
-## 4. Why the stock gripper fails
-
-Its fingertips cannot enter the latch slot, the 10 mm cell mouth or the button pinhole. A grip outside the sample stops at the 14 mm holder opening. Depressing the latch alone leaves the cover in place.
-
-## 5. Tool structure
-
-Open-set stock fingers and a printer. The reference uses a two-tine lid key, opposed lifting toes, an inside-grip finger pair and a slender pin. The inside-grip pair also carries the stopper by its post. The pin can survey the four rim heights, work the dimples and operate the switch.
-
-## 6. Reference solution
-
-The private reference derives the transfer poses from observations, advances into resistance by small increments and reads the detent display and lamps. Each print costs 60 simulated seconds. The four-design cap matches the reference.
-
-## 7. Success predicates
-
-The record must show the ordered cycle, final green lamp and a released, still assembly for the last second (less than 1 cm/s and 0.1 rad/s, robot contacts at most 0.25 N). The blank must be within 2 mm of its rack axis and 1 mm of the floor, tilted under 4°. The sample must be within 2 mm of the holder axis, from −0.5 to +1 mm of its floor, tilt below 3° and beam error at most 10°. The relief must face the intact overflow vent within 8°. The stopper must have clicked, taken up at least 2 mm, be within 1.5 mm of centre and 1 mm of the rim, and tilt at most 4°. The chosen filter must settle within 3°. Lid end tolerances are 2 mm, returned latch travel at most 1 mm. Start requires 2.0 continuous seconds with the switch active and the assembly correct.
-
-Independent inspections reject sample tilt over 12°, a descent above 5 cm/s (blank anywhere, sample inside the holder), cell–room-floor contact, blank jaw load above 20 N, seal load above 30 N or switch load above 15 N. Inspection also rejects a vent contact above 3.0 N and more than 0.45 mm of loaded switch travel beyond electrical make. The switch travel uses a three-row median with unloaded rows zeroed (robot push at most 0.25 N). Force limits use three-row rolling medians of net pushes. The blank contact hook separates the two jaw impulses in the hand frame before adding their magnitudes. Failure of inspection preserves credited assembly stages.
-
-## 8. Stages
+## Stages and inspection
 
 Lid open → blank in the rack → sample seated → stopper home → filter set → lid latched → measurement started → done.
 
-## 9. What varies between seeds
+The cells must be supported and aligned, the blank in an originally empty well and the sample's clear faces along the beam. Leave the assembly released and still. The operating limits and final tolerances are in the operator instruction. A spill, chipped lip, broken cell or damaged switch fails inspection even when the instrument reaches green.
 
-The rack and instrument poses, sample start well and orientation, and method number vary. Hidden quantities are the overflow vent corner (four possible orientations), the seat depth (rim 4–10 mm below the face), blank release force (4–8 N), PTFE seating load (6–12 N), filter detent torque (0.15–0.35 N·m) and switch threshold (3–7 N), spring and recess depth. The blank hangs on its leaf at a height independent of the holder floor.
+## What varies
 
-## 10. Assets and licences
+Rack and instrument poses, starting well, window direction and method number vary. The holder depth, vent corner, release and seating loads, individual filter window heights, detent resistance, working switch pair and individual operating heights are hidden.
 
-Authored bench, instrument, workpieces and rack, CC-BY-4.0. Laboratory backdrop assets and platform Franka are inherited from the original scene. The indoor HDRI is from Poly Haven, CC0.
+## Declared mechanisms and physical limits
 
-## 11. Risks and declared mechanisms
+The lid and its toothed release rail ride on CoverSlide and LatchSpring. BlankLeaf retains the blank until lifted. StopperSeal guides the sliding collar and changes its rest length at the click. VentBond holds the glass lip on the sample rim so that its contacts can be measured separately. Overload removes the chipped tip from view and collision.
 
-The small rigid parts use increased mass and inertia for contact stability. Colliders model the wells, returns, rail teeth, socket, dimple walls, pinhole and cell walls. All mechanism joints are under /World/Cell/Mech. CoverSlide guides the lid. LatchSpring returns its toothed rail. BlankLeaf yields under pull and disengages at its seeded load. StopperSeal models the collar’s short axial compression and change in rest length after the click. WheelDetent is a revolute spring whose equilibrium advances every 30°. ButtonSpring guides the start switch. Its make travel is the seeded actuation force divided by stiffness, measured from the gravity-loaded rest position. VentBond fixes the instrumented glass lip to the cell so that its contact load is measured independently. A sustained overload removes the protruding fractured lip from collision and view and latches the inspection failure. The sample and the rest of its rim continue to collide normally. The electrical hold timer and display read these physical states. No arm attachment or vacuum seal moves a workpiece. Breakage and spillage are irreversible grading flags; the vent tip disappears when chipped, and the scene omits loose glass fragments and fluid dynamics.
+WheelDetent sets the wheel's spring equilibrium at each detent. FilterMount gives the optical carrier the axial compliance of its retaining spring. Contact positions distinguish the individual glass windows from one another. Each cracked face carries a visible mark. A chipped window fails optical inspection even if the wheel still indexes. ButtonSpring, ButtonSpringB and ButtonSpringC guide the returning cartridges. The two switches close according to plunger travel under load. The panels read the simulated contacts. A load strip and pilot lights have no collision shapes. Apart from the chipped vent, fractures, permanent set and spillage are recorded for inspection. The model uses rigid parts under gravity and omits loose fragments and fluid flow.
+
+## Assets and licences
+
+The bench, instrument, workpieces and rack are authored assets under CC-BY-4.0. The laboratory backdrop and Franka come from the platform. The indoor HDRI is from Poly Haven under CC0.

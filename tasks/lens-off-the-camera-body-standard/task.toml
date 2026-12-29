@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/lens-off-the-camera-body-standard"
-description = "Service a camera with two arms. Remove the old lens, exchange a fragile focusing screen under a spring bail, lock the replacement lens and half-press the shutter."
+description = "Service a camera with two arms. Remove the old lens, exchange a fragile focusing screen under a spring bail, secure its spring-wire cam, lock the replacement lens and half-press the shutter."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -18,10 +18,10 @@ mode = "standard"                         # standard (sensors only) | privileged
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, two arms, fixed bases"
 diy = 4
-tool_changes = 5
+tool_changes = 6
 max_prints = 4
-stages = ["old lens on the pad", "old screen in its case", "new screen flat", "bail closed", "new lens locked", "test passed", "done"]
-hidden_property = ["original bayonet resistance and release-button spring", "bail return force", "replacement bayonet resistance", "first and second shutter pressures and first-point travel"]
+stages = ["old lens on the pad", "old screen in its case", "new screen flat", "bail secured", "new lens locked", "test passed", "done"]
+hidden_property = ["original bayonet resistance and release-button spring", "bail return force", "keeper cam entrance, hand and throw", "replacement bayonet resistance", "first and second shutter pressures and first-point travel"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 780
 workspace_bounds = { x = [-0.40, 0.95], y = [-1.10, 1.10], z = [0.795, 1.55] }   # as the scene's workspace(spec)

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/cuvette-into-the-holder-privileged"
-description = "Open the interlocked chamber, exchange the blank for an aligned sample, seal the sample, index the filter and start a measurement."
+description = "Open the interlocked chamber, exchange the blank for an aligned sample, seal the sample, index the filter without chipping its glass and close both start contacts to begin a measurement."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -19,9 +19,9 @@ simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
 max_prints = 4
 diy = 4                                   # tools the reference solution prints
-tool_changes = 8                          # tool changes in the reference solution
+tool_changes = 7                          # tool changes in the reference solution
 stages = ["lid open", "blank in the rack", "sample seated", "stopper home", "filter set", "lid latched", "measurement started", "done"]
-hidden_property = ["how deep the holder is (the seated cuvette's top 4-10 mm below the face)", "blank spring release", "stopper seating load", "filter detent torque", "start switch depth, stiffness and threshold", "overflow vent corner"]
+hidden_property = ["holder floor depth", "blank spring release", "stopper seating load", "filter detent torque and individual window elevations", "working pole locations, individual make heights and spring rates in the shrouded start block", "overflow vent corner"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 660                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)

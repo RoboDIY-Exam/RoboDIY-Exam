@@ -6,16 +6,19 @@ Make an infusion ready on a ward's trolley (top z = 0.80, robot base on a riser 
   * a stand (static): a plate between two side walls, open in front; on it, hung by its two wings, the drip set (one rigid
     piece: a hollow spike of 6 mm, a collar, the wings, the clear drip chamber, a head with the air vent), the spike in its sleeve;
   * under the marked bottle's cap disc the rubber stopper with the marked port, 9 mm across, off the middle at a random angle;
+    two opposed slots beneath the septum admit the spike lugs. Axial keeper contact proves retention and overload damages the lugs;
   * the roller clamp (static) with its roller in a track 10 mm wide and 25 mm deep under a mouth of 7 mm; the waste bin.
 The tube span is omitted; the compressed wall at occlusion sets the limit of roller travel. Everything a part or a tool can touch is a real PhysX collider; the room around is visual.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   CapSeal0..2  fixed joints world -> cap disc; the runtime hook switches one off once the pull up from under the disc's edge (contact
-               force of what reaches at least 0.8 mm in under it, capped by net upward load, median over 0.1 s) exceeds the hidden force; not while the tool bears
+               force of what reaches under its edge, capped by net upward load, median over 0.1 s) exceeds the hidden force; not while the tool bears
                down on the crimp with more than half of it (a lip too thick for the slot, jammed in by the solver);
   SleeveFit    fixed joint drip set -> sleeve; switched off once the pull down that goes through it, i.e. what the stand's plate
                holds the set up with beyond its weight and any push on the set or its lever (mean over 50 ms), exceeds the hidden
                force while the tool pulls down on the sleeve (net axial force, median over 0.1 s);
+  Split septum  two contact faces under the marked surface. The faces spread once the entire blade clears their lip
+               and close again on withdrawal. A torn septum stays open. Rigid contact proxies represent flexible rubber.
   PortGrip_n   the rubber round the spike: made when the spike's tip enters the marked port: a D6 joint world -> drip set, every
                axis free, with velocity-0 drives capped at the hidden force along z (Coulomb friction, as a press fit) and small
                ones across and about it; switched off when the spike is out again;
@@ -40,8 +43,8 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 310000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · cap seal, sleeve fit, rubber port, vent latch, clamp roller = declared joints (forces hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: resistance, spike length and tube pinch point."
+FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · cap seal, sleeve fit, rubber port, vent latch, clamp roller = declared joints (forces hidden) · spike lock = contact"
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: resistance, spike length, split-septum and locking-slot angles and tube pinch point."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -73,7 +76,7 @@ CAP_R, CAP_T, SLOT_H, POST_R, CAP_MASS, CAP_MU = 0.0160, 0.003, 0.002, 0.0125, 0
 CAP_H, UNDER = SLOT_H + CAP_T, 0.0008         # its height; a pull counts from this far in under its edge
 SEAL_N = (30.0, 45.0)                         # the pull up that frees a cap disc (hidden)
 # ---- the drip set (its frame: the middle of the wings' underside; the spike points down)
-SPIKE_R, SPIKE_TIP_R, SPIKE_TIP_L, SPIKE_L = 0.0030, 0.0010, 0.006, (0.020, 0.026)   # (its length is hidden in the sleeve)
+SPIKE_R, SPIKE_TIP_L, SPIKE_L = 0.0030, 0.006, (0.020, 0.026)   # (its length is hidden in the sleeve)
 WING, COLLAR_R, COLLAR_H = (0.030, 0.012, 0.003), 0.0070, 0.005    # the collar under the wings lands on the crimp; the spike starts below it
 CHAMBER_R, CHAMBER_TOP, HEAD_TOP = 0.0075, 0.060, 0.076     # the head is as wide as the chamber: no ledge to lift the set by
 SET_MASS, CHAMBER_MU = 0.120, 0.08
@@ -81,7 +84,7 @@ WELL_X, WELL_Y, COVER_Z = (0.000, 0.006), 0.0025, 0.0705   # the vent's recess: 
 HINGE, LEVER_X, LEVER_HY, LEVER_HT, VENT_MAX = (-0.0045, 0.067), (-0.0010, 0.0100), 0.0020, 0.0010, 30.0   # x, z; the lever from the hinge
 VENT_MASS, VENT_ARM, VENT_DRAG, VENT_N = 0.008, 0.0075, 0.015, (3.0, 7.0)    # where it is pushed; its friction (N m); the push that unlatches it (hidden)
 # ---- the sleeve (its frame: the middle of its upper rim, 0.5 mm under the collar)
-SLEEVE_GAP, SLEEVE_IN, SLEEVE_R, SLEEVE_BORE, KNOB_R, SLEEVE_LEN, SLEEVE_MASS = 0.0005, 0.0039, 0.0055, 0.029, 0.0070, 0.034, 0.015
+SLEEVE_GAP, SLEEVE_IN, SLEEVE_R, SLEEVE_BORE, KNOB_R, SLEEVE_LEN, SLEEVE_MASS = 0.0005, 0.00485, 0.0055, 0.029, 0.0070, 0.034, 0.015
 SLEEVE_N = (8.0, 15.0)                        # the pull that frees it (hidden)
 PORT_N = (20.0, 35.0)                         # the rubber's grip on the spike (hidden)
 # ---- the stand (its frame on the trolley; its open front faces -x)
@@ -95,7 +98,25 @@ CLAMP_X, CLAMP_HY, CLAMP_FLOOR, CLAMP_TOP, MOUTH_Z = (-0.038, 0.030), 0.012, 0.0
 TRACK_HY, MOUTH_HY, TRACK_END, ROLLER_R, ROLLER_HL, ROLLER_MASS = 0.0050, 0.0035, 0.026, 0.0040, 0.0045, 0.100
 ROLLER_N = (8.0, 16.0)                        # the roller's friction (hidden)
 BIN = (0.090, 0.090, 0.003, 0.070)            # the bin: outside x, y; floor; height
-LIMITS = {"chamber_N": 6.0, "neck_N": 150.0, "vent_open_deg": 25.0, "vent_stop_N": 20.0, "sleeve_squeeze_N": 42.0, "axle_N": 42.0}
+LIMITS = {"chamber_N": 6.0, "neck_N": 150.0, "vent_open_deg": 25.0, "vent_stop_N": 20.0, "sleeve_squeeze_N": 20.0, "septum_N": 22.0, "axle_N": 42.0}
+
+
+# Interrupted retaining flange below the opaque septum. Dimensions relative to the crimp and collar.
+SHANK_DEPTH, SHANK_R = 0.010, 0.0026
+SLOT_HALF_DEG = 22.0
+LAND_IN, LAND_OUT, LAND_TOP, LAND_BOTTOM = 0.00345, 0.00495, -0.003, -0.0042
+LUG_RADIUS, LUG_HALF_WIDTH, LUG_TOP, LUG_BOTTOM = 0.00415, 0.00055, -0.00495, -0.0069
+LAND_LIMIT = {"port_land": 30.0, "port_hook": 18.0}
+LAND_WARNING = {"port_land": 16.5, "port_hook": 9.9}
+# Allow a contact point on a polygon edge to differ from the ideal surface by 0.05 mm.
+EDGE_ALLOWANCE = 0.00005
+LAND_NAME = "retaining flange"
+SEPTUM_NAME = "septum lips"
+BOTTLE_PATH = ROOT + "/Bottles/Marked"
+LIP_PATHS = [BOTTLE_PATH + "/SeptumLip" + side for side in ("P", "N")]
+LIP_TOP, LIP_GAP, LIP_CLEAR = -0.0008, 0.00130, 0.0016
+BLADE_HALF, BLADE_EDGE = 0.00245, 0.00035
+
 
 
 def _rot(yaw_deg, x, y):
@@ -129,10 +150,12 @@ def make_spec(seed, variant=None):
         "stand": {"center_xy": r5([sx, sy]), "yaw_deg": round(syaw, 3), "plate_top_z": round(BT + PLATE_TOP, 5)},
         "set": {"spike_l": round(spike, 5)}, "sleeve": {"pull_N": round(slv, 3)}, "vent": {"push_N": round(vent, 3)},
         "clamp": {"center_xy": r5([cx, cy]), "yaw_deg": round(cyaw, 3), "roller_x0": round(x0, 5), "travel": round(TRACK_END - ROLLER_R - x0 - rng.uniform(0.004, 0.020), 5), "friction_N": round(roll, 3)},
+        "socket_phase_deg": round(float(rng.uniform(0, 180)), 3),
+        "slit_deg": round(float(rng.uniform(0, 180)), 3),
         "bin": {"center_xy": r5([nx, ny]), "floor_z": round(BT + BIN[2], 5), "rim_z": round(BT + BIN[3], 5)},
         "limits": dict(LIMITS),
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["cap.pull_N (the pull that frees the cap disc)", "sleeve.pull_N (the pull that frees the sleeve)", "set.spike_l (how long the spike in the sleeve is)",
+        "hidden": ["slit_deg (hidden split direction in the septum)", "socket_phase_deg (clocking of the two entry slots under the septum)", "cap.pull_N (the pull that frees the cap disc)", "sleeve.pull_N (the pull that frees the sleeve)", "set.spike_l (how long the spike in the sleeve is)",
                    "port.grip_N (how hard the stopper's rubber resists the spike)", "vent.push_N (the push that turns the vent's lever)", "clamp.friction_N (how hard the roller moves)", "clamp.travel (where the tube occludes)"],
     }
 
@@ -274,6 +297,29 @@ def add_bottles(A, spec):
             _slab_with_hole(A, Q + "/Rubber", h, PORT_R, edge(RUBBER_R), zc, TOP_H, 32, look=rubber)
             A.prism(Q + "/PortSkin", (*h, TOP_H - 0.0007), PORT_R, 0.0010, skin, 32)
             _shell(A, Q + "/PortRing", [(PORT_R - 0.0008, PORT_R, TOP_H - 0.0002), (PORT_R - 0.0008, PORT_R, TOP_H + 0.0001)], 32, look=mark, cx=h[0], cy=h[1])
+            # Two convex rubber cheeks leave a narrow slit under an opaque surface.
+            # Their chord ends lie on the circular wall. The blade can enter along either sense of the slit.
+            for sign, path in zip((1, -1), LIP_PATHS):
+                a = math.asin(LIP_GAP / PORT_R)
+                arc = np.linspace(a, math.pi - a, 20)
+                poly = [_rot(spec["slit_deg"], PORT_R * math.cos(t), sign * PORT_R * math.sin(t)) for t in arc]
+                _hull(A, path, _prism(poly, TOP_H + LIP_TOP - 0.001, TOP_H + LIP_TOP, *h), pm=pr, offset=0.00006)
+            for key, color in (("SeptumWarning", (.97, .81, .40)), ("SeptumTear", (.32, .07, .03))):
+                path = Q + "/" + key
+                A.xform(path, (0, 0, 0), 0)
+                _shell(A, path + "/Ring", [(PORT_R, PORT_R + .0008, TOP_H + .00012),
+                                           (PORT_R, PORT_R + .0008, TOP_H + .00028)], 24,
+                       look=A.mat(key, color, .55), cx=h[0], cy=h[1])
+                UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
+            # The opaque face hides the ring. Its two gaps are real openings between convex sectors.
+            for side in range(2):
+                start = spec["socket_phase_deg"] + 180 * side
+                edges = np.radians(start + np.linspace(SLOT_HALF_DEG, 180 - SLOT_HALF_DEG, 13))
+                for j, (a0, a1) in enumerate(zip(edges, edges[1:])):
+                    poly = [(rad * math.cos(a), rad * math.sin(a))
+                            for rad in (LAND_IN, LAND_OUT) for a in (a0, a1)]
+                    _solid(A, Q + f"/Keeper{side}_{j}", _prism(poly, TOP_H + LAND_BOTTOM, TOP_H + LAND_TOP, *h),
+                           under, pc, offset=0.00008)
         c = "cap" if on else next(others)
         cp, C = _part(A, c, (x, y, b["top_z"]), 0.0, CAP_MASS, (0, 0, 0.003), (1.3e-5, 1.3e-5, 2e-5))
         PhysxSchema.PhysxRigidBodyAPI(cp).GetSolverPositionIterationCountAttr().Set(128)
@@ -299,9 +345,15 @@ def add_stand(A, spec):
     pw = A.pmat("wing_plastic", .4, .35); pc = A.pmat("wet_smooth", CHAMBER_MU, CHAMBER_MU - .01, "min"); ph_ = A.pmat("spike_plastic", .15, .12, "min")
     clear = A.mat("ChamberClear", (.74, .87, .94), .08); drop = A.mat("DripFluid", (.55, .76, .90), .1); wing = A.mat("WingWhite", (.93, .94, .95), .4)
     head = A.mat("VentHead", (.88, .90, .92), .4); steel = A.mat("SpikeWhite", (.97, .97, .95), .3)
-    c = -COLLAR_H; pts = _prism(_poly(SPIKE_R, 16), c - L + SPIKE_TIP_L, c + 0.0005) + [[*p, c - L] for p in _poly(SPIKE_TIP_R, 16)]
+    c = -COLLAR_H; pts = _prism(_poly(SPIKE_R, 16), c - L + SPIKE_TIP_L, c - SHANK_DEPTH - 0.001) + [[x, y, c - L] for x in (-BLADE_HALF, BLADE_HALF) for y in (-BLADE_EDGE, BLADE_EDGE)]
+    pts += [[*p, c - SHANK_DEPTH] for p in _poly(SHANK_R, 16)]
+    _solid(A, D + "/SpikeShank", _prism(_poly(SHANK_R, 16), c - SHANK_DEPTH - .0001, c), steel, ph_)
     _solid(A, D + "/Spike", pts, steel, ph_); _solid(A, D + "/Collar", _prism(_poly(COLLAR_R, 28), c, 0.0002), wing, pw)
-    wx, wy, wz = WING; A.box(D + "/Wing", (0, 0, wz / 2), WING, wing, .0004); A.collider_box(D + "/WingCol", (0, 0, wz / 2), WING, pw, .0003)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 0.0028, side * LUG_RADIUS))
+        _solid(A, D + ("/LugA" if side < 0 else "/LugB"),
+               _box(x0, x1, -LUG_HALF_WIDTH, LUG_HALF_WIDTH, c + LUG_BOTTOM, c + LUG_TOP), wing, ph_, offset=0.00008)
+    wx, wy, wz = WING; A.box(D + "/Wing", (0, 0, wz / 2), WING, wing, .0004); A.collider_box(D + "/WingCol", (0, 0, wz / 2), WING, pc, .0003)
     _hull(A, D + "/ChamberCol", _prism(_poly(CHAMBER_R, 28), wz, CHAMBER_TOP), pm=pc)
     A.prism(D + "/Chamber", (0, 0, (wz + CHAMBER_TOP) / 2), CHAMBER_R, CHAMBER_TOP - wz, clear, 40); A.prism(D + "/Fluid", (0, 0, wz + 0.010), CHAMBER_R + 0.0001, 0.014, drop, 40)
     (w0, w1), v, r, z0, z1 = WELL_X, WELL_Y, CHAMBER_R, CHAMBER_TOP, HEAD_TOP      # the head: slices of the same cylinder round the recess
@@ -319,6 +371,9 @@ def add_stand(A, spec):
     # ---- the sleeve: a tube of twelve sectors, closed below by a thicker knob
     _, T = _part(A, "sleeve", (x, y, z - COLLAR_H - SLEEVE_GAP), yaw, SLEEVE_MASS, (0, 0, -0.018), (3e-6, 3e-6, 2e-6), 1.0)
     ps = A.pmat("sleeve_plastic", .4, .35); blue = A.mat("SleeveBlue", (.20, .50, .85), .45); tube = [(SLEEVE_IN, SLEEVE_R, -SLEEVE_BORE), (SLEEVE_IN, SLEEVE_R, 0.0)]
+    pale = T + "/SqueezeBand"
+    A.prism(pale, (0, 0, -0.006), SLEEVE_R + 0.00012, .002, A.mat("SleeveBlanch", (.83, .89, .97), .6), 32)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(pale)).MakeInvisible()
     _shell(A, T + "/TubeCol", tube, 12, pm=ps); _shell(A, T + "/Tube", tube, 32, look=blue)
     _hull(A, T + "/KnobCol", _prism(_poly(KNOB_R, 24), -SLEEVE_LEN, -SLEEVE_BORE), pm=ps); A.prism(T + "/Knob", (0, 0, -(SLEEVE_LEN + SLEEVE_BORE) / 2), KNOB_R, SLEEVE_LEN - SLEEVE_BORE, blue, 32)
 
@@ -371,6 +426,10 @@ def build_scene(A, spec, backdrop=True):
     for f in (add_bottles, add_stand, add_clamp):
         f(A, spec)
     add_fractures(A)
+    for key, color, radius in (("PortWarning", (1.0, .78, .28), .0072), ("PortDamage", (.32, .07, .03), .00735)):
+        path = PARTS["set"] + "/" + key
+        A.prism(path, (0, 0, -COLLAR_H / 2), radius, .0020, A.mat(key, color, .6), 32)
+        UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
     return info
 
 
@@ -416,7 +475,7 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------------ runtime hooks
-STATIC = (("/Bottles/Marked/", "bottle"), ("/Bottles/Other", "other bottle"), ("/Holder/", "holder"), ("/Stand/", "stand"), ("/Clamp/", "clamp"), ("/Bin/", "bin"), ("/Bench/", "trolley"))
+STATIC = (("/Bottles/Marked/SeptumLip", SEPTUM_NAME), ("/Bottles/Marked/Keeper", LAND_NAME), ("/Bottles/Marked/", "bottle"), ("/Bottles/Other", "other bottle"), ("/Holder/", "holder"), ("/Stand/", "stand"), ("/Clamp/", "clamp"), ("/Bin/", "bin"), ("/Bench/", "trolley"))
 WINDOW = 12                                   # retained at 240 Hz for the original 50 ms fit measurements
 
 
@@ -483,7 +542,7 @@ def on_contact(env, n0, n1, points, friction=()):
     vent's recess are kept apart: the lever at its stop is a slope that pushes the tool against them."""
     if n0 in CAPS3:
         c = env.part_state(n0)["pos"]; low = [((p[0] - c[0], p[1] - c[1]), abs(i[2])) for p, i in points if p[2] < c[2] + SLOT_H + CAP_T / 2]
-        if low and _reach([q for q, _ in low]) < CAP_R - UNDER:                # it reaches in under the edge (loaded there or not)
+        if low and _reach([q for q, _ in low]) <= CAP_R - UNDER + EDGE_ALLOWANCE:                # it reaches in under the edge (loaded there or not)
             _push(env, n0, sum(f for _, f in low) * 240.0)
         return
     if n0 == "sleeve" and _robot(n1):
@@ -529,7 +588,7 @@ def on_contact(env, n0, n1, points, friction=()):
         if _robot(other) and h > WING[2] + 0.0012:
             side = abs(i[0] * up[0] + i[1] * up[1] + i[2] * up[2]) * 240.0 < 0.5 * f
             zone = "recess" if side and WELL_X[0] - 0.0003 < x < WELL_X[1] + 0.0003 and abs(y) < WELL_Y + 0.0003 else "chamber"
-        elif h < -COLLAR_H - 0.0012 and other not in ("bottle", "sleeve"):
+        elif h < -COLLAR_H - 0.0012 and other not in ("bottle", LAND_NAME, SEPTUM_NAME, "sleeve"):
             zone = "spike"
         else:
             continue
@@ -552,11 +611,22 @@ def geometry(env):
     p, R = pose["cap"]; g["cap"] = {"moved": lift["cap"], "bin": in_bin(p + R[:, 2] * CAP_H / 2), "tilt": _tilt(R)}
     g["others"] = max(lift["other_cap0"], lift["other_cap1"])
     ps, Rs = pose["set"]; tip, low = ps - Rs[:, 2] * (COLLAR_H + sp["set"]["spike_l"]), ps - Rs[:, 2] * COLLAR_H
-    g["set"] = {"tilt": _tilt(Rs), "tip": tip, "tip_off": float(np.linalg.norm(tip[:2] - q)), "off": float(np.linalg.norm(low[:2] - q)), "up": float(low[2] - top), "x": Rs[:, 0]}
+    g["set"] = {"tilt": _tilt(Rs), "tip": tip, "tip_off": float(np.linalg.norm(tip[:2] - q)), "off": float(np.linalg.norm(low[:2] - q)), "up": float(low[2] - top), "x": Rs[:, 0], "y": Rs[:, 1]}
     p, R = pose["sleeve"]; d = Rs.T @ (p - ps)
     g["sleeve"] = {"down": float(-d[2] - COLLAR_H - SLEEVE_GAP), "off_spike": bool(-d[2] > COLLAR_H + sp["set"]["spike_l"] or math.hypot(d[0], d[1]) > 0.012), "bin": in_bin(p - R[:, 2] * SLEEVE_LEN / 2)}
     lever = Rs.T @ pose["vent"][1][:, 0]; g["vent"] = {"deg": math.degrees(math.atan2(-lever[2], lever[0]))}
     c = sp["clamp"]; a = math.radians(c["yaw_deg"]); x = float((pose["roller"][0][:2] - np.array(c["center_xy"])) @ np.array([math.cos(a), math.sin(a)]))
+    lugs = [ps + Rs @ np.array([side * LUG_RADIUS, edge * LUG_HALF_WIDTH, -COLLAR_H + LUG_TOP])
+            for side in (-1, 1) for edge in (-1, 1)]
+    def covered(p):
+        dx, dy = p[:2] - q
+        angle = (math.degrees(math.atan2(dy, dx)) - sp["socket_phase_deg"] + 90) % 180 - 90
+        radius = math.hypot(dx, dy)
+        past_slot_edge = radius * math.sin(math.radians(abs(angle) - SLOT_HALF_DEG))
+        return (past_slot_edge >= -EDGE_ALLOWANCE
+                and LAND_IN - EDGE_ALLOWANCE <= radius <= LAND_OUT + EDGE_ALLOWANCE
+                and p[2] <= top + LAND_BOTTOM + 0.0002)
+    g["covered"] = all(covered(p) for p in lugs)
     g["roller"] = {"left": TRACK_END - ROLLER_R - x}
     return g
 
@@ -587,7 +657,7 @@ def _median3(env, name, value):
 def _damage(env, part, reading, limit):
     st = _state(env)
     median = _median3(env, part, reading)
-    if median > limit and part not in st["broken"]:
+    if round(median, 2) > limit and part not in st["broken"]:
         st["broken"][part] = round(float(env.world.current_time), 4)
         path = PARTS[FRACTURES[part][0]] + "/Fracture"
         UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeVisible()
@@ -602,6 +672,86 @@ def _damage(env, part, reading, limit):
         env.event(part + "_broken", median_N=round(median, 4), label="Permanent damage: " + part)
 
 
+def _locking_port(env, covered):
+    st = _state(env)
+    # Signed contact on the spike from the keeper. The face carries compression, the underside carries pull.
+    pair = env.contact_tick.get(LAND_NAME + "|set")
+    axial = -float(pair["net"][2]) / 8 if pair else 0.0   # the keeper sorts before "set"
+    pressing = max(0.0, axial)
+    lifting = max(0.0, -axial)
+    st["port_land_N"], st["port_hook_N"] = pressing, lifting
+    warn = False
+    for key, load in (("port_land", pressing), ("port_hook", lifting)):
+        median = _median3(env, key, load)
+        warn |= median >= LAND_WARNING[key]
+        if round(median, 2) > LAND_LIMIT[key] and key not in st["broken"]:
+            st["broken"][key] = round(float(env.world.current_time), 4)
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["set"] + "/PortDamage")).MakeVisible()
+            for name in ("LugA", "LugB"):
+                path = PARTS["set"] + "/" + name
+                UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(path + "Col")).GetCollisionEnabledAttr().Set(False)
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeInvisible()
+            env.event(key + "_broken", median_N=round(median, 3), label="Locking adapter permanently damaged")
+    if warn != st.get("port_warning", False):
+        witness = UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["set"] + "/PortWarning"))
+        if warn:
+            witness.MakeVisible()
+            env.event("port_stress", label="The stress band on the collar pales")
+        else:
+            witness.MakeInvisible()
+    st["port_warning"] = warn
+    # A friction grip can pull without a vertical component in the tool's normal-contact report.
+    # The underside of the flange directly measures tension for either a hooked or a friction grip.
+    held = any("set" in key.split("|") and any(_robot(n) for n in key.split("|"))
+               for key in env.contact_tick) if covered and lifting > 0.005 else False
+    proof = _median3(env, "bearing_check", lifting if held else 0.0)
+    if not covered or any(key in st["broken"] for key in LAND_LIMIT):
+        st["retention_tested"] = False
+    elif held and proof > 0.005 and not st.get("retention_tested"):
+        st["retention_tested"] = True
+        env.event("retention_checked", keeper_N=round(lifting, 3), label="The lugs bear under the retaining flange")
+
+
+def _witness(env, key, path, visible):
+    st = _state(env)
+    if st.get(key, False) != visible:
+        marker = UsdGeom.Imageable(env.stage.GetPrimAtPath(path))
+        if visible:
+            marker.MakeVisible()
+            env.event(key, label="Material stress indicator visible")
+        else:
+            marker.MakeInvisible()
+        st[key] = visible
+
+
+def _septum(env, s, below):
+    st = _state(env)
+    # The pair net acts on its alphabetically first member (the stationary lips).
+    pair = env.contact_tick.get(SEPTUM_NAME + "|set")
+    load = max(0.0, -pair["net"][2] / 8) if pair else 0.0
+    st["septum_N"] = load
+    median = _median3(env, "septum", load)
+    _witness(env, "septum_stress", BOTTLE_PATH + "/SeptumWarning", median >= 10.0)
+    if round(median, 2) > LIMITS["septum_N"] and "septum" not in st["broken"]:
+        st["broken"]["septum"] = round(float(env.world.current_time), 4)
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(BOTTLE_PATH + "/SeptumTear")).MakeVisible()
+        env.event("septum_torn", median_N=round(median, 3), label="Spike cut the lip of the split septum")
+    opened = st.get("septum_open", False)
+    if "septum" in st["broken"]:
+        spread = True
+    elif opened:
+        spread = below >= -0.0005
+    else:
+        # Both ends and both edges of the flat blade have passed the lip face.
+        spread = (s["tip_off"] < PORT_R and below + LIP_TOP - BLADE_HALF * abs(s["x"][2])
+                  - BLADE_EDGE * abs(s["y"][2]) >= LIP_CLEAR)
+    if opened != spread:
+        for path in LIP_PATHS:
+            UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(path)).GetCollisionEnabledAttr().Set(not spread)
+        st["septum_open"] = spread
+        env.event("septum_spread" if spread else "septum_closed", label="Split septum spread" if spread else "Split septum closed")
+
+
 def _mechanisms(env, g):
     """What changes in the declared mechanisms, 30 times a second."""
     st = _state(env); L = st["latched"]; sp = env.spec
@@ -610,7 +760,7 @@ def _mechanisms(env, g):
         under = _mean(env, k, 8)
         pull = min(under, max(0.0, _tool_force(env, k)[2]))
         if (not L.get(k + "_free") and _median3(env, k + "_pull", pull) > seal
-                and pull > seal and _mean(env, "crimp") < 0.5 * pull):
+                and pull > seal and _mean(env, "crimp") <= 0.5 * pull):
             L[k + "_free"] = True; _switch_off(env, SEAL_J[k], "pulled up harder than the seal holds")
             env.event("cap_freed", part=k, pull_N=round(pull, 2), label="declared: the cap disc's seal let go")
     L["cap_freed"] = bool(L.get("cap_free"))
@@ -618,20 +768,35 @@ def _mechanisms(env, g):
     pull = min(pull, -_tool_force(env, "sleeve")[2])
     st["sleeve_squeeze_N"] = sum(math.hypot(*(_mean(env, side + str(j), 8) for j in range(3)))
                                  for side in ("left", "right"))
+    squeeze = _median3(env, "sleeve_blanch", st["sleeve_squeeze_N"])
+    _witness(env, "sleeve_stress", PARTS["sleeve"] + "/SqueezeBand", squeeze >= 12.0)
     _damage(env, "sleeve_wall", st["sleeve_squeeze_N"], LIMITS["sleeve_squeeze_N"])
     if _median3(env, "sleeve_pull", pull) > sp["sleeve"]["pull_N"] and pull > sp["sleeve"]["pull_N"] and not L["sleeve_freed"]:
         L["sleeve_freed"] = True; _switch_off(env, SLEEVE_J, "pulled down harder than it fits")
         env.event("sleeve_freed", pull_N=round(pull, 2), label="declared: the sleeve came loose on the spike")
     s = g["set"]; below = sp["bottles"]["top_z"] - float(s["tip"][2])
-    if st["port"] is None and 0.0003 < below < 0.03 and s["tip_off"] < PORT_R and s["tilt"] < 10.0 and L["cap_freed"]:
+    _septum(env, s, below)
+    if st["port"] is None and st.get("septum_open") and 0.005 < below < 0.03 and s["tip_off"] < PORT_R and s["tilt"] < 10.0 and L["cap_freed"]:
         path = f"{PORT_J}_{st['ports']}"; st["ports"] += 1; q = env.part_state("set")
         k = _joint(env.stage, UsdPhysics.Joint, path, "set", q["pos"], Gf.Quatf(*map(float, q["quat_wxyz"])))
-        for axis, damp, cap in (("transZ", 1.0e5, sp["port"]["grip_N"]), ("transX", 1.0e4, 5.0), ("transY", 1.0e4, 5.0), ("rotX", 1.0e2, 0.15), ("rotY", 1.0e2, 0.15), ("rotZ", 1.0e2, 0.15)):
+        for axis, damp, cap in (("transZ", 1.0e5, sp["port"]["grip_N"]), ("transX", 1.0e4, 5.0), ("transY", 1.0e4, 5.0), ("rotX", 1.0e2, 0.15), ("rotY", 1.0e2, 0.15), ("rotZ", 1.0e2, 0.005)):
             _friction(k, axis, damp, cap)
         st["port"] = path; st["changes"].append({"joint": path, "change": "created: the spike enters the port", "t": round(float(env.world.current_time), 4)})
         env.event("spike_in_port", off_mm=round(1000 * s["tip_off"], 2), label="declared: the rubber grips the spike")
     elif st["port"] and below < -0.0005:
         _switch_off(env, st["port"], "the spike is out of the port"); st["port"] = None; env.event("spike_out_of_port")
+    # The narrower shank runs in the pierced rubber after the cutting barrel passes the septum.
+    if st["port"]:
+        narrow = s["up"] < SHANK_DEPTH
+        if st.get("on_shank") != narrow:
+            grip = sp["port"]["grip_N"]
+            st["rubber_load_N"] = 3.0 + (grip - 20.0) * 0.2 if narrow else grip
+            drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(st["port"]), "transZ")
+            drive.GetMaxForceAttr().Set(float(st["rubber_load_N"]))
+            st["on_shank"] = narrow
+    else:
+        st["on_shank"] = None
+    _locking_port(env, g["covered"])
     clamp = sp["clamp"]
     roller_limit = TRACK_END - ROLLER_R - clamp["roller_x0"] - clamp["travel"]
     st["to_pinch_mm"] = (g["roller"]["left"] - roller_limit) * 1000
@@ -659,11 +824,12 @@ def extra_state(env):
     (the others: means over 1/30 s). The rest is where each part is now."""
     g = geometry(env); _mechanisms(env, g); st = _state(env); mm = lambda v: round(1000 * v, 2)   # noqa: E731
     tick = env.contact_tick
-    neck = sum(float(np.linalg.norm(v["net"])) / 8 for k, v in tick.items() if "bottle" in k.split("|") and any(p == "set" or _robot(p) for p in k.split("|")))
+    neck = sum(float(np.linalg.norm(v["net"])) / 8 for k, v in tick.items() if ("bottle" in k.split("|") or LAND_NAME in k.split("|") or SEPTUM_NAME in k.split("|")) and any(p == "set" or _robot(p) for p in k.split("|")))
     if st["port"] and _mean(env, "push", 8) > 0.5:
-        neck += env.spec["port"]["grip_N"]
+        neck += st["rubber_load_N"]
     s, c, sl = g["set"], g["cap"], g["sleeve"]
-    return {"broken": dict(st["broken"]), **{k: round(st[k], 5) for k in ("vent_stop_N", "sleeve_squeeze_N", "axle_N", "to_pinch_mm")}, **{k: st["latched"][k] for k in ("cap_freed", "sleeve_freed", "vent_clicked")}, "in_port": bool(st["port"]),
+    return {"lugs_covered": g["covered"], "retention_tested": bool(st.get("retention_tested")),
+            "port_land_N": st["port_land_N"], "port_hook_N": st["port_hook_N"], "broken": dict(st["broken"]), **{k: round(st[k], 5) for k in ("septum_N", "vent_stop_N", "sleeve_squeeze_N", "axle_N", "to_pinch_mm")}, **{k: st["latched"][k] for k in ("cap_freed", "sleeve_freed", "vent_clicked")}, "in_port": bool(st["port"]),
             "chamber_N": round(_mean(env, "chamber", 8) + max(0.0, _mean(env, "recess", 8) - _mean(env, "vent", 8)), 3), "spike_N": round(_mean(env, "spike", 8), 3), "neck_N": round(neck, 2),
             "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3),
             "cap_pull_N": round(_mean(env, "cap"), 2), "cap_moved_mm": mm(c["moved"]), "cap_bin_dx_mm": mm(c["bin"][0]), "cap_bin_dy_mm": mm(c["bin"][1]), "cap_bin_up_mm": mm(c["bin"][2]),

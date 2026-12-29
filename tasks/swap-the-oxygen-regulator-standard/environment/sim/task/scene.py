@@ -21,9 +21,17 @@ VMECH = ROOT + "/Mech/Vent"
 HINGE = ROOT + "/Mech/YokePivot"
 CARRIER = VMECH + "/LeadSlide"
 CLAMP = ROOT + "/Mech/BoltClamp"
-PARTS = {n: ROOT + "/" + n for n in ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","old_seal","new_seal")}
+SNAP = ROOT + "/Mech/Snap_"
+TAB = ROOT + "/Mech/CrossSlide_"
+STUD_OFFSET = .083
+FIRST_STOP = .004
+DRAW_YIELD = .0040
+SIDE_YIELD = .00120
+STRAIN_SLACK = .00001  # metres, for rounding the elastic deflection
+THROAT_HALF = .00085
+PARTS = {n: ROOT + "/" + n for n in ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","stud_a","stud_b","old_seal","new_seal")}
 SEALABLE = dict.fromkeys(PARTS, False)
-DECLARED_JOINTS = [VMECH, CARRIER, HINGE, CLAMP, ROOT + "/Mech/Snap_"]
+DECLARED_JOINTS = [VMECH, CARRIER, HINGE, CLAMP, SNAP, TAB]
 VENT_AF, VENT_HEAD_H, VENT_HEAD_GAP = .013, .0055, .001
 VENT_BOSS_R, VENT_POCKET_R, VENT_DAMPING = .024, .014, 100.
 G_RO_COL = .00895
@@ -33,7 +41,7 @@ FOOT_Z = BT + .077
 BAR_Z = FOOT_Z + .071
 STAND_Z = BT + .047
 PATTERNS = [[[ -.021, -.005],[.021,.006]], [[-.021,-.005],[.021,-.007]]]
-FOOTER = "Captive thread, pivot, bolt clamp and protective-cap snaps are declared mechanisms."
+FOOTER = "The captive thread, pivot, bolt clamp, shoe detents and sprung cross-bolts are declared mechanisms."
 INTRO_LINE = "Gas isolated. Inspect the two feet and the outlet before fitting a replacement."
 
 def make_spec(seed, variant=None):
@@ -64,7 +72,8 @@ def make_spec(seed, variant=None):
         holes={"a":PATTERNS[swap],"b":PATTERNS[1-swap]},
         snaps={k:float(rng.uniform(2.4,4.0)) for k in "ab"},
         thread_start_deg=float(rng.uniform(0,360)),
-        hidden=["thread_start_deg","vent.thread_hand","vent.thread_friction_torque_Nm","snaps"])
+        keeper_x={k:float(rng.choice([-1,1])*rng.uniform(.0030,.0063)) for k in "ab"},
+        hidden=["keeper_x","thread_start_deg","vent.thread_hand","vent.thread_friction_torque_Nm","snaps"])
 def workspace(spec):
     return {"x":[-.35,.95],"y":[-.80,.80],"z":[BT-.005,BT+.75]}
 
@@ -224,6 +233,10 @@ def add_vent(A, spec):
     A.mesh(P + "/Boss/RimFace", pts, faces, mach, 0.05)
     _polyprism(A, P + "/Boss/Floor", [[0.0139 * math.cos(2 * math.pi * k / 32), 0.0139 * math.sin(2 * math.pi * k / 32)] for k in range(32)], zf - 0.003, zf,
                A.mat("PocketDark", (.10, .11, .11), .7, .2), pm)
+    # A strain indicator on the guard lip reads the loaded thread stop.
+    witness = A.box(P + "/Boss/ThreadWitness", (.014,.014,zt+.00055), (.007,.004,.0004),
+                    A.mat("ThreadAmber", (1.,.55,.04), .4, .1, emissive=(.65,.25,.01)), .0001)
+    UsdGeom.Imageable(witness).MakeInvisible()
     wr = vt["washer_d_m"] / 2
     _polyprism(A, P + "/Boss/Washer", [[wr * math.cos(2 * math.pi * k / 40), wr * math.sin(2 * math.pi * k / 40)] for k in range(40)], zf, zf + vt["washer_t_m"], zinc, pm)
     # ---- the vent plug (the recessed-hex-bolt mechanism). Origin = centre of the head's top face.
@@ -446,6 +459,23 @@ def regulator(A,sp,k,xy,z,holes,m):
         pts=[(r*math.sin(a+d),.03275,.049+r*math.cos(a+d)) for r,d in ((.0088,-.035),(.0105,-.035),(.0105,.035),(.0088,.035))]
         A.mesh(p+f"/Tick{i}",pts,[[0,1,2,3]],m["dark"],double=True)
 
+def spring_slide(A, path, parent, child, anchor, axis, travel, rate):
+    j = UsdPhysics.PrismaticJoint.Define(A.stage, path)
+    j.CreateBody0Rel().SetTargets([parent])
+    j.CreateBody1Rel().SetTargets([child])
+    joint_pose(j, 0, anchor)
+    joint_pose(j, 1, (0,0,0))
+    j.CreateAxisAttr(axis)
+    j.CreateLowerLimitAttr(travel[0])
+    j.CreateUpperLimitAttr(travel[1])
+    j.CreateCollisionEnabledAttr(False)
+    drive = UsdPhysics.DriveAPI.Apply(j.GetPrim(), "linear")
+    drive.CreateStiffnessAttr(rate)
+    drive.CreateDampingAttr(3.)
+    drive.CreateMaxForceAttr(120.)
+    drive.CreateTargetPositionAttr(0.)
+
+
 def new_unit(A,sp,letter,m):
     x,y=sp["stands"][letter]; z=STAND_Z; prm=m["pm"]
     p=ROOT+"/Stand_"+letter
@@ -460,20 +490,27 @@ def new_unit(A,sp,letter,m):
             box(A,p+f"/Leg{i}_{k}",(x+dx,y+dy,(BT+z+.030)/2),(.004,.004,z+.030-BT),m["blue"],prm)
     regulator(A,sp,"unit_"+letter,(x,y),z,sp["holes"][letter],m)
     # Slide-off foot protector. The front edge has a shrouded, undercut pull stud.
-    cap=PARTS["cap_"+letter]; stud_y=.083
+    cap=PARTS["cap_"+letter]; stud_y=STUD_OFFSET
     S.rigid(A,cap,(x,y,z),0,.022)
     box(A,cap+"/Sole",(0,.033,-.0055),(.025,.103,.003),m["orange"],prm)
     box(A,cap+"/Bridge",(0,.017,-.0055),(.052,.005,.003),m["orange"],prm)
     for i,dx in enumerate((-.025,.025)):
         box(A,cap+f"/Side{i}",(dx,.002,-.002),(.002,.034,.006),m["orange"],prm)
-    cylinder(A,cap+"/Stem",(0,stud_y,.001),.006,.012,m["orange"],prm)
-    cylinder(A,cap+"/Lip",(0,stud_y,.009),.011,.005,m["orange"],prm)
+    stud=PARTS["stud_"+letter]
+    S.rigid(A,stud,(x,y+stud_y,z),0,.012)
+    cylinder(A,stud+"/Stem",(0,0,.001),.006,.012,m["steel"],m["smooth"])
+    cylinder(A,stud+"/Lip",(0,0,.009),.011,.005,m["steel"],m["smooth"])
     ring(A,cap+"/Guard",(0,stud_y),.023,.025,-.004,.016,m["orange"],prm)
-    # The narrow sole leaves both index holes visible from below at the rack.
-    j=UsdPhysics.FixedJoint.Define(A.stage,ROOT+"/Mech/Snap_"+letter)
-    j.CreateBody0Rel().SetTargets([PARTS["unit_"+letter]]); j.CreateBody1Rel().SetTargets([cap])
-    joint_pose(j,0,(0,0,0)); joint_pose(j,1,(0,0,0)); j.CreateCollisionEnabledAttr(False)
-    # Contact hook releases the snap at the measured axial extraction load.
+    spring_slide(A,SNAP+letter,PARTS["unit_"+letter],cap,(0,0,0),"Y",(-.0003,.018),3000.)
+    spring_slide(A,TAB+letter,cap,stud,(0,stud_y,0),"X",(-.013,.013),220.)
+    A.box(cap+"/CentreLine",(0,stud_y-.024,.0162),(.0007,.002,.0004),m["dark"],.0001)
+    A.box(stud+"/CentreLine",(0,-.008,.0116),(.0007,.003,.0003),m["dark"],.0001)
+    # Stress whitening of the loaded keeper and cross-bolt root is visible above the rim.
+    for body, name, pos, size in (
+        (cap,"KeeperBand",(0,stud_y+.024,.0164),(.007,.002,.001)),
+        (stud,"TabBand",(0,0,.0117),(.013,.002,.0006))):
+        mark=A.box(body+"/"+name,pos,size,m["white"],.0002)
+        UsdGeom.Imageable(mark).MakeInvisible()
     return cap
 
 def build_scene(A,spec,backdrop=True):
@@ -495,6 +532,14 @@ def build_scene(A,spec,backdrop=True):
     tray(A,"RedTray",spec["red_xy"],(.133,.105),.012,m["red"],m["pm"])
     tray(A,"Scrap",spec["scrap_xy"],(.093,.082),.027,m["dark"],m["pm"])
     tray(A,"CapBin",spec["waste_xy"],(.124,.149),.028,m["blue"],m["pm"])
+    cyan = A.mat("LoadFlag", (.04,.9,.95), .4, .1, emissive=(.02,.55,.65))
+    flag = A.box(ROOT+"/VentBoss/Boss/GuardFlag", (-.009,.017,spec["vent"]["rim_z"]+.0006),
+                 (.009,.004,.0004), cyan, .0001)
+    UsdGeom.Imageable(flag).MakeInvisible()
+    for letter,(x,y) in spec["stands"].items():
+        flag = A.box(ROOT+"/Stand_"+letter+"/RackFlag", (x,y+.050,STAND_Z+.0413),
+                     (.016,.004,.0005), cyan, .0001)
+        UsdGeom.Imageable(flag).MakeInvisible()
     # The solver takes the bolt mechanism's 64 iterations for all bodies while a tool is on the bolt. With fewer of their
     # own, the seated parts would settle anew at each touch of the bolt, and the foot could be thrown against its pins.
     for p in PARTS.values(): PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(p)).GetSolverPositionIterationCountAttr().Set(64)
@@ -508,12 +553,12 @@ def name_of(p):
 
 def on_contact_wants(a,b):
     robot=any(x.startswith(("robot:","tool:")) for x in (a,b))
-    return (robot and any(x in (a,b) for x in ("cap_a","cap_b","new_seal","bolt"))) or (
+    return (robot and any(x in (a,b) for x in ("new_seal","bolt"))) or (
         "new_seal" in (a,b) and any(x in (a,b) for x in ("old_reg","unit_a","unit_b")))
 
 def on_contact(env,a,b,points,friction=()):
     if not on_contact_wants(a,b): return
-    part=next(x for x in (a,b) if x in ("new_seal","cap_a","cap_b","bolt"))
+    part=next(x for x in (a,b) if x in ("new_seal","bolt"))
     if not hasattr(env,"_loads"): env._loads={}
     step=env.world.current_time_step_index
     sums=env._loads.setdefault(step,{})
@@ -535,8 +580,6 @@ def on_contact(env,a,b,points,friction=()):
             env._face_step=step
         c,n=env._face_pose; n=n if n[2]>=0 else -n   # the upper face, whichever side of the ring that is
         raw=abs(sum(float(np.dot(n,imp)) for pos,imp in points if np.dot(np.asarray(pos)-c,n)>.0011))
-    else:
-        raw=sum(j[1] for p,j in (*points,*friction))
     sums[part]=sums.get(part,0)+raw*240
 
 def lead_height(env, high):
@@ -571,28 +614,30 @@ def update_lead(env, angle, delta, bar, push, touched, closing, bearing):
     if state == "installed":
         return
     if state == "loose":
-        if abs(bar) > 10:
+        if abs(bar) > 10.1:
             env._bar_clear = True
-        if env._bar_clear and abs(bar) <= 10:
+        if env._bar_clear and abs(bar) <= 10.1:
             env._lead = "search"
+            env._search_low = angle
             env._backed_into_lead = False
             env._open_peak = angle
         return
     if state == "started":
-        if env._clamped and angle <= 1. and abs(bar) < 2:
+        if env._clamped and angle <= 1.1 and abs(bar) <= 2.1:
             washer_drive(env, True)
             env._lead = "seated"
         return
     if state == "seated":
-        if angle > 15 or abs(bar) >= 2:
+        if angle > 15.1 or abs(bar) > 2.1:
             washer_drive(env, False)
             env._washer_set = False
             env._dwell = 0
             env._lead = "started"
         elif bearing:
-            if env._washer_torque > 3.3:
+            if env._washer_intact and env._washer_torque > 3.31:
                 env._washer_intact = False
-            env._dwell = env._dwell + 1 if 1.9 <= env._washer_torque <= 3.3 else 0
+                env.event("washer_crushed", torque_Nm=env._washer_torque)
+            env._dwell = env._dwell + 1 if 1.89 <= env._washer_torque <= 3.31 else 0
             if env._dwell >= 9 and not env._washer_set:
                 env._washer_set = True
                 env.event("washer_tightened", torque_Nm=round(env._washer_torque,3))
@@ -600,26 +645,37 @@ def update_lead(env, angle, delta, bar, push, touched, closing, bearing):
             env._dwell=0
         return
     if state == "jammed":
-        if closing > 2.0:
+        if env._thread_intact and closing > 2.01:
             env._thread_intact = False
-        if angle >= env._jam_at + 12.:
+            env.event("thread_stripped", torque_Nm=closing)
+        if angle >= env._jam_at + 11.9:
             jam_stop(env)
             env._lead = "search"
+            env._search_low = angle
             env._backed_into_lead = False
             env._open_peak = angle
             env.event("thread_backed_off")
         return
     env._open_peak = max(env._open_peak, angle)
-    crossed = angle < env._open_peak - 60.
+    crossed = angle < env._open_peak - 60.1
     if state == "search":
         # A rounded lead spans a short arc. The fitter can ease the pressure
         # there instead of having to hit an infinitesimal angle on one tick.
         phase = (angle - env.spec["thread_start_deg"]) % 360.
-        if phase > 10. or delta < -.25:
+        # Use accumulated opening travel. A slow turn can cross the lead
+        # over many samples, including the transition across a full turn.
+        if delta < 0 and angle < getattr(env, "_search_high", angle) - .25:
             env._backed_into_lead = False
-        if delta > .05 and (phase <= 10. or phase < delta):
+            env._search_low = angle
+        env._search_low = min(getattr(env, "_search_low", angle-delta), angle)
+        env._search_high = angle if not env._backed_into_lead else max(env._search_high, angle)
+        enters = delta > 0 and phase <= delta
+        if phase > 10.1 and not enters:
+            env._backed_into_lead = False
+            env._search_low = angle
+        elif delta > 0 and (enters or angle-env._search_low >= .05):
             env._backed_into_lead = True
-        if env._backed_into_lead and touched and .1 <= push <= 30.:
+        if env._backed_into_lead and touched and .095 <= push <= 30.1:
             env._lead = "caught"
             env._catch_at = angle - phase
             env._open_peak = angle
@@ -628,12 +684,14 @@ def update_lead(env, angle, delta, bar, push, touched, closing, bearing):
     if env._lead == "caught":
         q = env.hand_pose()[1]
         tilt = math.degrees(math.acos(np.clip(2*(q[1]**2+q[2]**2)-1.,-1.,1.)))
-        if touched and tilt > 2.5:
+        if touched and tilt > 2.6:
             crossed = True
         elif angle > env._catch_at + 24.:
             env._lead = "search"
+            env._search_low = angle
+            env._backed_into_lead = False
             lead_height(env, True)
-        elif touched and delta < 0 and angle < env._open_peak - 3.:
+        elif touched and delta < 0 and angle <= env._open_peak - 2.9:
             env._lead = "started"
             env.event("thread_started", tilt_deg=round(tilt,3))
     if crossed:
@@ -644,6 +702,130 @@ def update_lead(env, angle, delta, bar, push, touched, closing, bearing):
         env.event("thread_crossed", angle_deg=round(angle,2))
 
 
+def local_axis(pose, axis):
+    w,x,y,z = pose["quat_wxyz"]
+    if axis == "X":
+        return np.array([1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y)])
+    return np.array([2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)])
+
+
+def latch_state(env, letter):
+    """Model the detent, keyhole keeper and elastic end stops of a slide-cover latch."""
+    state = env._latches[letter]
+    if not env._snaps[letter]:
+        return
+    cap_key, stud_key = "cap_"+letter, "stud_"+letter
+    cap, stud, unit = (env.part_state(k) for k in (cap_key,stud_key,"unit_"+letter))
+    draw = np.dot(np.subtract(cap["pos"],unit["pos"]),local_axis(unit,"Y"))
+    x = np.dot(np.subtract(stud["pos"],cap["pos"]),local_axis(cap,"X"))
+    gate = env.spec["keeper_x"][letter]
+    signed = x * math.copysign(1.,gate)
+    # The floating button runs freely to the keyhole on one side. Both slot ends
+    # load the moulded root elastically. Match the spring force across the transition.
+    end = min(max(signed,-.00045),abs(gate)+THROAT_HALF)
+    strain = abs(signed-end)
+    blocked = strain > 0
+    if blocked != state["blocked"] or (blocked and end != state["end"]):
+        side_drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(TAB+letter),"linear")
+        side_drive.GetStiffnessAttr().Set(4200. if blocked else 220.)
+        side_drive.GetTargetPositionAttr().Set(float(math.copysign(1.,gate)*end*(1.-220./4200.)) if blocked else 0.)
+        state["blocked"],state["end"] = blocked,end
+    primary = state["primary"]
+    if primary and 3000.*draw >= env.spec["snaps"][letter]:
+        state["primary"] = False
+        d = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(SNAP+letter),"linear")
+        d.GetTargetPositionAttr().Set(FIRST_STOP)
+        d.GetStiffnessAttr().Set(2400.)
+        env.event("protector_first_click",part=cap_key)
+    # Both material limits are 0.1 s medians of elastic strain. Evaluate while
+    # restrained, in the local load-bearing axes, independent of rigid-body motion.
+    for idx,(current,limit,body,mark) in enumerate((
+        (max(0.,draw-FIRST_STOP) if not primary else 0., DRAW_YIELD,cap_key,"KeeperBand"),
+        (strain,SIDE_YIELD,stud_key,"TabBand"))):
+        history = state["history"][idx]
+        history.append(float(current))
+        if len(history)>3: history.pop(0)
+        measured = sorted(history)[1] if len(history)==3 else 0.
+        state["peak_mm"][idx] = max(state["peak_mm"][idx],1000.*measured)
+        if measured > limit + STRAIN_SLACK and state["intact"][idx]:
+            state["intact"][idx] = False
+            env.event("protector_fracture",part=body,deflection_mm=round(1000.*measured,3))
+        warning = current >= .55*limit or not state["intact"][idx]
+        if warning != state["warning"][idx]:
+            band = UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS[body]+"/"+mark))
+            if warning: band.MakeVisible()
+            else: band.MakeInvisible()
+            state["warning"][idx] = warning
+            env.event("protector_stress_band",part=body,visible=bool(warning),
+                      deflection_mm=round(1000.*current,3))
+    if not primary and (not state["intact"][0] or
+            (abs(x-gate)<=THROAT_HALF and draw>=FIRST_STOP+.00040)):
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(SNAP+letter)).CreateJointEnabledAttr().Set(False)
+        env._snaps[letter]=False
+        env.event("keeper_released",part=cap_key,intact=all(state["intact"]))
+        for idx,(body,mark) in enumerate(((cap_key,"KeeperBand"),(stud_key,"TabBand"))):
+            if state["intact"][idx] and state["warning"][idx]:
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS[body]+"/"+mark)).MakeInvisible()
+                state["warning"][idx]=False
+                env.event("protector_stress_band",part=body,visible=False,deflection_mm=0.)
+        # A released button recentres in the shoe for transport.
+        side_drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(TAB+letter),"linear")
+        side_drive.GetStiffnessAttr().Set(550.)
+        side_drive.GetTargetPositionAttr().Set(0.)
+
+
+def record_pose_limits(env):
+    """Keep the first nominal excursion, even if it settles before it can affect the grade."""
+    if not hasattr(env, "_pose_events"):
+        env._pose_events = set()
+        env._unused = next(l for l in "ab" if env.spec["holes"][l] != env.spec["valve"]["pins"])
+        env._pin_clear = False
+        env._lift_window = []
+        env._rack_flags = dict.fromkeys("ab", False)
+
+    def record(rule, part, pose, related, **values):
+        if rule in env._pose_events:
+            return
+        env._pose_events.add(rule)
+        def loads(tick):
+            return {pair: round(float(np.linalg.norm(c["net"]))/8, 3)
+                    for pair,c in tick.items() if related.intersection(pair.split("|")) and any(c["net"])}
+        env.event("first_pose_excursion", rule=rule, part=part, tool=env.tool,
+                  pos=pose["pos"], quat_wxyz=pose["quat_wxyz"], **values,
+                  contacts_N=loads(env.contact_tick), prior_contacts_N=loads(env.contact_tick_prev))
+
+    def inclination(pose):
+        q = pose["quat_wxyz"]
+        return math.degrees(math.acos(np.clip(1.-2.*(q[1]**2+q[2]**2)/sum(v*v for v in q), -1., 1.)))
+
+    if not env._pin_clear:
+        pose = env.part_state("old_reg")
+        lift = 1000.*(pose["pos"][2]-FOOT_Z)
+        env._lift_window = (env._lift_window + [lift])[-3:]
+        env._pin_clear = len(env._lift_window)==3 and sorted(env._lift_window)[1] >= 15.9
+        if lift < 15.9 and inclination(pose) > 4.:
+            record("pin_tilt", "old_reg", pose, {"old_reg"}, lift_mm=lift, tilt_deg=inclination(pose))
+    for letter in "ab":
+        part = "unit_" + letter
+        pose = env.part_state(part)
+        displacement = 1000.*math.dist(pose["pos"], [*env.spec["stands"][letter], STAND_Z])
+        angle = inclination(pose)
+        # Both stands indicate motion of a capped foot, independent of its hole pattern.
+        warning = env._snaps[letter] and (displacement >= 1.65 or angle >= 1.65)
+        if warning != env._rack_flags[letter]:
+            mark = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Stand_"+letter+"/RackFlag"))
+            if warning: mark.MakeVisible()
+            else: mark.MakeInvisible()
+            env._rack_flags[letter] = warning
+            env.event("rack_indicator", part=part, visible=bool(warning),
+                      displacement_mm=displacement, tilt_deg=angle)
+        if letter == env._unused:
+            for rule, exceeded in (("stand_travel", displacement > 3.), ("stand_tilt", angle > 3.)):
+                if exceeded:
+                    record(rule, part, pose, {part, "cap_"+letter, "stud_"+letter},
+                           displacement_mm=displacement, tilt_deg=angle)
+
+
 def extra_state(env):
     if not hasattr(env,"_bolt"):
         from isaacsim.core.prims import SingleRigidPrim
@@ -652,23 +834,36 @@ def extra_state(env):
         env._lead="installed"; env._backed_into_lead=False; env._thread_intact=True; env._washer_intact=True
         env._dwell=0; env._washer_set=False; env._closing_history=[]; env._push_history=[]; env._washer_history=[]
         env._clamped=True; env._snaps={"a":True,"b":True}
+        env._latches={l:dict(primary=True,blocked=False,end=0.,history=[[],[]],peak_mm=[0.,0.],
+                             warning=[False,False],intact=[True,True]) for l in "ab"}
     yaw=_yaw(env._bolt.get_world_pose()[1])
     delta=(yaw-env._last_bolt+180)%360-180
     env._turn+=delta
     env._last_bolt=yaw
     angle=env._turn*(1 if env.spec["vent"]["thread_hand"]=="right" else -1)
     yo=env.part_state("yoke"); yoke_deg=_yaw(yo["quat_wxyz"])
-    if env._clamped and angle>=720:
+    if env._clamped and angle>=719.9:
         UsdPhysics.Joint(env.stage.GetPrimAtPath(CLAMP)).CreateJointEnabledAttr().Set(False)
         env._clamped=False; env.event("clamp_released",angle_deg=angle)
         env._lead="loose"; env._bar_clear=False; env._washer_set=False; env._dwell=0
         lead_height(env, True)
-    elif not env._clamped and angle<=15 and abs(yoke_deg)<2.0:
+    elif not env._clamped and angle<=15.1 and abs(yoke_deg)<=2.1:
         clamp_joint(env.stage,yo["pos"],yo["quat_wxyz"])
         env._clamped=True; env.event("clamp_seated",angle_deg=angle)
     loads=getattr(env,"_loads",{}); env._loads={}
     mean=lambda k:sum(abs(s.get(k,0.)) for s in loads.values())/8
     force, _ = env.wrist_wrench()
+    wrist_N = round(float(np.linalg.norm(force)),3)
+    if not getattr(env, "_guard_flag", False):
+        contacts = {pair:round(float(np.linalg.norm(c["net"]))/8,3)
+                    for pair,c in env.contact_tick.items() if "guard" in pair.split("|")
+                    and any(n.startswith(("robot:","tool:")) for n in pair.split("|"))}
+        load = min(sum(contacts.values()), wrist_N)
+        if load >= 82.5:
+            mark = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/VentBoss/Boss/GuardFlag"))
+            mark.MakeVisible()
+            env._guard_flag = True
+            env.event("guard_load_flag", load_N=load, wrist_N=wrist_N, tool=env.tool, contacts_N=contacts)
     sign = 1 if env.spec["vent"]["thread_hand"]=="right" else -1
     closing = sign * sum(s.get("flats",0.) for s in loads.values())/8
     history = env._closing_history
@@ -685,21 +880,28 @@ def extra_state(env):
     if env._lead=="seated":
         for letter in "ab":
             contact=env.contact_tick.get("new_seal|unit_"+letter)
-            if contact and np.linalg.norm(contact["net"])/8>.005:
+            if contact and np.linalg.norm(contact["net"])/8>.0005:
                 r=env.part_state("new_seal")["pos"]; cx,cy=env.spec["valve"]["center_xy"]
                 bearing=math.hypot(r[0]-cx,r[1]-cy)<.009 and abs(r[2]-FOOT_Z)<.003
                 if bearing: break
     update_lead(env, angle, sign*delta, yoke_deg, push, any("bolt" in s for s in loads.values()), median, bearing)
+    warning = env._lead == "jammed" and median >= 1.1
+    if warning != getattr(env, "_jam_warning", False):
+        mark = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/VentBoss/Boss/ThreadWitness"))
+        if warning: mark.MakeVisible()
+        else: mark.MakeInvisible()
+        env._jam_warning = warning
+        env.event("thread_strain_indicator", visible=bool(warning), torque_Nm=round(median,3))
     for l in "ab":
-        cap="cap_"+l
-        if env._snaps[l] and max((abs(s.get(cap,0)) for s in loads.values()),default=0)>env.spec["snaps"][l]:
-            UsdPhysics.Joint(env.stage.GetPrimAtPath(ROOT+"/Mech/Snap_"+l)).CreateJointEnabledAttr().Set(False)
-            env._snaps[l]=False; env.event("cap_snap_released",part=cap)
+        latch_state(env,l)
+    record_pose_limits(env)
     return dict(bolt_deg=angle,clamped=env._clamped,yoke_deg=yoke_deg,snaps=dict(env._snaps),
+                protector={l:{"first_click":not s["primary"],"intact":list(s["intact"]),
+                              "peak_mm":list(s["peak_mm"])} for l,s in env._latches.items()},
                 thread_state=env._lead,thread_intact=env._thread_intact,washer_intact=env._washer_intact,
                 washer_set=env._washer_set,closing_median_Nm=median,axial_median_N=push,washer_median_Nm=env._washer_torque,washer_bearing=bearing,
                 face_load_N=mean("new_seal"),bolt_torque_Nm=mean("bolt"),
-                wrist_N=round(float(np.linalg.norm(force)),3))
+                wrist_N=wrist_N)
 
 def privileged_observation(env):
     sp=env.spec; v=sp["vent"]; p,q=env._bolt.get_world_pose() if hasattr(env,"_bolt") else ((*v["axis_xy"],v["head_top_z"]),[math.cos(math.radians(v["hex_yaw_deg"]/2)),0,0,math.sin(math.radians(v["hex_yaw_deg"]/2))])
@@ -721,6 +923,8 @@ def CAMERAS(spec):
     return {"overview":MAIN_CAM,"outlet":((.50,.105,1.09),(.485,.01,.88),42.),
             "stand_a":((.355,-.329,.802),(.355,-.325,.847),18.),
             "stand_b":((.565,-.329,.802),(.565,-.325,.847),18.),
+            "keeper_a":((.373,-.150,.911),(.355,-.242,.854),42.),
+            "keeper_b":((.583,-.150,.911),(.565,-.242,.854),42.),
             "clamp":((.722,.137,1.085),(.598,.01,.982),38.)}
 
 

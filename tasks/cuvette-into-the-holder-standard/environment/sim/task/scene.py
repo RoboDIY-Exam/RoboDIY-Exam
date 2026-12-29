@@ -21,10 +21,10 @@ Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.20, -0.85, 1.40), (0.42, 0.0, 0.84), 30.0)
 PIP_OFF = (0.12, -0.16, 0.10)
 PIP_FOCAL = 50.0
-PARTS = {name: ROOT + "/" + name.capitalize() for name in ("cuvette", "lid", "latch", "blank", "stopper", "collar", "wheel", "button", "vent")}
+PARTS = {name: ROOT + "/" + name.capitalize() for name in ("cuvette", "lid", "latch", "blank", "stopper", "collar", "wheel", "button", "button_b", "button_c", "vent", "filter_glass")}
 SEALABLE = dict.fromkeys(PARTS, False)
 DECLARED_JOINTS = [ROOT + "/Mech/" + name for name in
-                   ("CoverSlide", "LatchSpring", "BlankLeaf", "StopperSeal", "WheelDetent", "ButtonSpring", "VentBond")]
+                   ("CoverSlide", "LatchSpring", "BlankLeaf", "StopperSeal", "WheelDetent", "ButtonSpring", "ButtonSpringB", "ButtonSpringC", "VentBond", "FilterMount")]
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
 
@@ -78,6 +78,25 @@ def make_spec(seed, variant=None):
     spec["hidden"] += ["stopper sealing load", "wheel detent torque", "start switch depth, spring and actuation load"]
     spec["vent_corner"] = int(rng.integers(4))
     spec["hidden"].append("sample overflow vent clocking, one of four corners")
+    # The three cartridges look alike from above. Two NO elements are wired in
+    # series; the third position carries the service flexure of the contact block.
+    order = rng.permutation(3)
+    switch = spec["button"]
+    make_depth = switch["depth"] + switch["force"]/switch["stiffness"]
+    settings = []
+    for i in range(3):
+        settings.append({"force": float(rng.uniform(3., 7.)), "stiffness": float(rng.uniform(2450., 3800.))})
+    for i, difference in zip(order[:2], [0., float(rng.uniform(.0018, .0036))]):
+        pole = settings[i]
+        pole["depth"] = make_depth + difference - pole["force"]/pole["stiffness"]
+    leaf = int(order[2])
+    settings[leaf].update(depth=float(rng.uniform(.005, .014)), stiffness=1950.)
+    switch.update(cartridges=settings, leaf=leaf)
+    spec["hidden"].append("working contact pair and individual electrical make heights")
+    # Interchangeable optical stacks sit at different elevations in the carrier.
+    levels = rng.permutation(np.repeat([.0004, .0039, .0074], 4))
+    spec["wheel"]["window_heights_m"] = (levels + rng.uniform(-.00015, .00015, 12)).tolist()
+    spec["hidden"].append("local elevation of each filter window and its metal drive rim")
     return spec
 
 
@@ -346,9 +365,29 @@ def cover_state(env):
 
 
 # All coordinates on the console are relative to its top face.
-WHEEL = (.025, -.044, .017)
+WHEEL = (.025, -.044, .0145)
 RADIUS = .035
 BUTTON = (.072, .045, .027)
+POLES = ("button", "button_b", "button_c")
+POLE_OFFSETS = ((0., 0.), (.023, 0.), (.0115, .023*math.sqrt(3)/2))
+FILTER_LIMIT_N = 3.0
+FILTER_WARNING = ROOT + "/Spectrometer/Panel/Hood/GlassLoad"
+BLANK_LIMIT_N = 20.
+LEAF_LIMIT_N = 4.
+# Small allowances for measured poses and loads at a published boundary.
+POSITION_SLOP = .0001
+ANGLE_SLOP_DEG = .1
+INSPECTION_FACTOR = 1.005
+BLANK_WARNING = ROOT + "/Spectrometer/Panel/Method/BlankLoad"
+WARNING_FRACTION = .55
+PILOTS = ROOT + "/Spectrometer/Panel/Pilots"
+
+
+def pole_mouth(spec, i):
+    dx, dy = POLE_OFFSETS[i]
+    return point(spec, BUTTON[0]+dx, BUTTON[1]+dy, BUTTON[2])
+
+
 LAMP = ROOT + "/Spectrometer/Panel/StartLamp"
 SEGMENTS = ("abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg")
 
@@ -377,11 +416,26 @@ def add_console(A, spec):
     center = point(spec, *WHEEL)
     rotor = moving(A, "wheel", center, yaw, .11, .00010)
     A.make_collider(A.prism(rotor+"/Disk", (0, 0, -.002), .041, .004, blue, 48), pm, .00015)
-    for i in range(12):
+    # The glass stacks rotate with their carrier. Their separate contact body
+    # lets a push on a metal drive rim carry torque without loading the glass.
+    glass = moving(A, "filter_glass", center, yaw, .012, .000009)
+    # The optical carrier floats axially on its retaining spring. A light touch
+    # yields before hard contact; indexing torque still goes through the metal.
+    joint(A, "FilterMount", "filter_glass", (0, 0, 0), 0., "transZ",
+          (-.0022, 0.), 1450., 3., parent="wheel")
+    optical = A.mat("FilterGlass", (.18, .55, .56), .14)
+    for i, height in enumerate(spec["wheel"]["window_heights_m"]):
         a = 15 + 30*i
         c, s = _rot(a, RADIUS, 0)
         p = rotor+f"/Dimple{i}"
-        A.xform(p, (c, s, 0), a)
+        A.xform(p, (c, s, height), a)
+        pane = glass+f"/Window{i}"
+        A.xform(pane, (c, s, 0), a)
+        solid(A, pane+"/Stack", (0, 0, (height-.0004)/2),
+              (.0073, .0073, height+.0004), optical, pm)
+        crack = A.xform(pane+"/Crack", (0, 0, height+.00005), 32.)
+        A.box(pane+"/Crack/Line", (0, 0, 0), (.0038, .00022, .00008), white, .00002)
+        UsdGeom.Imageable(crack).MakeInvisible()
         for sign in (-1, 1):
             solid(A, p+f"/Tang{sign+1}", (0, sign*.0028, .0015), (.0072, .0016, .003), blue, pm)
             solid(A, p+f"/Rad{sign+1}", (sign*.0028, 0, .0015), (.0016, .004, .003), blue, pm)
@@ -403,38 +457,64 @@ def add_console(A, spec):
     for sign in (-1, 1):
         solid(A, hood+f"/Wall{sign+1}", (sign*.047, 0, .013), (.006, .098, .026), grey, pm)
         solid(A, hood+f"/End{sign+1}", (0, sign*.047, .013), (.088, .006, .026), grey, pm)
-    _block_with_hole(A, hood, "Top", .034, 0, .023, .027, (.098, .098), .027, grey, pm)
+    # Recess the optical carrier under a thin steel cover, clear of the sample port.
+    _block_with_hole(A, hood, "Top", .034, 0, .026, .027, (.098, .098), .027, grey, pm)
     # Narrow the radial opening while preserving room for a complete detent stroke.
     for sign in (-1, 1):
-        solid(A, hood+f"/Lip{sign+1}", (.034+sign*.0095, 0, .025), (.008, .027, .004), grey, pm)
+        solid(A, hood+f"/Lip{sign+1}", (.034+sign*.0095, 0, .0265), (.008, .027, .001), grey, pm)
     card = panel + "/Method"
     A.xform(card, (-.033, -.085, .001))
     solid(A, card+"/Card", (0, 0, 0), (.035, .023, .002), red, pm)
     A.xform(card+"/Number", (0, 0, .0012))
     digits(A, card+"/Number", spec["wheel"]["target"], white)
+    # An optical repeat of the blank load on the method card, visible above the bench.
+    A.box(card+"/BlankLoadOff", (0, -.009, .0012), (.027, .0036, .0003), grey, .0001)
+    yellow = A.mat("BlankLoadYellow", (1., .82, .015), .25, emissive=(1., .82, .015))
+    bar = A.box(BLANK_WARNING, (0, -.009, .0016), (.027, .0036, .0003), yellow, .0001)
+    UsdGeom.Imageable(bar).MakeInvisible()
     for i in range(12):
         path = hood + f"/Index{i}"
         prim = A.xform(path, (-.008, 0, .0273))
         digits(A, path, i, white)
         if i:
             UsdGeom.Imageable(prim).MakeInvisible()
+    A.box(hood+"/GlassLoadOff", (-.008, -.010, .0272), (.022, .0035, .0004), grey, .0001)
+    bar = A.box(FILTER_WARNING, (-.008, -.010, .0276), (.022, .0035, .0004), yellow, .0001)
+    UsdGeom.Imageable(bar).MakeInvisible()
     bx, by, bz = BUTTON
     block = panel+"/Switch"
     A.xform(block, (bx, by, 0))
-    _block_with_hole(A, block, "Guide", 0, 0, .001, bz, (.045, .035), .004, grey, pm)
-    # Black optical baffle hides the resting plunger depth, as in the sample port.
-    A.box(block+"/DarkBore", (0, 0, bz-.003), (.004, .004, .0001),
-          A.mat("BoreShade", (.012, .014, .016), .9), .00004)
-    pos = point(spec, bx, by, bz-spec["button"]["depth"])
-    button = moving(A, "button", pos, yaw, .010, .000001)
-    solid(A, button+"/Plunger", (0, 0, -.0008), (.0032, .0032, .0016), red, pm)
-    joint(A, "ButtonSpring", "button", pos, yaw, "transZ", (-.0038, 0.), spec["button"]["stiffness"], 3.)
-    for name, offset, color in (("StartLamp", -.014, (.07, .95, .16)), ("ContactLamp", .014, (1., .55, .04))):
-        off = (bx+offset, by, bz+.0003)
-        A.prism(panel+"/"+name+"Off", off, .003, .0006, grey, 16)
-        on = A.prism(panel+"/"+name, (off[0], off[1], off[2]+.0004), .003, .0006,
-                     A.mat(name, color, .25, emissive=color), 16)
-        UsdGeom.Imageable(on).MakeInvisible()
+    shade = A.mat("BoreShade", (.012, .014, .016), .9)
+    amber = A.mat("MakeAmber", (1., .50, .035), .25, emissive=(1., .50, .035))
+    coral = A.mat("CautionRed", (1., .07, .03), .25, emissive=(1., .07, .03))
+    # Repeat the triangle on the front fascia where both fixed cameras can
+    # see the pilots even while the hand covers the entire contact block.
+    A.xform(PILOTS, (.091, -.072, .007))
+    solid(A, PILOTS+"/Face", (.0115, .010, -.002), (.044, .039, .004), grey, pm)
+    for i, (dx, dy) in enumerate(POLE_OFFSETS):
+        path = block+f"/Well{i}"
+        A.xform(path, (dx, dy, 0))
+        _block_with_hole(A, path, "Guide", 0, 0, .001, bz, (.0175, .0175), .012, grey, pm)
+        A.box(path+"/DarkBore", (0, 0, bz-.002), (.012, .012, .0001), shade, .00004)
+        pole = spec["button"]["cartridges"][i]
+        pos = pole_mouth(spec, i) - [0, 0, pole["depth"]]
+        body = moving(A, POLES[i], pos, yaw, .010, .000001)
+        solid(A, body+"/Plunger", (0, 0, -.0008), (.009, .009, .0016), red, pm)
+        joint(A, ("ButtonSpring", "ButtonSpringB", "ButtonSpringC")[i], POLES[i], pos,
+              yaw, "transZ", (-.005, 0.), pole["stiffness"], 3.)
+        path = PILOTS+f"/Well{i}"
+        A.xform(path, (dx, dy, 0))
+        for name, x, mat in (("Make", -.0035, amber), ("Caution", .0035, coral)):
+            A.prism(path+"/"+name+"Off", (x, 0, .0004), .0025, .0006, white, 20)
+            on = A.prism(path+"/"+name, (x, 0, .0008), .0025, .0006, mat, 20)
+            UsdGeom.Imageable(on).MakeInvisible()
+    spot = (bx-.014, by, bz+.0003)
+    solid(A, block+"/PilotBase", (-.014, 0, bz-.002), (.009, .012, .004), grey, pm)
+    A.prism(panel+"/StartLampOff", spot, .003, .0006, grey, 16)
+    on = A.prism(LAMP, (spot[0], spot[1], spot[2]+.0004), .003, .0006,
+                 A.mat("StartGreen", (.07, .95, .16), .25, emissive=(.07, .95, .16)), 16)
+    UsdGeom.Imageable(on).MakeInvisible()
+
 
 
 VENT_OFFSET = .00555
@@ -537,22 +617,96 @@ def tilt(q):
     return math.degrees(math.acos(float(np.clip(1-2*(q[1]**2+q[2]**2), -1, 1))))
 
 
+def filter_contacts(env, source, points):
+    # Each pane occupies a separate 30-degree sector. Resolve hits in the
+    # carrier frame so contacts on neighboring filters cannot add together.
+    center, q = env.parts["filter_glass"].get_world_pose()
+    x_axis = _axis_x(q)
+    yaw = math.atan2(x_axis[1], x_axis[0])
+    split = source.startswith("tool:") and env.jaw_opening() is not None
+    if split:
+        hand, (w, x, y, z) = env.hand_pose()
+        jaw_axis = np.array([2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x)])
+    if not hasattr(env, "_filter_impulses"):
+        env._filter_impulses = {}
+    for pos, impulse in points:
+        angle = math.atan2(pos[1]-center[1], pos[0]-center[0]) - yaw
+        pane = math.floor(math.degrees(angle)/30) % 12
+        side = int(split and (np.asarray(pos)-hand) @ jaw_axis > 0)
+        key = (pane, source, side)
+        if key not in env._filter_impulses:
+            env._filter_impulses[key] = np.zeros(3)
+        env._filter_impulses[key] += impulse
+
+
 def on_contact_wants(a, b):
-    return "blank" in (a, b) and any(n.startswith(("robot:", "tool:")) for n in (a, b))
+    return (("filter_glass" in (a, b) and "wheel" not in (a, b))
+            or ("blank" in (a, b) and any(n.startswith(("robot:", "tool:")) for n in (a, b)))
+            or (any(n in POLES for n in (a, b)) and any(n.startswith("tool:") for n in (a, b))))
 
 
 def on_contact(env, a, b, points):
     # The platform groups both printed fingers under one tool name. Split at the jaw
     # midplane before taking either vector norm, so opposed pushes cannot cancel.
-    parts = getattr(env, "_jaw_impulses", None)
-    if parts is None:
-        parts = env._jaw_impulses = np.zeros((2, 3))
+    if "filter_glass" in (a, b):
+        source = b if a == "filter_glass" else a
+        filter_contacts(env, source, points)
+        return
+    if "blank" in (a, b):
+        parts = getattr(env, "_jaw_impulses", None)
+        if parts is None:
+            parts = env._jaw_impulses = np.zeros((2, 3))
+    else:
+        if env.jaw_opening() is None:
+            return
+        if not hasattr(env, "_pole_jaws"):
+            env._pole_jaws = {}
+        name = a if a in POLES else b
+        if name not in env._pole_jaws:
+            env._pole_jaws[name] = np.zeros((2, 3))
+        parts = env._pole_jaws[name]
     p, q = env.hand_pose()
     w, x, y, z = q
     jaw_axis = np.array([2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x)])
     for pos, impulse in points:
         side = int((np.asarray(pos)-p) @ jaw_axis > 0)
         parts[side] += impulse
+
+
+def switch_readings(env, st, tool_load):
+    switch = env.spec["button"]
+    previous = st.get("lamps", [(False, False)]*3)
+    lamps, loads, strokes = [], [], []
+    for i, (name, pole) in enumerate(zip(POLES, switch["cartridges"])):
+        # The platform merges a finger pair into one tool-body contact.
+        # Restore only the cancelled component; other body pairs already count.
+        impulses = getattr(env, "_pole_jaws", {}).pop(name, None)
+        extra = 0.
+        if impulses is not None:
+            extra = max(0., 30*(np.linalg.norm(impulses, axis=1).sum()-np.linalg.norm(impulses.sum(axis=0))))
+        load = tool_load(name) + extra
+        rest = pole_mouth(env.spec, i)[2] - pole["depth"] - .010*9.81/pole["stiffness"]
+        travel = rest - env.part_state(name)["pos"][2]
+        make = pole["force"]/pole["stiffness"]
+        leaf = i == switch["leaf"]
+        closed = bool(not leaf and travel >= make and load > .25)
+        stroke = max(0., 1000*(travel-make)) if not leaf and load > .25 else 0.
+        caution = load >= WARNING_FRACTION*LEAF_LIMIT_N if leaf else stroke >= WARNING_FRACTION*SWITCH_OVERTRAVEL_MM
+        state = (closed, bool(caution))
+        for j, indicator in enumerate(("Make", "Caution")):
+            if previous[i][j] != state[j]:
+                light = UsdGeom.Imageable(env.stage.GetPrimAtPath(PILOTS+f"/Well{i}/"+indicator))
+                (light.MakeVisible if state[j] else light.MakeInvisible)()
+        quantity = load if leaf else stroke
+        failure = "service_leaf_set" if leaf else "switch_creased"
+        if sustained(st, "spring_window_"+name, quantity, (LEAF_LIMIT_N if leaf else SWITCH_OVERTRAVEL_MM) * INSPECTION_FACTOR) and not st.get(failure):
+            st[failure] = True
+            env.event(failure, well=i, label="The test leaf takes a set" if leaf else "A switch diaphragm creases")
+        lamps.append(state)
+        loads.append(load)
+        strokes.append(stroke)
+    st["lamps"] = lamps
+    return loads, strokes, sum(pair[0] for pair in lamps) == 2
 
 
 def console_state(env, st, slide, press, s, seat):
@@ -564,21 +718,30 @@ def console_state(env, st, slide, press, s, seat):
     jaws = getattr(env, "_jaw_impulses", np.zeros((2, 3)))
     squeeze = float(np.linalg.norm(jaws, axis=1).sum()*30)
     jaws.fill(0)
+    blank_warning = squeeze >= WARNING_FRACTION * BLANK_LIMIT_N
+    if blank_warning != st.get("blank_warning", False):
+        lamp = UsdGeom.Imageable(env.stage.GetPrimAtPath(BLANK_WARNING))
+        (lamp.MakeVisible if blank_warning else lamp.MakeInvisible)()
+        st["blank_warning"] = blank_warning
     blank = env.part_state("blank")
     bp = np.array(blank["pos"])
     r = spec["rack"]
     rack_wells = [np.array(r["center_xy"])+_rot(r["yaw_deg"], (k-1.5)*RACK_PITCH, 0) for k in range(4) if k != r["well"]]
-    parked = (bool(st.get("blank_free")) and min(np.linalg.norm(bp[:2]-xy) for xy in rack_wells) <= .002
-              and abs(bp[2]-BT-RACK_FLOOR) <= .001 and tilt(blank["quat_wxyz"]) < 4 and tool_load("blank") <= .25)
+    parked = (bool(st.get("blank_free")) and min(np.linalg.norm(bp[:2]-xy) for xy in rack_wells) <= .002 + POSITION_SLOP
+              and abs(bp[2]-BT-RACK_FLOOR) <= .001 + POSITION_SLOP
+              and tilt(blank["quat_wxyz"]) <= 4 + ANGLE_SLOP_DEG and tool_load("blank") <= .25)
     p = np.array(s["pos"])
-    aligned = np.linalg.norm(p[:2]-spec["holder"]["center_xy"]) <= .002
-    seated = bool(aligned and -.5 <= seat <= 1 and tilt(s["quat_wxyz"]) < 3 and beam_error_deg(spec,s["quat_wxyz"]) <= 10)
+    aligned = np.linalg.norm(p[:2]-spec["holder"]["center_xy"]) <= .002 + POSITION_SLOP
+    seated = bool(aligned and abs(seat) <= 1 + POSITION_SLOP * 1000
+                  and tilt(s["quat_wxyz"]) <= 3 + ANGLE_SLOP_DEG
+                  and beam_error_deg(spec,s["quat_wxyz"]) <= 10 + ANGLE_SLOP_DEG)
     collar = np.array(env.part_state("collar")["pos"])
     stopper = env.part_state("stopper")
     core = np.array(stopper["pos"])
-    straight = tilt(stopper["quat_wxyz"]) <= 4
+    straight = tilt(stopper["quat_wxyz"]) <= 4 + ANGLE_SLOP_DEG
     mouth = p+[0, 0, CUV_H]
-    at_mouth = bool(np.linalg.norm(collar[:2]-mouth[:2]) <= .0015 and abs(collar[2]-mouth[2]) <= .001)
+    at_mouth = bool(np.linalg.norm(collar[:2]-mouth[:2]) <= .0015 + POSITION_SLOP
+                    and abs(collar[2]-mouth[2]) <= .001 + POSITION_SLOP)
     load = sum(contacts.get(k, 0.) for k in ("collar|cuvette", "cuvette|stopper"))
     tip_pairs = {pair: n for pair, n in contacts.items() if "vent" in pair.split("|")}
     vent_load = max(tip_pairs.values(), default=0.)
@@ -586,7 +749,7 @@ def console_state(env, st, slide, press, s, seat):
     sustained_tip = 0.
     for pair in histories.keys() | tip_pairs.keys():
         histories.setdefault(pair, [0., 0.])
-        if sustained(histories, pair, tip_pairs.get(pair, 0.), VENT_LIMIT_N):
+        if sustained(histories, pair, tip_pairs.get(pair, 0.), VENT_LIMIT_N * INSPECTION_FACTOR):
             sustained_tip = max(sustained_tip, sorted(histories[pair])[1])
     if not st.get("vent_chipped") and sustained_tip > VENT_LIMIT_N:
         st["vent_chipped"] = True
@@ -597,12 +760,31 @@ def console_state(env, st, slide, press, s, seat):
     cell_x = _axis_x(s["quat_wxyz"])
     clocking = math.degrees(math.atan2(cap_x[1],cap_x[0])-math.atan2(cell_x[1],cell_x[0]))-90*spec["vent_corner"]
     clock_error = abs((clocking+180)%360-180)
-    registered = clock_error <= 8. or st.get("vent_chipped", False)
+    registered = clock_error <= 8. + ANGLE_SLOP_DEG or st.get("vent_chipped", False)
     if registered and seated and at_mouth and straight and not st.get("clicked") and load >= spec["stopper_N"]:
         UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(M+"/StopperSeal"), "transZ").GetTargetPositionAttr().Set(.0028)
         st["clicked"] = True
         env.event("stopper_click", label="The stopper clicks home")
-    home = bool(registered and st.get("clicked") and at_mouth and straight and collar[2]-core[2] >= .002)
+    home = bool(registered and st.get("clicked") and at_mouth and straight and collar[2]-core[2] >= .002 - POSITION_SLOP)
+    loads = [0.] * 12
+    impulses = getattr(env, "_filter_impulses", {})
+    for (pane, source, side), net in impulses.items():
+        loads[pane] += 30. * float(np.linalg.norm(net))
+    impulses.clear()
+    warning = max(loads) >= WARNING_FRACTION * FILTER_LIMIT_N
+    if warning != st.get("glass_warning", False):
+        lamp = UsdGeom.Imageable(env.stage.GetPrimAtPath(FILTER_WARNING))
+        (lamp.MakeVisible if warning else lamp.MakeInvisible)()
+        st["glass_warning"] = warning
+    history = st.setdefault("glass_history", {})
+    chipped = st.setdefault("chipped_windows", set())
+    for pane, pane_load in enumerate(loads):
+        if pane not in chipped and sustained(history, pane, pane_load, FILTER_LIMIT_N * INSPECTION_FACTOR):
+            chipped.add(pane)
+            mark = env.stage.GetPrimAtPath(PARTS["filter_glass"]+f"/Window{pane}/Crack")
+            UsdGeom.Imageable(mark).MakeVisible()
+            env.event("filter_chipped", window=pane, load_N=round(sorted(history[pane])[1], 3),
+                      label="A filter window chips under the contact")
     wheel = env.part_state("wheel")
     ax = _axis_x(wheel["quat_wxyz"])
     raw = math.degrees(math.atan2(ax[1], ax[0]))-spec["spectrometer"]["yaw_deg"]
@@ -620,34 +802,22 @@ def console_state(env, st, slide, press, s, seat):
         UsdGeom.Imageable(env.stage.GetPrimAtPath(base+str(index%12))).MakeVisible()
         st["index"] = index
         env.event("filter_detent", position=index%12, label="The filter clicks into the next detent")
-    correct = index%12 == spec["wheel"]["target"] and abs(angle-index*30) <= 3.
+    correct = index%12 == spec["wheel"]["target"] and abs(angle-index*30) <= 3. + ANGLE_SLOP_DEG
     last = st.get("previous_slide", 0.)
     proven = st.get("driven_slide", 0.)
     same_tool = any(k.startswith("latch|tool:") and v > 0 and
                     contacts.get("lid|" + k.split("|")[1], 0.) > 0 for k,v in contacts.items())
-    if press >= .002 and same_tool and abs(last-proven) <= .002:
+    stop_band = .002 + POSITION_SLOP
+    if press >= .002 - POSITION_SLOP and same_tool and abs(last-proven) <= stop_band:
         proven = slide
-    if slide <= .002 and last > .002:
+    if slide <= stop_band < last:
         # Returning to the closed stop resets a missed engagement for another attempt.
-        st["closed_with_key"] = proven <= .002
+        st["closed_with_key"] = proven <= stop_band
         proven = 0.
     st["previous_slide"], st["driven_slide"] = slide, proven
-    opened = slide >= TRAVEL-.002 and proven >= TRAVEL-.002
-    latched = slide <= .002 and press <= .001 and st.get("closed_with_key", True)
-    button = tool_load("button")
-    switch = spec["button"]
-    rest = point(spec, *BUTTON)[2] - switch["depth"] - .010*9.81/switch["stiffness"]
-    travel = rest - env.part_state("button")["pos"][2]
-    make = switch["force"]/switch["stiffness"]
-    overtravel = max(0., (travel-make)*1000.) if button > .25 else 0.
-    if not st.get("switch_creased") and sustained(st, "overtravel", overtravel, SWITCH_OVERTRAVEL_MM):
-        st["switch_creased"] = True
-        env.event("switch_creased", overtravel_mm=round(sorted(st["overtravel"])[1], 4),
-                  label="The start switch diaphragm is permanently creased")
-    contact = button >= switch["force"] and travel >= make
-    if contact != st.get("contact", False):
-        light = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Spectrometer/Panel/ContactLamp"))
-        (light.MakeVisible if contact else light.MakeInvisible)()
+    opened = min(slide, proven) >= TRAVEL - stop_band
+    latched = slide <= stop_band and press <= .001 + POSITION_SLOP and st.get("closed_with_key", True)
+    switch_loads, switch_strokes, contact = switch_readings(env, st, tool_load)
     st["contact"] = contact
     stage = st.get("stage", 0)
     # A responding instrument records assembly progress even if inspection later rejects a part.
@@ -658,17 +828,20 @@ def console_state(env, st, slide, press, s, seat):
         st["stage"] = stage
     if stage == 6 and latched and parked and seated and home and correct and contact:
         st.setdefault("since", t)
-        if t-st["since"] >= 2.0:
+        # A contact can begin between two instrument readings.
+        if t-st["since"] >= 2.0 - 1/30 - 1e-5:
             st["started"] = True
             st["stage"] = 7
             UsdGeom.Imageable(env.stage.GetPrimAtPath(LAMP)).MakeVisible()
             env.event("measurement_started", label="Measurement starts; green lamp on")
     else:
         st.pop("since", None)
-    return dict(switch_creased=bool(st.get("switch_creased")), switch_closed=bool(contact), vent_load_N=vent_load, vent_chipped=bool(st.get("vent_chipped")),
-                vent_clock_error_deg=clock_error, button_overtravel_mm=overtravel, stage=st.get("stage", 0), blank_in_rack=bool(parked), blank_jaws_N=round(squeeze, 4),
+    return dict(filter_window_loads_N=loads, filter_chipped=bool(chipped),
+                switch_creased=bool(st.get("switch_creased")), switch_closed=bool(contact), vent_load_N=vent_load, vent_chipped=bool(st.get("vent_chipped")),
+                vent_clock_error_deg=clock_error, button_overtravel_mm=max(switch_strokes), pole_overtravel_mm=switch_strokes,
+                pole_loads_N=switch_loads, service_leaf_set=bool(st.get("service_leaf_set")), stage=st.get("stage", 0), blank_load_warning=blank_warning, blank_in_rack=bool(parked), blank_jaws_N=round(squeeze, 4),
                 sample_ok=seated, stopper_home=home, seal_load_N=load, filter_set=bool(correct),
-                lid_latched=bool(latched), button_load_N=button, measurement_started=bool(st.get("started")))
+                lid_latched=bool(latched), button_load_N=max(switch_loads), measurement_started=bool(st.get("started")))
 
 
 def extra_state(env):
@@ -735,11 +908,14 @@ def privileged_observation(env):
                            note="Heights relative to the stopper origin; the collar rests on the sample rim.")
     cv = getattr(env, "_cv", {})
     fx["filter"] = {"center_xyz": point(sp, *WHEEL).tolist(), "dimple_radius_m": RADIUS,
-                    "dimple_top_z": point(sp, *WHEEL)[2]+.003, "scale_deg": cv.get("wheel_angle", 0.)%360,
+                    "glass_caution": bool(cv.get("glass_warning")), "scale_deg": cv.get("wheel_angle", 0.)%360,
                     "readout": cv.get("index", 0)%12, "method_card": sp["wheel"]["target"],
                     "note": "Twelve dimples; at zero the two visible ones are at +/-15 degrees to the instrument x axis."}
-    fx["start"] = {"hole_xyz": point(sp, *BUTTON).tolist(), "opening_m": .004,
-                   "amber": bool(cv.get("contact")), "green": bool(cv.get("started"))}
+    lamps = cv.get("lamps", [(False, False)]*3)
+    fx["start"] = {"hole_xyz": pole_mouth(sp, 0).tolist(), "opening_m": .012,
+                   "wells_xyz": [pole_mouth(sp, i).tolist() for i in range(3)],
+                   "make_lamps": [v[0] for v in lamps], "caution_lamps": [v[1] for v in lamps],
+                   "amber": any(v[0] for v in lamps), "green": bool(cv.get("started"))}
     objs["stopper"]["relief"] = "through-notch at local +x,+y collar corner; position is the body frame origin"
     fx["holder"]["stopper_clicked"] = bool(cv.get("clicked"))
     return {"objects": objs, "fixtures": fx}

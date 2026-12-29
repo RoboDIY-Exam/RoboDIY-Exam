@@ -19,10 +19,14 @@ from pathlib import Path
 
 import numpy as np
 
-# every threshold, the same numbers as instruction.md
-TOL = {"collar_up_mm": 1.5, "set_tilt_deg": 3.0, "vent_open_deg": 25.0, "roller_left_mm": 1.5, "bin_xy_mm": 45.0, "bin_up_mm": 60.0,
+# Geometric tolerances and the published numerical limits.
+TOL = {"collar_up_mm": 1.5, "set_tilt_deg": 3.0, "vent_open_deg": 25.0, "roller_left_mm": 1.5, "bin_xy_mm": 45.0, "bin_up_mm": 60.0, "bin_floor_mm": -2.0,
        "other_caps_moved_mm": 1.0, "other_bottles_N": 1.0, "chamber_N": 6.0, "neck_N": 150.0, "spike_touch_N": 0.05, "force_window_s": 0.1,
        "still_mm": 2.0, "hold_s": 1.0, "dropped_N": 0.05}
+# Small allowances for measured positions, angles and resolved contact forces.
+POSE_MM = 0.1
+ANGLE_DEG = 0.1
+CONTACT_N = 0.001
 STAGES = ["cap disc in the waste bin", "sleeve in the waste bin", "spike through the marked port", "air vent open", "roller at tube occlusion", "done"]
 OTHERS = ("other_cap0", "other_cap1")
 LOOSE = ("cap", "sleeve", "set", "vent") + OTHERS     # the parts that may never touch the trolley or the floor
@@ -43,13 +47,13 @@ def num(row, key):
 
 
 def in_bin(r, k):
-    return bool(abs(num(r, k + "_bin_dx_mm")) <= TOL["bin_xy_mm"] and abs(num(r, k + "_bin_dy_mm")) <= TOL["bin_xy_mm"] and -2.0 <= num(r, k + "_bin_up_mm") <= TOL["bin_up_mm"])
+    return over_bin(r, k) and TOL["bin_floor_mm"] - POSE_MM <= num(r, k + "_bin_up_mm") <= TOL["bin_up_mm"] + POSE_MM
 
 
 def over_bin(r, k):
     """Is the part's middle inside the bin's outline? A part that drops in can sink through the bin's 3 mm floor for a step or two
     and touch the trolley under it: that is not dropped."""
-    return abs(num(r, k + "_bin_dx_mm")) <= TOL["bin_xy_mm"] and abs(num(r, k + "_bin_dy_mm")) <= TOL["bin_xy_mm"]
+    return max(abs(num(r, k + "_bin_dx_mm")), abs(num(r, k + "_bin_dy_mm"))) <= TOL["bin_xy_mm"] + POSE_MM
 
 
 def cap_in_bin(r):
@@ -61,22 +65,24 @@ def sleeve_in_bin(r):
 
 
 def spiked(r):
-    return bool(r.get("in_port") and abs(num(r, "collar_up_mm")) <= TOL["collar_up_mm"] and num(r, "set_tilt_deg") <= TOL["set_tilt_deg"])
+    return bool(r.get("in_port") and r.get("lugs_covered") and r.get("retention_tested")
+                and abs(num(r, "collar_up_mm")) <= TOL["collar_up_mm"] + POSE_MM
+                and num(r, "set_tilt_deg") <= TOL["set_tilt_deg"] + ANGLE_DEG)
 
 
 def vent_open(r):
-    return num(r, "vent_deg") >= TOL["vent_open_deg"] and r.get("vent_deg") is not None
+    return num(r, "vent_deg") >= TOL["vent_open_deg"] - ANGLE_DEG and r.get("vent_deg") is not None
 
 
 def clamp_closed(r):
-    return abs(num(r, "to_pinch_mm")) <= TOL["roller_left_mm"]
+    return abs(num(r, "to_pinch_mm")) <= TOL["roller_left_mm"] + POSE_MM
 
 
 def others_closed(r):
-    return num(r, "other_caps_moved_mm") <= TOL["other_caps_moved_mm"]
+    return num(r, "other_caps_moved_mm") <= TOL["other_caps_moved_mm"] + POSE_MM
 
 
-PLACED = {"spike_through_the_port": (spiked, ("in_port", "collar_", "set_")), "air_vent_open": (vent_open, ("vent_",)), "clamp_closed": (clamp_closed, ("roller_", "to_pinch_")),
+PLACED = {"spike_through_the_port": (spiked, ("in_port", "lugs_covered", "retention_tested", "collar_", "set_")), "air_vent_open": (vent_open, ("vent_",)), "clamp_closed": (clamp_closed, ("roller_", "to_pinch_")),
           "cap_disc_in_the_bin": (cap_in_bin, ("cap_",)), "sleeve_in_the_bin": (sleeve_in_bin, ("sleeve_",)), "other_bottles_closed": (others_closed, ("other_",))}
 
 
@@ -84,29 +90,35 @@ def verify(ep_dir):
     ep = Path(ep_dir)
     trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
     audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
-    if len(trace) < 40:
+    n = max(1, int(round(TOL["force_window_s"] * 30)))
+    if len(trace) < n:
         return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]
     final = {name: {"ok": bool(f(last)), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
-    for part, metric, limit in (("vent_hinge", "vent_stop_N", 20.0), ("sleeve_wall", "sleeve_squeeze_N", 42.0), ("roller_axle", "axle_N", 42.0)):
+    material_limits = (("port_land", "port_land_N", 30.0),
+                       ("port_hook", "port_hook_N", 18.0),
+                       ("vent_hinge", "vent_stop_N", 20.0),
+                       ("sleeve_wall", "sleeve_squeeze_N", 20.0),
+                       ("septum", "septum_N", 22.0),
+                       ("roller_axle", "axle_N", 42.0))
+    for part, metric, limit in material_limits:
         peak = max(sorted(num(row, metric) for row in trace[i:i + 3])[1] for i in range(len(trace) - 2))
-        final[part + "_whole"] = {"ok": peak <= limit and part not in last.get("broken", {}), "peak_median": peak, "limit": limit}
+        final[part + "_whole"] = {"ok": round(peak, 2) <= limit and part not in last.get("broken", {}), "peak_median": peak, "limit": limit}
     # loads: medians over any 0.1 s (one-step spikes do not break anything)
-    n = max(1, int(round(TOL["force_window_s"] * 30)))
     med = lambda fs: [float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)]   # noqa: E731
-    p = max(med([num(r, "chamber_N") for r in trace])); final["chamber_whole"] = {"ok": bool(p <= TOL["chamber_N"]), "peak_median_force_N": round(p, 2)}
+    p = max(med([num(r, "chamber_N") for r in trace])); final["chamber_whole"] = {"ok": bool(round(p, 2) <= TOL["chamber_N"]), "peak_median_force_N": round(p, 2)}
     # on what stands fixed, the smaller of the contact force and the net force at the wrist counts in each row: the sizes of the contact
     # forces of a part that sits tight add up to far more than the arm pushes with
     wrist = [num(r, "wrist_N") for r in trace]
     other = [max((f for q, f in pairs(r) if any(is_robot(x) for x in q) and any(x == "other bottle" or x in OTHERS for x in q)), default=0.0) for r in trace]
     for name, force, lim in (("neck_whole", [num(r, "neck_N") for r in trace], "neck_N"), ("other_bottles_untouched", other, "other_bottles_N")):
         m = med([min(f, w) for f, w in zip(force, wrist)]); k = int(np.argmax(m)); w = trace[k:k + n]
-        final[name] = {"ok": bool(m[k] <= TOL[lim]), "peak_median_force_N": round(m[k], 2), "t": w[0]["t"], "contact_N_then": round(float(np.median(force[k:k + n])), 2),
+        final[name] = {"ok": bool(round(m[k], 2) <= TOL[lim]), "peak_median_force_N": round(m[k], 2), "t": w[0]["t"], "contact_N_then": round(float(np.median(force[k:k + n])), 2),
                        "wrist_N_then": round(float(np.median(wrist[k:k + n])), 2), "peak_median_contact_N": round(max(med(force)), 2)}
     spike = med([num(r, "spike_N") for r in trace])
     i = int(np.argmax(spike))
-    final["spike_sterile"] = {"ok": spike[i] <= TOL["spike_touch_N"], "peak_median_N": spike[i], "t": trace[i]["t"]}
+    final["spike_sterile"] = {"ok": spike[i] <= TOL["spike_touch_N"] + CONTACT_N, "peak_median_N": spike[i], "t": trace[i]["t"]}
     dropped = {}
     recent = {part: [0.0, 0.0] for part in LOOSE}
     for r in trace:
@@ -119,19 +131,25 @@ def verify(ep_dir):
                     floor_load[part] = max(floor_load[part], force)
         for part, force in floor_load.items():
             recent[part].append(force)
-            if sorted(recent[part])[1] > TOL["dropped_N"]:
+            if sorted(recent[part])[1] > TOL["dropped_N"] + CONTACT_N:
                 dropped.setdefault(part, r["t"])
             recent[part].pop(0)
     final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
-    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]
-    span = win[-1]["t"] - win[0]["t"]; bad = None
-    moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
+    # Contacts in a row belong to the interval ending at its timestamp. The row
+    # ending exactly at the start of the hold describes the preceding interval.
+    tf = last["t"]
+    win = [r for r in trace if r["t"] > tf - TOL["hold_s"] + 1e-4]
+    span = win[-1]["t"] - win[0]["t"] + 1 / 30
+    # The pose at the boundary still gives the correct origin for displacement.
+    start = trace[max(0, len(trace) - len(win) - 1)]["parts"]
+    bad = None
+    moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], start[p]["pos"]) for r in win) for p in PARTS}
     for r in win:
         on = ["|".join(p) for p, f in pairs(r) if f > 0.005 and any(is_robot(x) for x in p) and any(x in PARTS for x in p)]
         off = [k for k, (f, _) in PLACED.items() if not f(r)]
         if on or off or r.get("attached"):
             bad = {"t": r["t"], "contacts": on, "attached": r.get("attached"), "not_in_place": off}; break
-    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),
+    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 1e-4 and bad is None and max(moved.values()) <= TOL["still_mm"] + POSE_MM),
                                       "window_s": round(span, 3), "moved_max_mm": round(max(moved.values()), 2), "first_violation": bad}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": set(parts) == set(PARTS) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

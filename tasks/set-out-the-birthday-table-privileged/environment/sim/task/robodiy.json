@@ -2,7 +2,7 @@
  "task": "robodiy-exam/set-out-the-birthday-table-privileged",
  "mode": "privileged",
  "public_seed": 11,
- "sim_budget_s": 1800.0,
+ "sim_budget_s": 1000.0,
  "max_prints": 5,
  "stages": [
   "cover on the mat",

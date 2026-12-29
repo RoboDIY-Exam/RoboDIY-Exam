@@ -6,97 +6,54 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Finish the birthday table: take the cover and the baking ring off the cake, stand the candle in the birthday colour in the
-holder on the cake, pull the cork out of the wine bottle onto the saucer and the hot muffin tray out of the oven onto its
-door.
+Set out the birthday table. Put the clear cake cover on the blue mat and the steel baking ring in the sink tray. Stand the birthday candle in the sugar flower on the cake. Put the wine cork on the white saucer and draw the hot muffin tray out onto the oven door. Work in any order the parts allow.
 
-The robot stands on a riser plate on a kitchen counter (Isaac Sim 5.1, PhysX: real contacts, gravity on). On the counter
-round it:
+### At the counter
 
-- **The cake:** a berry cake on a round gold board, in front of the robot. It is still in the thin stainless baking ring
-  it was made in; the cake stands a few millimetres above the ring's rim, with 3 mm free all round. The ring sticks to the
-  cream: it comes up only once it is lifted (or pushed) harder than it sticks, and how hard it sticks is not reported. On
-  the cake stands a small white flower: the candle holder, with a hole a little wider than a candle. The cake and the
-  holder do not move; the cake is soft and must not be pressed hard.
-- **The cover:** a clear, round acrylic cover stands over the cake and the ring. It is wider than the stock fingers open.
-  Its top is flat and smooth, without a knob; somewhere near the middle a round yellow paper sticker is stuck on it.
-  Paper is porous: a suction cup does not seal on it, not even in part.
-- **The mat and the sink tray:** a round blue mat, to the robot's right, is the place for the cover; a square steel tray
-  with a low rim, to the robot's left beside the oven, is the place for the ring.
-- **The candles:** a violet box full of candles in several colours, in rows of five, 7 mm of air between neighbours. The
-  birthday colour is the colour of the large candle on the greeting card that stands behind the cake. Exactly one candle
-  in the box has it. The other candles do not move.
-- **The wine:** a full bottle of red wine (2.8 kg) stands free on the counter. Its cork is flush with the bottle's lip, with
-  a gap of 3 mm between it and the glass all round. It is stuck: it gives only once it is pulled (or pushed) harder than
-  it grips the glass, which is not reported; then it slides. Cork does not seal for a suction cup. A white saucer stands
-  next to the bottle.
-- **The oven:** a toaster oven, to the robot's left, its opening toward the middle of the counter and its door open: the
-  door lies just below the level of the rack. On the rack, a few centimetres inside, sits a muffin tray with six muffins;
-  its front margin has a handle slot (30 x 18 mm, the longer side across). Baked-on grease holds the tray: it slides only
-  while it is pulled harder than the grease and its friction hold; how hard the grease holds is not reported. The
-  opening is too low for the robot's hand. Everything is hot: the robot's own fingers and arm must not touch the tray, and
-  nothing of the robot or its tool may touch the oven's walls or its rack. The tray's thin rim bends when it is pulled
-  too hard.
-- **The tool station:** a cabinet with brush seals, striped in orange, beside the counter. The robot starts with its stock
-  fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
-  printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150 mm). A design
-  can be a suction cup (see the printer's documentation): of all the parts only the cover is smooth enough for a cup to
-  seal on.
+The cake board locks the cover with a sliding plate over two acrylic ears. Both ears must be clear for the cover to come free. Windows in the board show where the plate overlaps the ears. The orange eye on the plate has some free travel and a stop you can feel. Its release direction, slack and release position vary. The top of the cover has a paper sticker.
 
-Success is judged on the episode. At the end:
+The cake stands just above the steel ring. Raised shoes stiffen two patches of its thin wall. Their orientation varies. The ring sticks to the cream. You can feel the cream stretch and give as the ring lifts. Its hold varies.
 
-- **Cover on the mat:** it stands on the mat, its middle within 14 mm of the mat's middle, its lower edge within 1.5 mm of
-  the mat's top, tilted at most 2°.
-- **Ring in the sink tray:** its middle within 20 mm of the sink tray's middle along x and along y, its lower edge within
-  5 mm of the tray's floor, tilted at most 5°.
-- **Candle in the holder:** the candle in the birthday colour stands in the hole of the holder on the cake: its lower end
-  within 3 mm of the hole's axis and within 3 mm of the hole's floor (2 mm above the cake's top), tilted at most 10°.
-- **Cork on the saucer:** the cork's middle is within 50 mm of the saucer's middle (across) and between 2 mm below and 30
-  mm above the saucer's floor.
-- **Bottle standing:** the bottle is tilted at most 10°, and it never tilted more than 30° (no wine spilt).
-- **Muffin tray on the door:** the tray lies on the open door, entirely out of the oven: its back edge at least 5 mm in
-  front of the oven's front, its front edge on the door, its underside within 3 mm of the door's top, tilted at most 5°.
+The greeting card shows the birthday colour. One candle in the violet box matches it. Its flat foot and the opening between the flower’s sugar lips have visible edges. Their directions vary independently. A candle resting on the lips stands high in the flower.
 
-And over the whole episode:
+The wine bottle stands loose. The cork sits flush with its lip. The flats on the dry head are visible at the neck and their direction varies. A hidden fault crosses the cork. While the cork is seated, you can feel resistance to an outward pull along the bottle. The hold varies.
 
-- **Cake not pressed:** the robot and its tool never press on the cake and the holder with more than 10 N (the push on
-  them, averaged over 1/30 s, as the median over any 0.1 s). What the candle, the ring or the cover press on them does not
-  count.
-- **Tray only by a tool:** the robot's arm, hand and stock fingers never touch the muffin tray (a printed tool may), and the
-  tool never pulls or presses on it with more than 30 N (the push on it, averaged over 1/30 s, as the median over any 0.1 s).
-- **Hot oven untouched:** nothing of the robot or its tool touches the oven's walls or its rack (the open door may be
-  touched).
-- **Nothing dropped:** the cover, the ring, the candle, the cork and the muffin tray never touch the counter or the floor,
-  nor the bottle the floor.
-- **Released and still:** for at least the last 1 s of the episode all these parts are in their places, nothing of the
-  robot or its tool touches any of them or the bottle, no vacuum holds anything, and each moves at most 2 mm.
+The oven rack is solid between its wires. The open door lies just below it. The muffin tray has three openings at the front. A worn foil crimp joins the pan to a steel carrier. The folds and the steel strip vary in depth and position. Their edges can be seen or felt. Grease adds drag as the tray slides, up to a limit that varies. The guide ends when the back of the tray clears the oven.
 
-A touch counts from 0.5 N; a touch of the candle or the cork, which weigh only 0.08 N each, from 0.07 N.
+The tool station stays in place. The table settings, sticker, candle colour and position, and tray starting depth vary. The cameras and contact forces show how the parts fit. The hidden loads are not reported.
 
-You may do the jobs in any order the scene allows.
+### Handling limits
 
-What differs from scene to scene: where everything stands on the counter (by a centimetre or so), where the sticker is on
-the cover, where the holder stands on the cake, the birthday colour and where its candle stands in the box, how far the
-muffin tray sits inside the oven. Hidden, not reported in either mode: how hard the ring, the cork and the grease hold.
+Damage is permanent, even if the part reaches its place. Load ratings apply over 0.1 s. Add the loads from both jaws and any other robot or tool bodies pressing on the part. A steady pull can cause damage before a part leaves its seat. Where a part has a strain marking, its colour appears at 55% of the relevant rating. It lasts three seconds after relief. The orange mark on foil stays. A move can pass both the warning and the damage point before the next picture.
 
-Conventions:
+Where contact is forbidden, even a brief touch fails the job. A touch counts from 0.5 N between two bodies, or from 0.07 N for the birthday candle or cork. These cutoffs also apply to drops and the final hold.
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the counter
-  top (z = 0.80); +x points forward from the robot, +y to its left. Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The
-  tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
-  `yaw_deg = 90`, along world x. At `yaw_deg = ψ` a tool's x axis (for a finger tool, across the finger's width) points
-  along world (cos ψ, sin ψ, 0) and a flange tool's y axis along world (sin ψ, -cos ψ, 0). `tilt_deg` tilts the tool axis
-  about the jaw axis. A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange.
-  The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the
-  flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on
-  something wider than the commanded opening they push with a force that grows with the difference, up to the tool's
-  force limit; stopped by something while opening, they push outward the same way.
+- **Carrier.** More than 6 N upward against the plate, counting both ears together, cracks an ear. More than 10 N against the eye in either direction along its travel cracks the eye.
+- **Cake and ring.** Keep direct pressure from the robot and tool on the cake and holder together at or below 10 N. The ring creases at a load above its individual rating of 38.5–71.5 N. Side pressure on bare sheet can buckle it sooner, above 22.4–41.6 N. The rim turns amber under either strain.
+- **Candle and flower.** The wax fractures above 5.25–9.75 N, depending on the candle. Its tip and bands turn amber. The white flower band turns rose under downward pressure on the lips. Above their individual limit of 0.63–1.17 N they chip. Pressure through the candle counts too.
+- **Cork.** A downward push above 12 N along the cork crushes its head. More than 4 N of tension across the fault splits it. The wrist senses the overall load. A turquoise ring around the stamp on top shows local fault strain in the neck camera.
+- **Hot tray.** Only a printed tool may touch it. Keep the total push or pull on the tray at or below 30 N. Outward load on the pan strains the crimp. The steel strip, its end and its guides are exempt. Above the crimp’s individual limit of 2.1–3.9 N the foil tears. An orange line shows strain on the front seam. The wrist guard feels the tool as a whole and can miss local foil load. Keep the robot and tool clear of the oven shell and rack. The open door may be touched.
+- **Drops and spills.** Keep the cover, ring, birthday candle, cork and muffin tray off the counter and floor. Keep the bottle off the floor. Tilting the bottle past 30° spills the wine.
+
+### Where to leave everything
+
+Progress is reported in the order below. A placement still counts if you made it earlier and the part is there when its turn comes.
+
+- **Cover.** Stand it on the blue mat. The centre of its lower rim must be within 14 mm of the mat centre and within 1.5 mm of the surface. Allow at most 2° of tilt.
+- **Ring.** Either way up is fine. Leave the centre of the lower rim within 20 mm of the sink tray centre along each horizontal axis and within 5 mm of its floor. Allow at most 5° of tilt from level.
+- **Candle.** Stand the matching candle in the flower, with the centre of its foot within 3 mm of the socket axis and within 3 mm of its floor. Allow at most 10° of tilt.
+- **Cork.** Leave its middle within 50 mm of the saucer centre horizontally, from 2 mm below to 30 mm above its floor. Leave the bottle within 10° of upright.
+- **Muffin tray.** Leave it resting on the open door. Both rear corners must be at least 5 mm beyond the oven front. Neither front corner may project past the outer end of the door. The centre of its underside must be within 3 mm of the door surface. Allow at most 5° of tilt.
+
+For the last 1 s, keep all five deliveries in place with the robot and tool clear of them, the bottle and the carrier slide. Release the vacuum. Each of these seven parts must stay within 2 mm of where it started that second. Leave all seven free to move under gravity with only their built-in mechanisms.
+
+### Robot conventions
+
+Distances are in metres, time in seconds and angles in degrees. World z points up, x forward from the base and y to its left. The counter top is at z = 0.80 and the robot base is at (0, 0, 0.812). Quaternions are (w, x, y, z).
+
+`move_hand` positions the tool centre point (TCP). On the stock fingers this is between the pads. On a print it is the design's `tcp_mm`. The tool points down at zero tilt. At zero yaw the jaws close along world y. At 90° they close along world x. At yaw ψ the tool x axis points along (cos ψ, sin ψ, 0) and a flange tool's y axis along (sin ψ, −cos ψ, 0). Tilt turns about the jaw axis. The hand turns the shorter way to the requested yaw if the wrist permits it. Check the reply for a change of route or a refused move.
+
+The stock fingers open to 80 mm. The tips are 18 mm wide and 15 mm thick, and reach 112 mm below the wrist flange. The hand is about 200 mm long along the jaws and 63 mm wide. Its lower face is 66 mm below the flange. A blocked jaw keeps pushing toward the opening you command.
 
 ## How you control the robot
 
@@ -122,7 +79,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1800 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1000 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

@@ -2,28 +2,25 @@
 
 | Field | Value |
 |---|---|
-| Setting | Two Franka arms at the maintenance bay ESD bench |
-| Simulator | Isaac Sim 5.1, PhysX, 240 Hz physics, 30 Hz record |
-| Tools | Four prints, five changes including return to stock fingers |
+| Setting | Two Franka arms at the maintenance bench |
+| Simulator | Isaac Sim 5.1, PhysX |
+| Print budget | Four prints shared by the arms |
 | Author | Yunbei Zhang |
 
-## Scenario and intent
+## Scenario
 
-A mirrorless body on a fixed foam cradle retains the original recessed release button and captive lens. Inside the 48 mm optical well, a 34 × 24 × 1.5 mm focusing screen rests on two rails above a mirror. A metal tab projects through a notch. Two spring tongues cover the opposite edge. The small work area requires simultaneous clearance for the holding and lifting hands. The old lens pad, empty case, fresh screen tray, replacement lens stand, alignment dots, shutter collar and two indicator lamps are visible.
+A camera on a foam cradle needs a focusing screen, a replacement lens and a shutter test. The well contains a mirror, a tabbed screen, two spring tongues and a captive keeper. The old lens has a cork pad and the old screen has a case. The screen faces, mirror, release plunger, keeper, installation bayonet and shutter switch can suffer permanent damage.
 
 ## Physics and declared mechanisms
 
-All movable components are gravity-enabled. The screens, holders, mirror, tab, tongues, flange and guide ring have physical contact geometry. Nothing attaches a screen to a hand. Under the declared joint root `/World/Cell/Mech/`:
+The lenses, screens, plunger, tongue slides, keeper and shutter button are dynamic bodies with gravity. The two screen tabs, support rails, mirror and holder have contact geometry. The robot handles the parts by physical contact.
 
-- The existing bayonet allows 0–60° of twist. The 2 mm release and 8° bypass switch its drive from locked to the seed's 0.20–0.40 N·m resistance. From 58° it breaks free. The 3 mm release button uses the existing hidden 2–4 N/mm spring.
-- Each bail tongue slides 0–6.5 mm along its guide. Their springs together exert 3–6 N at 4.5 mm. Their positions and the two arms' actual contacts establish concurrent engagement.
-- A second bayonet guide engages at the marked seated pose with the screen flat and bail closed. A capped angular drive resists clockwise motion by 0.5–1.2 N·m. A cam depresses the release plunger until the 59–60° notch retains the lens. Axial moment is measured from normal and friction impulses on the installed barrel.
-- The shutter travels 2.4 mm. Its drive changes slope continuously at the hidden first pressure point. Amber indicates the first-contact force band. A timed hold and release lights the green lamp. The second point and overload limits are recorded separately from mechanical progress.
+The declared joints under `/World/Cell/Mech/` model the original bayonet, its sprung release plunger, the two bail slides, the keeper, the replacement bayonet and the shutter. The original bayonet releases at 58° of its 60° turn. The keeper models a captive spring-wire cam fastener. Its axial and angular motion couple through a cam track, and the latched keeper retains both slides. Strain windows on the camera shoulder show load on the optics, release plunger and keeper cup, and flex in the keeper wire. A fixed camera faces these windows from the far side of the shoulder. The installation joint engages at the seated, registered pose and locks at its notch. The shutter spring has two stiffnesses. Its force is continuous at the change of slope. Amber indicates the first pressure band at the switch travel. Green indicates a completed test.
 
 ## Evaluation
 
-Old lens on pad → old screen in case → fresh screen flat → bail closed → new lens locked → shutter test passed → done. The verifier also requires both concurrent screen crossings, the final serviced state, the original lens's release and stillness, no original lens drop, dynamic-body integrity, and intact release button, optical surfaces, bayonet and shutter. All tolerances and irreversible limits appear in the instruction. Contact loads are judged on a three-row median.
+The service stages are the old lens on its pad, old screen in its case, fresh screen flat, frame secured with the keeper latched and tooling clear, replacement lens locked, shutter tested, and the intact final assembly. A damaged part may still move and later stages may still count. The episode records when each protected part first overloads.
 
 ## Variation and assets
 
-The seed varies the body and pad locations, replacement orientation, spring forces, shutter points and turning resistances. Camera fixtures and workpieces are authored geometry (CC-BY-4.0). The maintenance bay, two robot stations, SimReady shelving and totes, Poly Haven CC0 warehouse sky and platform Frankas are carried forward from the original scene.
+Body and tray positions, starting lens orientation, spring settings, bayonet resistances, keeper track and shutter pressure points vary by seed. The camera fixtures and workpieces are authored geometry (CC-BY-4.0). The cell includes the maintenance bench, two robot stations, SimReady shelving and totes, the Poly Haven CC0 warehouse sky and the platform Frankas.

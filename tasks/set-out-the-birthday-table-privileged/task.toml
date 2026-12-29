@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/set-out-the-birthday-table-privileged"
-description = "Finish a birthday table at one kitchen counter: lift the knobless clear cover and the stuck baking ring off the cake, stand the one candle in the birthday colour in the holder on the cake, pull the flush cork out of the wine bottle, and hook the hot muffin tray out of the oven onto its door. The stock fingers fit none of these places; three holding forces are hidden."
+description = "Set out a birthday table with a locking cake cover, a fragile baking ring, a coloured candle, a flush cork and a hot muffin tray. The strain coatings on the ring, wax, flower, cork and foil show local overload developing."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,9 +20,9 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 5                          # tool changes in the reference solution
 stages = ["cover on the mat", "ring in the sink tray", "candle in the holder", "cork on the saucer", "muffin tray on the door", "done"]
-hidden_property = ["how hard the baking ring sticks to the cake (6-14 N)", "how hard the cork grips the glass (8-14 N)", "how hard the grease holds the muffin tray (3-7 N on top of its friction)"]
+hidden_property = ["handedness, end play and release position of the cover slide", "adhesion of the ring and cork seats", "cap on grease drag", "orientation of the cork flats and ring shoes", "tray carrier slot, fold depths, steel level and lateral position", "independent orientations of the candle foot and sugar socket", "individual strengths of the ring, wax, sugar lips and foil crimp"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1800                       # simulated seconds per episode
+sim_budget_s = 1000                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45, 1.05], y = [-0.80, 0.85], z = [0.795, 1.55] }   # as the scene's workspace(spec)

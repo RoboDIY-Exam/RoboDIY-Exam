@@ -6,71 +6,34 @@ that arm. Everything you do happens in the scene that is graded: there are no re
 
 ## The task
 
-Exchange the focusing screen and lens, then test the shutter.
+Exchange the focusing screen and lens, then test the shutter. The camera lies on its back. The old lens has a cork pad. The old screen has a case. The fresh screen comes in a tray and the replacement lens sits on a stand. Their positions and the angle of the replacement lens vary.
 
-Two robot arms stand side by side on an electronics service bench in a maintenance bay (Isaac Sim 5.1, PhysX: real
-contacts, gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
-`use_arm left` selects the arm that the following requests drive (the right arm at the start); the other arm keeps its
-last pose and keeps squeezing whatever its jaws hold. The two arms are real bodies: keep them out of each other's way.
+The work order gives the service order. Damage at any point is permanent. The parts can still move after damage.
 
-- In front of the arms, between them, a mirrorless camera body (95 × 135 × 70 mm) lies on its back on a foam cradle;
-  neither moves. Its top is 90 mm above the bench. A lens (a mount flange 58 mm across and 6 mm tall under a barrel
-  62 mm across and 80 mm long; 0.4 kg) stands on its mount, front up, inside a 3 mm metal ring.
-- The lens is locked on its bayonet. It turns only counter-clockwise (seen from above), and only while the release
-  button beside the mount is held down at least 2 mm; once it has turned 8° the button can be let go. From 58° on
-  it can be lifted off. Its turning resistance is hidden (0.20–0.40 N·m). Observe the motion and the wrist load.
-- The release button (5.6 mm across) sits 4 mm down a square hole 8 mm wide in the body's top, 50 mm from the lens's
-  axis toward the left arm (+y). It goes down 3 mm against a spring; its hidden stiffness is 2–4 N/mm. Watch the travel and wrist force. Pressing
-  it harder than 25 N damages it.
-- In front of the right arm a cork lens pad stands on the bench: a disc 100 mm across and 3 mm thick with a rim 6 mm
-  high round a pocket 72 mm across.
-- Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the bench. Both
-  arms start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or
-  has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The
-  prints of both arms count toward one limit; a design used on both arms is printed twice. No object here can be held
-  by a vacuum cup.
+1. **Park the old lens.** The recessed release button unlocks the bayonet at 2 mm of travel. It stays unlocked as long as the turn is at least 8°. The lens comes free at 58°. Stand it mount down on the pad, within 8 mm of centre and 3 mm of floor height, with at most 10° of tilt.
+2. **Case the old screen.** Two gold ears hold back the spring tongues in the mount. Each screen has a metal handling tab. On the way out and on the way in, one arm must touch both open ears while the other touches the tab. The ears open at 4 mm of travel. As the screen passes the lip, 4 mm above the seat, its centre must be within 4 mm of the seat axis. You can repeat a missed crossing. Set the old screen face up in its case, within 6 mm of centre and 2 mm of floor height, with at most 10° of tilt.
+3. **Seat the fresh screen.** The ears must still be open when the screen sits flat. It belongs within 2.5 mm of centre and 1 mm of seat height. Allow up to 4° each for tilt and for the angle between the tab and its notch.
+4. **Secure the frame.** Both ears must return to within 1 mm of rest. The captive stud beneath them must stay latched with both tools clear. The track entrance, closing direction and travel are hidden. Head height, resistance and a click show when the stud engages. You can retry or reopen an intact keeper while the well is accessible.
+5. **Lock the replacement lens.** The secured frame admits the flange within 2 mm of centre and 1.5 mm of seating height. Allow up to 3° of tilt and 4° between the entry marks. You can retry a missed entry. The lock notch starts at 59° clockwise. The release button must return to within 0.5 mm of rest. Once locked, the lens covers the well for the rest of the job.
+6. **Test the shutter.** The switch must hold a half-press for 1 s and then release. Its first pressure point and travel are hidden. The spring stiffens there. Amber shows the hold band, from first pressure to 0.9 N above it. Leaving the band early restarts the hold. Release means within 0.2 mm of rest with at most 0.2 N on the switch. Green confirms the test.
 
-Complete the following stages in order. A damaged part fails the job permanently, but later stages still count.
+**Loads and damage.** Think of each 0.1 s in thirds. If the load in any two of those thirds exceeds a force, torque or bend limit, it counts. A brief impact can span two thirds, and two peaks can count even if the load eases between them. Both jaws count, even when their forces cancel at the wrist. The wrist feels other contacts on the same arm. A guarded move can overshoot.
 
-1. Stand the original lens mount down on the cork pad. Its centre must be within 8 mm of the pad centre, its underside within 3 mm of the pad floor and its tilt under 10°. It must never touch the bench or floor (contact from 0.5 N). The release button is permanently damaged by a push over 25 N.
-2. Remove the old focusing screen by its projecting metal tab and lay it in the empty case. The optical well is under the lens. Two gold ears operate the ends of the spring bail. Slide both ears toward the release-button side until both tongues clear the screen (at least 3.8 mm), and keep them there with one arm while the other arm handles the tab. The spring returns when released. Its opening force is hidden, 3–6 N at 4.5 mm travel. Feel the resistance and watch the tongues clear the edge. At the exit and entry, the screen must cross 4 mm above its seat within 4 mm of the seat axis, with one arm touching both ears and the other touching the screen. Re-seat and repeat a missed crossing. In the case, the old screen must lie within 6 mm of centre, within 2 mm of floor height, face up with less than 10° tilt.
-3. While holding the bail open, put the fresh screen into the frame, tab toward the notch. Its centre must be within 2.5 mm of the seat centre, its underside within 1 mm of seat height, and its tilt and tab alignment within 4° (tilt strictly under 4°). A robot or tool push over 0.5 N on either screen outside its tab permanently mars the optical surface. The same limit applies to the mirror below the seat. Watch the clearance from the face and mirror before taking up load. Opposed jaw loads count separately.
-4. Release the bail over the flat screen. Both ears must return to within 1 mm of their rest positions. The frame and notch locate the screen. If an ear hangs up, reopen the bail and adjust the screen.
-5. Match the replacement lens's red dot to the body's red mark within 4°, seat it within 2 mm of centre and 1.5 mm of flange height with tilt under 3°. With the screen seated and the bail closed, the bayonet engages and its cam pulls the release button down. Turn back along the bayonet, opposite the removal direction, through 60°. Resistance is hidden (0.5–1.2 N·m). Watch the dots advance, feel the stop and let the button spring up (lock from 59°, button less than 0.5 mm down). Over 3 N·m about the mount axis while engaged permanently shears the bayonet. A missed entry can be lifted off and tried again. Check the screen and case before locking. Once locked, the replacement covers the well for the rest of this service.
-6. Find the low shutter button inside its collar. Advance slowly to the first pressure point (hidden, 2–4 N, at a hidden travel of 0.65–1.35 mm). The spring stiffens there and an amber focus indicator lights from that pressure through 0.9 N above it. Hold in the amber band continuously for 1.0 s after the new lens locks. Losing the band early restarts the hold. Release below 0.2 N and within 0.2 mm of the rest height to light the green test lamp. Reaching the second pressure point (hidden, 7–10 N) permanently damages the test switch. Use the wrist force and amber indicator to stay at the first point.
+- The release button takes at most 25 N, including sideways pressure. Its spring strength, the bail spring strength and both bayonets’ turning resistances are hidden. You can feel the load at the wrist and see the parts move.
+- More than 0.5 N on either screen outside its metal tab, or on the mirror below, mars that surface. Only contact from an arm or its tools counts here.
+- The keeper cup dishes above 16 N of axial load in either direction. Its wire bends permanently beyond 11° of flex against the blind end.
+- The `strain` camera shows four windows on the camera shoulder. Blue means a screen face or the mirror, violet the release button, orange the cup and amber the wire. Each lights at 55% of its limit. It clears when the load eases and stays lit after damage. A window can light during a move.
+- More than 3 N·m about the mount axis shears the engaged replacement bayonet. The shutter switch breaks above its hidden second pressure point, between 7 and 10 N.
 
-Force and torque limits, including the 0.5 N touch threshold, use the median over any 0.1 s, from contact impulses averaged over each 1/30 s. Force is the net push per contacting body, summed across the tools and jaws. For the last 1 s the original lens must remain in the specified pad pose, free of robot/tool contact from 0.5 N, with speed below 1 cm/s and angular speed below 0.1 rad/s. Finish with the old screen in its case, the replacement screen flat, the bail closed, the new lens locked with the button up, and the green lamp lit.
+**At the finish**, both screens must still be in place, the frame secured with the stud clear, the replacement lens locked with the button up, and the green lamp on. For the last 1 s the old lens must stand free on its pad, within 1 mm and 1° of its final pose. The contact allowance is 0.5 N for a hand or tool on the parked lens during that second or on the stud when it must be clear. The same limit applies throughout the job to the combined load from the bench and floor on the old lens.
 
-The camera, trays and pad shift between scenes. The replacement lens's starting orientation varies. The spring settings, shutter pressure points and turning resistances are hidden in both modes.
+**The cell.** Both arms face +x. The left arm is toward +y. The right arm starts active. `use_arm left` or `use_arm right` selects one arm. The other holds its pose and jaw setting. Keep the arms clear of each other. Use physical contact throughout. Parts must stay free to move under gravity with their built-in joints. Nothing here supports suction.
 
-Conventions:
+Distances are in metres, angles in degrees and time in seconds. World z points up. The bench top is at z = 0.80. The arm bases are (0, −0.32, 0.812) on the right and (0, +0.32, 0.812) on the left. Quaternions are (w, x, y, z). `observe` reports the active arm and lists both under `arms`. The wrist cameras are `wrist` and `wrist_left`.
 
-- Units: metres, seconds, degrees. World frame: z up; the bench top is at z = 0.80; the right arm's base is at
-  (0, −0.32, 0.812) and the left arm's at (0, +0.32, 0.812), each on a riser plate. Quaternions are (w, x, y, z).
-- `observe` reports the active arm in its usual fields (joints, TCP, hand pose, jaw opening, tool, wrist force/torque)
-  and both arms under `arms` (`right`, `left`); `arm` names the active one. In the contact names, the left arm's links
-  and tools are `robot:L.<link>` and `tool:L.<tool>`. Each hand carries a wrist camera: `wrist` (right) and
-  `wrist_left`.
-- `move_hand` moves the working point (TCP) of the active arm's mounted tool: for the stock fingers the centre between
-  the pads, for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's
-  axis). The tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; at
-  `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
-  yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
-  leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`). After a guarded stop the arm springs back, by
-  about a millimetre from a hard stop, and presses less: `tcp_xyz` in the reply says where it then stands.
-- Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
-  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
-  closed on something wider than the commanded opening they push with a force that grows with the difference, up to
-  the tool's force limit; stopped by something while opening, they push outward the same way.
-- A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A design may therefore reach at
-  most 72 mm to each side of the hand's axis along its own x and 122 mm along its own y, fingers with the jaws open (a
-  wider one is refused before it is printed); a tool that reaches more than about 240 mm below the wrist flange touches
-  the box.
+`move_hand` positions the active tool's working point. At zero yaw the jaws close along world y. A positive yaw turns that axis toward −x. The tool points down at zero tilt. Positive tilt leans its tip toward +x at zero yaw. The yaw range is ±170° and the tilt limit is 75°. A guarded stop can leave the hand short of its target. The reply gives its settled working point.
+
+Each arm starts with stock fingers and has its own station. The printers share one allowance. The same design printed for both arms costs two prints. Station clearances, jaw geometry and tool frames are in `printer.md` and `api_reference.md`.
 
 ## How you control the robot
 

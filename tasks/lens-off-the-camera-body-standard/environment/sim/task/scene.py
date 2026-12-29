@@ -3,7 +3,7 @@
 Both lenses, both focusing screens, two bail tongues and two buttons are rigid
 bodies. The declared mechanisms are the original release and bayonet, two
 spring slides for the bail, the installation bayonet and a two-stage shutter
-spring. Screen handling and retention use physical contacts throughout.
+spring, and a captive spring-wire cam stud. Screen handling and retention use physical contacts throughout.
 """
 import math
 
@@ -19,8 +19,8 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 72000
-FOOTER = "Tool changes and printing are station services. The bayonets, bail guides and button springs are declared joints."
-INTRO_LINE = "Two arms share four prints. Both bayonet resistances, spring settings and shutter pressure points are hidden."
+FOOTER = "The bayonets, keeper cam, bail guides and button springs are declared joints."
+INTRO_LINE = "Two arms share four prints. The keeper track, turning resistances and switch settings are hidden."
 BT = 0.80                                     # bench top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 Q0_LEFT = list(Q0)
@@ -30,14 +30,32 @@ PIP_OFF = (0.12, -0.16, 0.10)
 PIP_FOCAL = 45.0
 PARTS = {"lens": ROOT + "/Lens", "button": ROOT + "/Button"}
 PARTS.update({n: ROOT + "/" + n for n in
-              ("old_screen", "new_screen", "bail_a", "bail_b", "replacement", "shutter")})
+              ("old_screen", "new_screen", "bail_a", "bail_b", "replacement", "shutter", "keeper")})
 SEALABLE = dict.fromkeys(PARTS, False)
 FRICTION_ANCHORS = True
 EARS = (("bail_a", -.009), ("bail_b", .009))
 SCREEN = (.034, .024, .0015)
 SCREEN_DEPTH = .008
+SCREEN_PIECES = {
+    "Face": ((0., 0., SCREEN[2]/2), SCREEN),
+    "TabFoot": ((0., -.014, .00075), (.007, .005, .0015)),
+    "Tab": ((0., -.015, .0036), (.007, .003, .0068)),
+}
+# A split optical fastener face with a relief bore. All directions are seen from above.
+KEEPER_Y = .0184
+KEEPER_FACE = .0008  # below the flange
+CREST = .00028
+MOUTH = .00150
+RAMP = .00100
+AXIAL_LIMIT = 16.0        # N, stamped spring receptacle
+POSE_MARGIN_M = .00015
+ANGLE_MARGIN_DEG = .2
+LOAD_MARGIN = 1.001       # Allow for the recorder precision at the stated load.
+STRAIN_WARNING = .55      # Fraction of each part's damage limit shown by its gauge.
+OPTICS_LIMIT = .5         # N on either screen face or on the mirror
+WIRE_LIMIT = 11.0         # degrees of elastic overtravel into the blind end
 
-DECLARED_JOINTS = [ROOT + "/Mech/" + n for n in ("Bayonet", "Button", "bail_a", "bail_b", "replacement", "shutter")]
+DECLARED_JOINTS = [ROOT + "/Mech/" + n for n in ("Bayonet", "Button", "bail_a", "bail_b", "replacement", "shutter", "keeper")]
 BAYONET_J = ROOT + "/Mech/Bayonet"
 BUTTON_J = ROOT + "/Mech/Button"
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
@@ -98,6 +116,9 @@ def make_spec(seed, variant=None):
     }
     spec["hidden"] += ["service.bail_force", "service.replacement_torque",
                        "service.first_N", "service.second_N", "service.first_travel"]
+    spec["service"].update(keeper_entry=float(rng.choice([-1, 1]) * rng.uniform(14., 55.)),
+                           keeper_hand=int(rng.choice([-1, 1])), keeper_throw=float(rng.uniform(27., 49.)))
+    spec["hidden"] += ["service.keeper_entry", "service.keeper_hand", "service.keeper_throw"]
     return spec
 
 
@@ -359,7 +380,7 @@ def extra_state(env):
     sp = env.spec; g = lens_geom(sp, env.part_state("lens")); bd = button_down(sp, env.part_state("button"))
     tnow = round(float(env.world.current_time), 4)
     if not st["free"]:
-        want = bd >= RELEASE_MM / 1000.0 - 1e-5 or g["turn"] > UNLOCK_DEG
+        want = bd >= RELEASE_MM / 1000.0 - POSE_MARGIN_M or g["turn"] >= UNLOCK_DEG - ANGLE_MARGIN_DEG
         if want != st["unlocked"]:
             st["unlocked"] = want
             dr = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(BAYONET_J), "rotX")
@@ -368,7 +389,7 @@ def extra_state(env):
             if want and not st["ever"]:
                 st["ever"] = True
                 env.event("lens_unlocked", label="the bayonet is unlocked")
-        if g["turn"] >= FREE_DEG:
+        if g["turn"] >= FREE_DEG - ANGLE_MARGIN_DEG:
             st["free"] = True
             jt = UsdPhysics.Joint(env.stage.GetPrimAtPath(BAYONET_J))
             jt.GetBreakForceAttr().Set(0.01); jt.GetBreakTorqueAttr().Set(0.0001)
@@ -377,8 +398,8 @@ def extra_state(env):
     if not st["off"] and g["lift"] > 0.020:
         st["off"] = True
         env.event("lens_off", label="the lens is off the body")
-    return {**service_state(env), "lens_turn_deg": round(g["turn"], 2), "lens_lift_mm": round(1000 * g["lift"], 2), "pad_r_mm": round(1000 * g["pad_r"], 2),
-            "pad_up_mm": round(1000 * g["pad_up"], 2), "lens_tilt_deg": round(g["tilt"], 2), "button_mm": round(1000 * bd, 3)}
+    return {**service_state(env), "lens_turn_deg": round(g["turn"], 2), "lens_lift_mm": round(1000 * g["lift"], 2), "pad_r_mm": 1000 * g["pad_r"],
+            "pad_up_mm": 1000 * g["pad_up"], "lens_tilt_deg": g["tilt"], "button_mm": 1000 * bd}
 
 
 def audit_extra(env):
@@ -410,8 +431,8 @@ def privileged_observation(env):
     ls = env.part_state("lens"); g = lens_geom(sp, ls); bs = env.part_state("button")
     objs = {"lens": {"pos": np.round(ls["pos"], 5).tolist(), "quat_wxyz": np.round(ls["quat_wxyz"], 5).tolist(), "turn_deg": round(g["turn"], 3),
                      "flange_m": [FLANGE_R, FLANGE_H], "barrel_m": [BARREL_R, BARREL_H], "mass_kg": LENS_MASS, "friction": LENS_MU,
-                     "note": "pos = the middle of its flange's underside; it turns +60 deg (counter-clockwise seen from above) to come "
-                             "off, only while the button is held down (or once turned 8 deg); how hard it turns is not reported"},
+                     "note": "pos = the middle of its flange's underside; it releases at +58 deg (counter-clockwise seen from above). "
+                             "The button unlocks it; it stays unlocked while turned at least 8 deg."},
             "button": {"pos": np.round(bs["pos"], 5).tolist(), "down_m": round(button_down(sp, bs), 5), "travel_m": BTN_TRAVEL,
                        "note": "pos = the middle of its top; it unlocks the lens when 2 mm down; its spring is not reported"}}
     fx = {"camera": {"center_xy": c["center_xy"], "body_m": list(BODY), "top_z": c["top_z"], "button_hole_m": BTN_HOLE,
@@ -454,6 +475,7 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "camera": ((0.90, 0.10, BT + 0.40), (0.48, 0.0, BT + 0.12), 30.0),
+        "strain": ((0.299, 0.051, BT + 0.20), (0.442, 0.025, BT + 0.091), 40.0),
         "pad": ((0.70, -0.45, BT + 0.30), (0.40, -0.20, BT + 0.02), 26.0),
     }
 
@@ -486,15 +508,38 @@ def add_service(A, spec, black, metal, pm):
                               ("new_screen",job["supply"], A.mat("FreshScreen",(.66,.82,.77),.55))):
         path = PARTS[name]
         S.rigid(A,path,origin,0.,.012)
-        block(path+"/Face", (0,0,SCREEN[2]/2), SCREEN, mat)
-        block(path+"/TabFoot", (0,-.014,.00075), (.007,.005,.0015), metal)
-        block(path+"/Tab", (0,-.015,.0036), (.007,.003,.0068), amber)
+        for piece, material in (("Face", mat), ("TabFoot", metal), ("Tab", amber)):
+            center, size = SCREEN_PIECES[piece]
+            block(path+"/"+piece, center, size, material)
 
     for name,dx in EARS:
         path = PARTS[name]
         S.rigid(A,path,(cx+dx,cy+.012,seat),0.,.018)
         block(path+"/Tongue", (0,-.0005,.00255), (.004,.0048,.0014), metal)
         block(path+"/Ear", (0,.0004,.0048), (.004,.0028,.004), amber)
+
+    # Two opposed channels in an annular stud head. A round probe in the pilot bore
+    # has no purchase on the cheeks. The floor of each channel takes axial thrust.
+    path = PARTS["keeper"]
+    face = top - KEEPER_FACE
+    S.rigid(A, path, (cx, cy+KEEPER_Y, face), 0., .010)
+    _ring(A, path+"/Web", 0., 0., .00166, .00440, -.0027, -.00175, pm, n=16, mat=metal)
+    for sign in (-1, 1):
+        # Split head cut along x; the flat slot walls are real contact surfaces.
+        for k in range(8):
+            a0, a1 = [math.radians(21.+138.*i/8) for i in (k, k+1)]
+            corners = [(r*math.cos(a), sign*max(.00135, r*math.sin(a)))
+                       for r,a in ((.00185,a0),(.0044,a0),(.0044,a1),(.00185,a1))]
+            points = [[x,y,z] for x,y in corners for z in (-.0018,0.)]
+            hull=A.hull(path+f"/Cheek{int(sign>0)}_{k}",points, metal if sign>0 else amber)
+            A.make_collider(hull,pm,.00012)
+    for i,(key,col) in enumerate((("Cup",(.90,.32,.02)),("Wire",(.99,.60,.02)),
+                                  ("Optics",(.04,.55,1.)),("Plunger",(.75,.10,.95)))):
+        x,y = cx-.038, cy+.013+i*.008
+        A.box(ROOT+"/"+key+"Gauge",(x,y,top+.00025),(.007,.004,.0005),black,.0001)
+        mark=A.box(ROOT+"/"+key+"Warning",(x,y,top+.0006),(.006,.003,.0005),
+                   A.mat(key+"Strain",col,.4,emissive=col),.0001)
+        UsdGeom.Imageable(mark).MakeInvisible()
 
     for key in ("case","supply","stand"):
         x,y,z = job[key]
@@ -561,6 +606,19 @@ def service_joints(stage, spec, qx):
     for name,dx in EARS:
         service_joint(stage,name,(cx+dx,cy+.012,top-SCREEN_DEPTH),"transY",
                       (0.,.0065),job["bail_force"]/(2*.0045),4.)
+    keeper=service_joint(stage,"keeper",(cx,cy+KEEPER_Y,top-KEEPER_FACE),"transZ",
+                         (-CREST,0.),1100.,3.)
+    prim=keeper.GetPrim()
+    az=UsdPhysics.LimitAPI(prim,"rotZ")
+    az.GetLowAttr().Set(-175.)
+    az.GetHighAttr().Set(175.)
+    drive=UsdPhysics.DriveAPI.Apply(prim,"rotZ")
+    drive.CreateTypeAttr("force")
+    drive.CreateStiffnessAttr(0.)
+    drive.CreateDampingAttr(.10)
+    drive.CreateMaxForceAttr(.0016)
+    drive.CreateTargetPositionAttr(0.)
+    drive.CreateTargetVelocityAttr(0.)
     service_joint(stage,"shutter",job["shutter"],"transZ",(-.0024,0.),
                   job["first_N"]/job["first_travel"],8.)
     UsdPhysics.FilteredPairsAPI.Apply(stage.GetPrimAtPath(PARTS["shutter"])).CreateFilteredPairsRel().SetTargets([Sdf.Path(ROOT+"/Camera")])
@@ -569,8 +627,14 @@ def service_joints(stage, spec, qx):
 
 
 def on_contact_wants(a,b):
-    return bool({a,b} & {"old_screen","new_screen","replacement","mirror","button","shutter"}) and any(
+    return bool({a,b} & {"lens","old_screen","new_screen","replacement","mirror","button","shutter","keeper"}) and any(
         n.startswith(("tool:","robot:")) for n in (a,b))
+
+
+def box_distance(point, piece):
+    center, size = SCREEN_PIECES[piece]
+    outside = np.maximum(np.abs(point-center) - .5*np.asarray(size), 0.)
+    return float(np.linalg.norm(outside))
 
 
 def on_contact(env,a,b,points,friction=()):
@@ -610,10 +674,15 @@ def on_contact(env,a,b,points,friction=()):
     for point, impulse in points:
         point = np.asarray(point)
         impulse = np.asarray(impulse)
-        if screen and (inv @ (point - pos))[1] < -.012:
-            if np.any(impulse):
-                env._tab_contacts[name].add(left)
-            continue
+        if screen:
+            # A reported point can lie on the jaw across the contact offset.
+            # Compare it to all three screen colliders, including the raised tab.
+            local = inv @ (point - pos)
+            metal_distance = min(box_distance(local, "Tab"), box_distance(local, "TabFoot"))
+            if metal_distance <= box_distance(local, "Face") + POSE_MARGIN_M:
+                if np.any(impulse):
+                    env._tab_contacts[name].add(left)
+                continue
         jaw = int((point - hp) @ jaw_axis >= 0) if fingers else 0
         key = (name, other, jaw)
         env._surface_impulses[key] = env._surface_impulses.get(key, 0.) + impulse
@@ -622,9 +691,120 @@ def on_contact(env,a,b,points,friction=()):
 def pose_fits(state, target, radius, height, tilt, yaw=None):
     pos=np.array(state["pos"])
     R=_R(state["quat_wxyz"])
-    return bool(np.linalg.norm(pos[:2]-target[:2])<=radius and abs(pos[2]-target[2])<=height
-                and R[2,2]>math.cos(math.radians(tilt))
-                and (yaw is None or abs(math.degrees(math.atan2(R[1,0],R[0,0]))) <= yaw))
+    return bool(np.linalg.norm(pos[:2]-target[:2])<=radius+POSE_MARGIN_M and abs(pos[2]-target[2])<=height+POSE_MARGIN_M
+                and R[2,2]>=math.cos(math.radians(tilt+ANGLE_MARGIN_DEG))
+                and (yaw is None or abs(math.degrees(math.atan2(R[1,0],R[0,0]))) <= yaw+ANGLE_MARGIN_DEG))
+
+
+def overload(env, kind, value, limit, unit, label):
+    """Report the first damaging window with its physical time and measured load."""
+    if not hasattr(env, "_damage_history"):
+        env._damage_history = {}
+        env._damage_reported = set()
+    window = env._damage_history.setdefault(kind, [])
+    window.append(value)
+    del window[:-3]
+    if len(window) < 3:
+        return False
+    load = sorted(window)[1]
+    if load <= limit * LOAD_MARGIN:
+        return False
+    if kind not in env._damage_reported:
+        env._damage_reported.add(kind)
+        env.event(kind, label=label, value=round(load, 5), unit=unit, limit=limit,
+                  arm=env.arm, tool=env.tool)
+    return True
+
+
+def show_strain(env, gauge, on):
+    # Only the coloured lens changes visibility. The gauge has no collider.
+    if not hasattr(env, "_strain_lit"):
+        env._strain_lit = {}
+    if on != env._strain_lit.get(gauge, False):
+        mark = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/" + gauge + "Warning"))
+        mark.MakeVisible() if on else mark.MakeInvisible()
+        env._strain_lit[gauge] = on
+
+
+def keeper_state(env, flat, closed, axial):
+    """D6 follower on a spring-wire cam. Only contact can press or rotate the stud."""
+    job=env.spec["service"]
+    state=env.part_state("keeper")
+    depth=env.spec["camera"]["top_z"]-KEEPER_FACE-state["pos"][2]
+    R=_R(state["quat_wxyz"])
+    angle=math.degrees(math.atan2(R[1,0],R[0,0]))
+    if not hasattr(env,"_keeper"):
+        env._keeper=dict(mode="free",entry=0.,low=-CREST,high=0.,flex=0.,
+                         dished=False, bent=False)
+    k=env._keeper
+    prim=env.stage.GetPrimAtPath(ROOT+"/Mech/keeper")
+    rot=UsdPhysics.DriveAPI(prim,"rotZ")
+    low,high=-CREST,0.
+    flex=0.
+    if k["mode"]=="free" and flat and closed and abs(angle-job["keeper_entry"])<=4.8:
+        low=-MOUTH
+        if depth>.00073 and axial>.15:
+            k.update(mode="track",entry=angle)
+            env.event("keeper_entry",label="Stud drops into the spring-wire track")
+    if k["mode"]=="track":
+        travel=job["keeper_hand"]*(angle-k["entry"])
+        flex=max(0.,-travel)
+        # The turned-up blind end lifts the head. The working cam slopes away.
+        stroke=MOUTH+RAMP*min(1.,max(0.,travel/job["keeper_throw"]))-min(.00058,flex*.00013)
+        low=-stroke
+        if bool(flex>.3)!=bool(k["flex"]>.3):
+            rot.GetTargetPositionAttr().Set(k["entry"])
+            rot.GetStiffnessAttr().Set(.005 if flex>.3 else 0.)
+            rot.GetMaxForceAttr().Set(.09 if flex>.3 else .0016)
+        if depth<.00050 or not (flat and closed):
+            k["mode"]="free"
+            rot.GetStiffnessAttr().Set(0.)
+            rot.GetMaxForceAttr().Set(.0016)
+        elif travel>=job["keeper_throw"] and depth>=.00187:
+            k.update(mode="latched",snap=angle,detent_down=False)
+            # The keeper backs both tongue slides once the cross-wire is behind the cam.
+            for name,_ in EARS:
+                guide=UsdPhysics.LimitAPI(env.stage.GetPrimAtPath(ROOT+"/Mech/"+name),"transY")
+                guide.GetHighAttr().Set(.00095)
+            rot.GetStiffnessAttr().Set(0.)
+            angle_limit=UsdPhysics.LimitAPI(prim,"rotZ")
+            angle_limit.GetLowAttr().Set(angle-1.2)
+            angle_limit.GetHighAttr().Set(angle+1.2)
+            env.event("keeper_snap",label="Spring wire snaps behind the cam")
+    if k["mode"]=="latched":
+        low,high=-.00265,-.00204
+        # Under thrust the cross-wire clears the shallow notch, permitting a
+        # reverse turn. Unloading without making the turn leaves the frame secured.
+        down=depth>.00234
+        if down!=k["detent_down"]:
+            k["detent_down"]=down
+            az=UsdPhysics.LimitAPI(prim,"rotZ")
+            back=-job["keeper_hand"]*6. if down else 0.
+            az.GetLowAttr().Set(k["snap"]-1.2+min(0.,back))
+            az.GetHighAttr().Set(k["snap"]+1.2+max(0.,back))
+        if down and job["keeper_hand"]*(angle-k["snap"]) < -4.:
+            k["mode"]="track"
+            az=UsdPhysics.LimitAPI(prim,"rotZ")
+            az.GetLowAttr().Set(-175.)
+            az.GetHighAttr().Set(175.)
+            for name,_ in EARS:
+                guide=UsdPhysics.LimitAPI(env.stage.GetPrimAtPath(ROOT+"/Mech/"+name),"transY")
+                guide.GetHighAttr().Set(.0065)
+            env.event("keeper_released",label="Cam reverses out of the detent and frees both slides")
+    if (low,high)!=(k["low"],k["high"]):
+        slide=UsdPhysics.LimitAPI(prim,"transZ")
+        slide.GetLowAttr().Set(low)
+        slide.GetHighAttr().Set(high)
+        k.update(low=low,high=high)
+    k["flex"]=flex
+    for key,value,limit,flag,damage in (("Cup",axial,AXIAL_LIMIT,"cup","dished"),
+                                       ("Wire",flex,WIRE_LIMIT,"wire","bent")):
+        label = "Spring receptacle dished" if flag == "cup" else "Spring wire took a permanent set"
+        if overload(env, "keeper_"+damage, value, limit, "N" if flag=="cup" else "deg", label):
+            k[damage] = True
+        show_strain(env, key, value >= STRAIN_WARNING * limit or k[damage])
+    return {"keeper_latched":k["mode"]=="latched","keeper_depth_mm":round(depth*1000,4),
+            "keeper_axial_N":axial,"keeper_flex_deg":flex,"keeper_dished":k["dished"],"keeper_bent":k["bent"]}
 
 
 def service_state(env):
@@ -634,8 +814,8 @@ def service_state(env):
     top=spec["camera"]["top_z"]
     seat=(cx,cy,top-SCREEN_DEPTH)
     gap=[env.part_state(n)["pos"][1]-cy-.012 for n,dx in EARS]
-    opened=min(gap)>=.0038
-    closed=max(gap)<=.001
+    opened=min(gap)>=.004-.0002
+    closed=max(gap)<=.001+POSE_MARGIN_M
     old=env.part_state("old_screen")
     new=env.part_state("new_screen")
     flat=pose_fits(new,seat,.0025,.001,4.,4.)
@@ -644,7 +824,7 @@ def service_state(env):
     if closed and getattr(env, "_bail_was_open", False):
         env._bail_was_open = False
         if flat:
-            env.event("bail_click", label="Both keepers return over the new screen")
+            env.event("bail_click", label="Both tongues return over the new screen; the keeper is still to be checked")
     cased=pose_fits(old,job["case"],.006,.002,10.)
     def touching(name):
         return {(":L." in k) for k, pair in env.contact_tick.items() if name in k.split("|") and
@@ -654,23 +834,45 @@ def service_state(env):
     def shared(name):
         return opened and any(a != b for a in bail_arms for b in tab_contacts.get(name, ()))
     # Capture the crossing, not a touch after a loose screen has already left the mount.
-    heights=[s["pos"][2]-seat[2] for s in (old,new)]
-    prev=getattr(env,"_screen_z",heights)
-    crossing_ok=[]
-    for index,name in enumerate(("old_screen","new_screen")):
-        crossing=(prev[0]<.004<=heights[0]) if index==0 else (prev[1]>.004>=heights[1])
-        crossing_ok.append(bool(crossing and shared(name) and
-                                np.linalg.norm(np.array((old,new)[index]["pos"][:2])-[cx,cy])<=.004))
+    positions = [np.asarray(screen["pos"]) for screen in (old, new)]
+    previous = getattr(env, "_screen_positions", positions)
+    lip = seat[2] + .004
+    crossing_ok = []
+    for index, name in enumerate(("old_screen", "new_screen")):
+        last, current = previous[index], positions[index]
+        crossing = last[2] < lip <= current[2] if index == 0 else current[2] <= lip < last[2]
+        ok = False
+        if crossing and shared(name):
+            fraction = (lip - last[2]) / (current[2] - last[2])
+            xy = last[:2] + fraction * (current[:2] - last[:2])
+            ok = np.linalg.norm(xy - [cx, cy]) <= .004 + POSE_MARGIN_M
+        crossing_ok.append(bool(ok))
     env._tab_contacts = {"old_screen": set(), "new_screen": set()}
-    env._screen_z=heights
+    env._screen_positions = positions
     replacement=env.part_state("replacement")
     twist=abs(getattr(env,"_twist_imp",0.))*30
     env._twist_imp=0.
-    rows={name:0. for name in ("mirror","old_screen","new_screen","shutter","button")}
+    axial = 0.
+    rows={name:0. for name in ("lens","mirror","old_screen","new_screen","shutter","button","keeper")}
     for (name,*_),imp in getattr(env,"_surface_impulses",{}).items():
         rows[name]+=float(np.linalg.norm(imp))*30
+        if name == "keeper":
+            axial += abs(float(imp[2])) * 30
     env._surface_impulses={}
-    if (not getattr(env,"_engaged",False) and flat and closed and
+    keeper = keeper_state(env, flat, closed, axial)
+    contact = (getattr(env, "_keeper_contact", []) + [rows["keeper"]])[-3:]
+    env._keeper_contact = contact
+    keeper["keeper_clear"] = len(contact) == 3 and sorted(contact)[1] <= .5 * LOAD_MARGIN
+    for name in ("old_screen", "new_screen", "mirror", "button"):
+        limit = BTN_MAX_N if name == "button" else OPTICS_LIMIT
+        overload(env, name+"_overload", rows[name], limit, "N", name.replace("_", " ")+" overloaded")
+    optics = ("old_screen", "new_screen", "mirror")
+    show_strain(env, "Optics", any(rows[n] >= STRAIN_WARNING * OPTICS_LIMIT or
+                                   n+"_overload" in env._damage_reported for n in optics))
+    show_strain(env, "Plunger", rows["button"] >= STRAIN_WARNING * BTN_MAX_N or
+                "button_overload" in env._damage_reported)
+    overload(env, "bayonet_sheared", twist, 3., "N·m", "Installation bayonet sheared")
+    if (not getattr(env,"_engaged",False) and flat and closed and keeper["keeper_latched"] and
             pose_fits(replacement,(cx,cy,top),.002,.0015,3.,4.)):
         j=UsdPhysics.Joint(env.stage.GetPrimAtPath(ROOT+"/Mech/replacement"))
         j.GetJointEnabledAttr().Set(True)
@@ -680,7 +882,7 @@ def service_state(env):
         UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(BUTTON_J),"transZ").GetTargetPositionAttr().Set(-.0025)
     R=_R(replacement["quat_wxyz"])
     turn=math.degrees(math.atan2(R[1,0],R[0,0]))
-    if getattr(env,"_engaged",False) and not getattr(env,"_locked",False) and turn<=-59.:
+    if getattr(env,"_engaged",False) and not getattr(env,"_locked",False) and turn<=-59.+ANGLE_MARGIN_DEG:
         env._locked=True
         limit=UsdPhysics.LimitAPI(env.stage.GetPrimAtPath(ROOT+"/Mech/replacement"),"rotX")
         limit.GetHighAttr().Set(-59.)
@@ -695,7 +897,8 @@ def service_state(env):
         drive=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(ROOT+"/Mech/shutter"),"transZ")
         drive.GetStiffnessAttr().Set(stiffness)
         drive.GetTargetPositionAttr().Set(-job["first_travel"]+job["first_N"]/stiffness if knee else 0.)
-    first=bool(knee and job["first_N"]<=force<=job["first_N"]+.9)
+    first=bool(depth >= job["first_travel"] - .00002 and
+               job["first_N"] - .02 <= force <= job["first_N"] + .9 + .02)
     if first!=getattr(env,"_focus_band",False):
         lamp=UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/FocusOn"))
         lamp.MakeVisible() if first else lamp.MakeInvisible()
@@ -704,20 +907,18 @@ def service_state(env):
     if getattr(env,"_locked",False) and first:
         if getattr(env,"_hold_start",None) is None:
             env._hold_start=now
-        if now-env._hold_start>=1.:
+        if now-env._hold_start>=1.-1e-5:
             env._armed=True
     else:
         env._hold_start=None
-    history=(getattr(env,"_shutter_history",[])+[force])[-3:]
-    env._shutter_history=history
-    if len(history)==3 and np.median(history)>=job["second_N"]:
+    if overload(env, "shutter_overload", force, job["second_N"], "N", "Shutter switch damaged"):
         env._armed=False
         env._full_press=True
-    if getattr(env,"_armed",False) and force<.2 and depth<.0002 and not getattr(env,"_lamp",False):
+    if getattr(env,"_armed",False) and force<=.2+.02 and depth<=.0002+.00002 and not getattr(env,"_lamp",False):
         env._lamp=True
         UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/ReadyOn")).MakeVisible()
         env.event("test_passed",label="Shutter released, green test lamp on")
-    return {"ears_mm":[round(float(x)*1000,3) for x in gap],"bail_open":bool(opened),
+    return {**keeper, "ears_mm":[round(float(x)*1000,3) for x in gap],"bail_open":bool(opened),
             "bail_closed":bool(closed),"old_exit":crossing_ok[0], "new_entry":crossing_ok[1],"old_cased":cased,"new_flat":flat,
             "engaged":getattr(env,"_engaged",False),"locked":getattr(env,"_locked",False),
             "test_lamp":getattr(env,"_lamp",False),"full_press":getattr(env,"_full_press",False),

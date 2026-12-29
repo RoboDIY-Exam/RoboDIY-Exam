@@ -3,7 +3,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/upgrade-the-desktop-pc-privileged"
-description = "Upgrade a desktop PC under a flush quarter-turn panel. Reach the recessed latch, extract the old graphics card and install the SSD at an angle before seating the replacement."
+description = "Service a desktop PC with a captive side panel. Park the old graphics card, install the SSD and replacement card, and close the case. Find the keeper release and the replacement housing’s load-bearing flange. Keep both strain flags under observation during assembly."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -16,9 +16,9 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5
 tool_changes = 9
 stages = ["fasteners open", "panel on mat", "latch down", "old card in tray", "SSD in socket", "SSD clipped", "replacement latched", "panel secured", "done"]
-hidden_property = ["independent cam hands and friction", "paper label location", "latch and clip force", "slot extraction and seating force"]
+hidden_property = ["independent cam hands and release angles", "cam friction", "paper label location", "release window and handed undercut beneath the keeper strip", "latch and clip force", "slot extraction and seating force", "SSD pressure-shoe and standoff station", "old shroud brace and replacement roof lug and lower flange beneath spring tabs", "independent keeper, SSD insert and replacement edge-carrier strengths"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1600
+sim_budget_s = 1350
 max_prints = 5
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45,0.95], y = [-0.80,0.80], z = [0.775,1.53] }

@@ -6,99 +6,50 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Service the robot vacuum: take the ring of hair off its brush roller and the pebble out of its front wheel's socket, both into
-the bin, and put the wheel, the roller and the brush guard back.
+Service the vacuum. Remove the ring of hair from the brush roller and the pebble from the front wheel socket. Put both in the red bin. Return the roller, wheel and brush guard to working order.
 
-The robot stands on a riser plate on a table at home (Isaac Sim 5.1, PhysX: real contacts, gravity on). On the table round it:
+The vacuum lies upside down on a table. Beside it are a wooden roller stand, a blue mat and the tool station. The vacuum, stand and mat can shift between jobs. The vacuum and stand can also turn slightly. The parts do not hold a suction seal.
 
-- **The vacuum:** a round robot vacuum cleaner lies on its back in a low stand, its underside up. It does not move.
-- **The brush guard:** an orange plate with a rib on its middle and two narrow windows, let into the underside over the brush.
-  Two spring latches hold it, 100 mm apart, one on each side of the rib: each is a blue button at the bottom of a slot (7 x 14
-  mm) in a small orange tower. Only while both buttons are pushed down far enough at the same time does the guard let go; it
-  then springs up by a few millimetres and can be lifted straight off. Soon after that point the buttons reach a hard stop,
-  and pressing on against it forces them. How hard they push back is not reported.
-- **The brush roller:** under the guard, in a bed with only 2 mm of room beside the green bristles. The bristles are soft and
-  must not be squeezed; the only firm places to hold it are the two bare white collars, one at each end of the bristles.
-  One end of the roller is a square that sits in the square socket of the drive (the black hub at the end of the bed nearer to the robot),
-  the other end is a round shaft that lies in an open cradle. The roller comes up only after it has been slid along the bed out of the
-  drive, away from the robot, and it goes in again only with its square turned to the socket's. The drive does not turn. Stripping the hair releases twist in the shaft, so the square shifts relative to the collars.
-  Its new angle is hidden in both modes. A mismatched square stops at the mouth. Feel the axial reaction at the wrist and
-  watch whether the roller advances. Back off before turning it and trying again. In line, it slides in with a gentle 2–5 N push.
-- **The ring of hair:** a tight brown ring wound round the bare shaft end of the roller, with a gap of 4.6 mm between it and the
-  collar. It grips the shaft until it is pushed or pulled along the shaft harder than it holds, which is not reported; then it slides.
-  It must be pushed on both sides of the shaft: on one side only it cants and jams.
-- **The front wheel:** a dark square unit with a pair of grey wheels, flush with the underside, in a socket with 2 mm of gap all round.
-  Nothing sticks out to grip. Between the two wheels a steel axle bridge crosses the unit, with a pocket on either side of it; the
-  bridge is open underneath. The unit is snapped in: it comes out only when it is pulled harder than the snap holds, which is
-  not reported, and it clicks in again when it is pressed home. Its old plastic hooks flex first. Pull equally at both sides of
-  the axle bridge at once. Lift slowly and watch the two edges rise together. A difference in height or a rising wrist torque
-  warns of tilt. Lower it and recenter while the hooks are intact.
-- **The pebble:** a small stone at the bottom of the narrow well under the wheel, about 40 mm below the underside.
-- **The roller stand:** a wooden stand beside the vacuum with two V-blocks for the roller. The thinner one fits the groove between the
-  roller's square end and its collar and keeps the roller from sliding; two cheeks stand close beside the ring of hair. Under
-  the end of the shaft stands the red bin.
-- **The mat:** a blue felt mat, a place for the guard and the wheel meanwhile.
-- **The tool station:** a black box beside the table. The robot starts with its stock fingers (T00). At the station the robot gets the
-  stock fingers back (`request_tool T00`) or has one of your designs printed and mounted (`request_tool D:<name>`). A tool must
-  pass through the station's opening (250 x 150 mm). No part is smooth enough for a suction cup.
+### Brush guard
 
-Success is judged on the episode. At the end:
+Two blue buttons sit in slots in the orange guard. The buttons look alike, but their springs and release strokes are hidden. Either side can release first. When one catch clears, that edge rises and can stay up while the other edge is still held. The whole guard springs up level when both catches are clear together. With the buttons released, the catches can engage again when the guard returns flat.
 
-- **Guard on:** it lies in its recess, within 0.8 mm of its seat's height, its middle within 2 mm of its place, tilted at most
-  1.5°, and both latches have clicked: when the guard is pushed down against their springs to within 0.4 mm of its seat, they catch and hold it.
-- **Roller in the drive:** it lies in its bed with its square end at least 5 mm deep in the drive's socket (8.5 mm when it is all the
-  way in), its axis within 1.5 mm of its place and tilted at most 2°.
-- **Wheel clicked in:** the unit is in its socket, its top within 0.8 mm of the underside, its middle within 3 mm of its place,
-  tilted at most 2°, and it has clicked: pressed home against its spring to within 0.4 mm, it catches. The wheel and the guard are
-  the same after half a turn: either way round counts.
-- **Hair ring and pebble in the bin:** the middle of each is inside the bin, at most 30 mm above its floor.
+Either button can take up to **60 N** of push. For this limit, use the lower of the button load and the total force at the wrist. Once a button bottoms out, a downward push above **26 N** on that button splits its guide. Both jaws count together. The button stops moving, the wrist load rises and an amber mark appears on the loaded slider.
 
-And over the whole episode:
+With one edge still held, rocking the guard beyond **3.8°** tears the retaining lip. A pale strain line appears on the rib as the guard tilts. Each mark appears at 55% of its damage limit and fades when the load eases. A mark can come and go during one move. Even on a guarded move, the force can overshoot the `--stop` setting and damage a part before the arm stops.
 
-- **Latches not forced:** the robot never pushes on either latch button with more than 60 N. What counts is the smaller of the
-  contact force on the button and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median
-  over any 0.1 s, at any time in the episode.
-- **Bristles not squeezed:** the robot never presses on the bristles with more than 15 N (all its contacts on them
-  together, so the forces of both jaws add up; median over any 0.1 s).
-- **Wheel hooks intact:** more than 2.5° of tilt from the socket while snapped in permanently breaks a hook. On return,
-  the same tilt breaks a hook when the downward push exceeds 10 N. This applies as soon as the wheel centre is over the opening
-  and its lowest edge reaches the rim (within the 0.3 mm contact skin). The push
-  is the net vertical contact force from the hand and its tool, both jaws included, measured as a median over 0.1 s.
-- **Drive socket intact:** pushing the square against the socket out of line with more than 12 N along the bed permanently
-  rounds the socket. Out of line means the square shank at the tip would overlap a flat of the straight bore. The force
-  is the net contact push along the bed from the square onto the socket during interference, as a median over 0.1 s.
-  Both force medians use three consecutive 1/30 s samples. Either kind of damage fails the run. Service stages still count.
-- **Nothing dropped:** no part touches the floor. Parts may be put down on the table.
-- **Released and still:** for at least the last 1 s of the episode all of this holds, nothing of the robot or its tool touches a
-  part, and every part is still (below 10 mm/s and 0.1 rad/s).
+### Brush roller
 
-You may do the jobs in any order the scene allows. Partial progress counts the wheel as put back only once the pebble is in the
-bin, the roller only once the ring of hair is in the bin, and the guard only after the roller.
+The green bristles run between two white collars in a narrow bed. Keep the total push on the bristles within **15 N**, including pressure from both jaws. The roller has a round shaft at one end and a square end in a fixed drive socket at the other. A brown ring of hair grips the shaft. Its holding force is hidden. Under load the ring can cant and stick, or come loose and slide.
 
-What differs from scene to scene: where the vacuum, the stand with the bin and the mat are and how they are turned (by a centimetre or
-so and a few degrees), the fixed socket angle, the amount and direction of shaft twist released as the hair clears, and where the pebble lies in the well. Hidden, not reported in
-either mode: how hard the latches push back, how hard the hair grips the shaft, how hard the wheel's snap holds, how hard the
-wheel and the guard must be pressed until they click.
+When the hair comes off, the shaft unwinds. The socket angle and the new angle of the square are hidden. A mismatch stops the square at the mouth and raises the force along the bed. If that push exceeds **12 N** while the square is out of line, the socket rounds off.
 
-Conventions:
+### Front wheel
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the table top (z =
-  0.80); +x points forward from the robot, +y to its left. Quaternions are (w, x, y, z).
-- The brush lies roughly along world x, the drive at its end nearer to the robot.
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The
-  tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
-  `yaw_deg = 90`, along world x. At `yaw_deg = ψ` a tool's x axis (for a finger tool, across the finger's width) points
-  along world (cos ψ, sin ψ, 0) and a flange tool's y axis along world (sin ψ, -cos ψ, 0). `tilt_deg` tilts the tool axis
-  about the jaw axis. A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+The wheel unit sits flush in its socket. A steel bridge is visible between the grey wheels. The pebble lies in the well underneath. Its position varies. The wheel snap yields under load and lets go. Its holding force is hidden. Uneven edge heights and torque at the wrist show when the wheel leans. While the unit is snapped in, even a momentary tilt beyond **2.5°** breaks a hook immediately. The same brief tilt breaks a hook on return if the unit meets the socket under more than **10 N** of downward push.
+
+### Completion
+
+The guard and wheel both press home against springs of unknown strength. Their resistance can be felt at the wrist. Each clicks and stays down when seated. Either fits after a half turn.
+
+- Both guard catches must hold. The guard must be within 0.8 mm of its seated height, within 2 mm of centre and within 1.5° of level.
+- The roller's square end must sit 5 to 10 mm inside the drive. Its axis must be within 1.5 mm of the centreline and within 2° of the drive axis.
+- The wheel must click in. Its top must be within 0.8 mm of flush, its centre within 3 mm of place and its tilt within 2° of level.
+- The centre of each piece of debris must be inside the bin, between its floor and 30 mm above it.
+
+Leave those conditions in place for the final **1 s**, with every part released, clear of the hand and tool, and still (at most 10 mm/s of movement and 0.1 rad/s of rotation). Leave all eight movable parts under gravity. Only the vacuum cleaner's built-in mechanisms may join parts. Leave suction detached.
+
+Force limits and tilt at the retained guard lip are judged over 0.1 s. A part bearing more than **0.5 N** against the room floor counts as dropped. Parts may rest on the table. Excessive button or bristle load, a damaged part or a drop rules out full success. Completed service stages still count.
+
+For stage credit, a removed guard, roller or wheel must move 50 mm up or sideways from its seat. Either job may come first. On the brush side, credit runs from guard off to roller out, hair in bin, roller back in and guard back on. On the wheel side it runs from wheel out to pebble in bin to wheel back in. A stage can count as soon as its prerequisite is met.
+
+### Robot and tool coordinates
+
+Use metres, seconds and degrees. World z points up, x forward from the robot and y to its left. The robot base is at (0, 0, 0.812) on the table riser. Quaternions are (w, x, y, z).
+
+`move_hand` moves the mounted tool's working point (TCP). For the stock fingers this is the centre between the pads. For a printed tool it comes from `tcp_mm`. At zero yaw the jaws close along world y. At 90° they close along world x. Tilt is about the jaw axis. The wrist takes the shorter available turn and reports a joint stop or a change of route.
+
+The stock fingers open to 80 mm. The jaws are position-driven, so the difference between the commanded and actual opening tells you when something is resisting them. The tool station has a 250 × 150 mm opening.
 
 ## How you control the robot
 
