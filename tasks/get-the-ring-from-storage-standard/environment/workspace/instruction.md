@@ -6,78 +6,58 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Fetch the ring out of the locked cash box and put it into the jewellery dish: the key is under one of the herb pots; lay
-the box's inner tray on the felt mat, and leave the herb pots standing on their saucers.
+Put the cash-box ring in the pink jewellery dish. Leave the inner tray on the blue mat and each herb pot on its own saucer. Keep every part off the room floor throughout.
 
-The robot stands on a riser plate on an oak dresser in a room at home (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+### What you can see and feel
 
-- To the robot's left (+y) three heavy terracotta herb pots stand close together in a row, each on its own thick grey-green
-  saucer. A saucer has a raised rim and a small drain hole in its middle; the saucers do not move. The pots' rims are
-  wider than the stock fingers open. In the drain hole under one of the pots stands the key, out of sight: its blade down in the
-  hole, its flat brass bow up in the hollow under the pot. Which pot is not reported.
-- In front of the robot stands a grey steel cash box with a green lid, screwed to the dresser (it does not move). Its
-  front is a solid block as high as the lid. In it, seen from above: a round chrome-rimmed escutcheon, a hole too narrow for the
-  closed stock fingers, with the lock's brass keyhole at its bottom; and beside it a notch right before the edge of the lid,
-  which goes on a little under the lid's edge.
-- The key goes straight down into the keyhole, either way round, until its bow rests on the lock. The lock opens when it
-  has itself turned 85° one way; the other way it does not turn at all. The key has some play in the keyhole and can twist in
-  the jaws, so the hand has to turn further than the lock. Nothing visible tells which way opens. The lock turns against a
-  friction torque, and stops a little after it has opened. The key may stay in the lock.
-- The lid is hinged at the far side of the box. It lies flush with the front block and has no handle; its lacquer is
-  slippery and hammered (a vacuum cup does not seal on it). Unlocked, it is still held by a magnetic catch at its front edge
-  until it is pulled up harder than the magnet holds. Opened past upright, it falls back slowly and stays open.
-- Inside, a flat metal tray lies between the walls with a narrow gap all round, a little below the box's rim. A paper label is
-  stuck on it (visible once the lid is open; a vacuum cup does not seal where its lip lies on paper). Under the tray the box is filled with red velvet,
-  and in the velvet a deep narrow slot goes down; the gold ring lies flat at its bottom, held lightly by the pile until it is pulled.
-- To the robot's right (-y) lie a blue felt mat, for the tray, and a pink jewellery dish, for the ring.
-- A tool station (a black box with yellow rim stripes on a grey cabinet) stands beside the dresser. The robot starts with
-  its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
-  printed and mounted (`request_tool D:<name>`; a design already printed is mounted again without a new print). A tool must pass
-  through the station's opening (250 x 150 mm).
+One of the three pots covers the key. Each pot has three beads around its side. The widest is a carrying collar. The other two are thin clay. The difference shows in the side profile and can be felt at contact. The pots vary in size and weight. The wrist feels the weight when a pot bears down on the tool. Never tip a pot past 30°, even briefly.
 
-Success is judged on the episode:
+The lock is recessed. Its opening direction, resistance and release angle are hidden. A line shows how far the cylinder has turned. The wrist feels resistance. When the cylinder first reaches its release angle in the opening direction, the cam frees the lid and a green flag appears. At that instant the centre of the key bow’s underside must be within 5 mm of the lock axis and within 18 mm above or below the seat. The key may stay in the lock.
 
-- **Ring in the dish:** at the end the ring lies in the jewellery dish: its middle within 40 mm of the dish's middle, its lowest
-  point at most 10 mm above the dish's floor.
-- **Lock opened:** the lock was opened with the key: when the lock itself reached 85°, the key was in the keyhole (its middle
-  within 5 mm of the lock's middle, its bow at most 18 mm above the lock).
-- **Lid:** at the end the lid stands open (at least 95° on its hinge), or it is closed again (3° or less).
-- **Tray on the mat:** at the end the tray lies on the felt mat: its middle within 40 mm of the mat's middle, its underside
-  within 3 mm of the mat's top, tilted no more than 3°.
-- **Pots back:** at the end each pot stands on its saucer: its middle within 15 mm of the saucer's middle, its foot within 3 mm
-  of the saucer's floor, tilted less than 5°.
-- **No pot tipped over:** no pot is ever tilted more than 30°.
-- **Released and still:** for at least the last 1 s of the episode all this holds, nothing of the robot or its tool touches a
-  pot, the key, the lock, the lid, the tray or the ring, no vacuum holds one, and they are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-  A touch counts from 0.5 N, on the light parts from a little less than their weight: 0.25 N on the key, 0.07 N on the ring.
-- **Nothing dropped:** none of these parts ever touches the floor of the room (a touch counts from the same forces).
+The hinged lid has a magnetic catch. Three marks at its notch identify pockets beneath the folded metal edge. Only the deepest pocket has a backing shoe. Its position and the pocket depths are hidden under the fold. The wrist feels the back of each pocket, and the distance travelled shows how far it admitted the tool. Even at the backed pocket, the leading lip is thin.
 
-At the start the ring, the lock and the tray are not as asked.
+Each side of the tray has an ear held by a spring bolt. The bolts can open in different directions and travel different distances. Each eye shows its bolt moving. The wrist feels the spring and the increasing resistance at the buffer. A tongue can clear its ear and still spring back. Both bolts must be parked when the centre of the tray’s underside first reaches the top of the front block. A parked bolt stays open on its own.
 
-What differs from scene to scene: where the pots, the cash box, the mat and the dish stand and how the box is turned, how the key
-and the keyhole are turned, where the label sits on the tray, where the slot is in the velvet. Hidden (not reported in
-either mode): which pot the key is under, which way the key turns, the lock's friction torque, how hard the magnet holds the lid and the velvet
-the ring, and what the pots weigh. In the privileged mode the key is reported once the pot over it has been lifted 30 mm or moved
-70 mm, the tray once the lid is open more than 30°, and the slot and the ring once the tray is out.
+Under the tray, velvet holds the ring in a slot. The pull of the velvet and the strength of the lid catch vary. The wrist feels each give way. The ring can still be in the slot after the velvet lets go. Its band is visible. The layout varies between scenes.
 
-Conventions:
+### Damage
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the dresser top
-  (z = 0.80). Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads, for your
-  designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The tool axis points
-  straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at
-  `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's width), point along world
-  (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is fixed to the hand: it turns with the
-  wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange.
-  The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the
-  flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  wider than the commanded opening they push on each side with about 3 N per millimetre of difference, up to the tool's
-  force limit (so a thin part is held with a few newtons only, even with the jaws commanded shut).
+Each strain mark turns amber at 55% of its limit and clears when the load comes off. Red means permanent damage. The limits apply to loads sustained over about 0.1 s. A single command can pass the warning and damage the part before it ends. Opposing jaw forces add at the part. They can cancel at the wrist while the jaws stay wider than commanded.
+
+| Part | What breaks |
+|---|---|
+| Pot wall, lip and decorative beads | Direct robot or tool load above 22 N cracks the clay. A mark shows on the top edge. The foot bears separately. |
+| Carrying collar | Direct robot or tool load above 48 N splits it. Its mark is on the opposite top edge. |
+| Key blade | Torque above 0.36 N·m between blade and cylinder twists the blade. Its mark is beside the flag. |
+| Lid hem | Direct robot or tool load above 4 N on the unsupported folded lip creases it. The mark is above the notch. |
+| Bolt buffer | Compression above 6 mm crushes it. The front mark on the guide shows the strain. |
+| Tray ear | A bolt pressing on its ear above 16 N creases the metal. The rear mark on the guide shows the strain. |
+| Ring | Direct robot or tool load above 12 N chips the enamel. The mark is on the band. |
+
+### Finish
+
+- Centre the ring within 40 mm of the dish centre. Its lowest point must be from 1 mm below to 10 mm above the dish floor.
+- Leave the lid open at least 95° or closed to within 3°.
+- Centre the tray within 40 mm of the mat centre. Its underside must be within 3 mm of the mat top and its tilt at most 3°.
+- Centre each pot within 15 mm of its own saucer centre. Its foot must be within 3 mm of the saucer floor and its tilt at most 5°.
+
+Allow 0.25 mm for settling on the seating, lift and placement measurements, and 0.1° on pot, tray and lid angles.
+
+Hold these placements with both bolts parked for the last 1 s. Release any suction hold and keep the whole robot and tool clear of all movable parts, including the key and cylinder. Every part must settle below 10 mm/s of motion and 0.10 rad/s of rotation throughout the hold. For robot, tool or room-floor contact, a sustained push counts at 0.07 N on the ring, 0.25 N on the key and 0.5 N on any other movable part.
+
+### Progress credit
+
+The milestones count in order. They are a pot lifted, key exposed, key seated, lock released, lid open, both bolts parked, tray on mat, ring in dish, pots back and job complete. The handling and finish rules decide success.
+
+A pot lift counts at 20 mm. The key counts as exposed when its pot rises more than 30 mm or shifts sideways more than 70 mm, or the key itself moves sideways more than 20 mm. For seating, the centre of the bow’s underside must lie within 2 mm of the lock axis, from 10 mm below to 4 mm above the seat. The lid milestone uses the open angle given above. Covered parts appear in the privileged view as they are uncovered.
+
+### Robot and tools
+
+Positions use metres, times use seconds and angles use degrees. World z points up. The robot base is at (0, 0, 0.812) on the dresser. Quaternions are ordered (w, x, y, z). The tool station has a 250 × 150 mm opening.
+
+`move_hand` moves the working point of the mounted tool. For the stock fingers this is the centre between the pads. For a printed design it is the specified TCP. At zero tilt the tool points down. At zero yaw the jaws close along world y, and at 90° they close along world x. The tool’s x axis runs across the fingers. Tilt rotates the tool about the jaw axis. Yaw follows the shorter turn unless the wrist limit intervenes. The reply reports a detour or a refused move.
+
+The stock fingers open to 80 mm. Their tips are 18 mm wide and 15 mm thick and reach 112 mm below the flange. The hand body is about 200 by 63 mm. Its lower face is 66 mm below the flange. A finger drive pushes with about 3 N per side for each millimetre between the commanded and actual opening, up to its force limit.
 
 ## How you control the robot
 

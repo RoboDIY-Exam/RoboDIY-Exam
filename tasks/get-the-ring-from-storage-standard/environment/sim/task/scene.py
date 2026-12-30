@@ -5,7 +5,7 @@ tray out, put the ring into the jewellery dish, and leave the herb pots as they 
 
 A room at home. On an oak dresser in front of the robot stands a cash box, screwed down to the dresser top. To its left
 stand three terracotta herb pots in a row, 190 mm apart, each on its own thick saucer with a drain hole in its middle
-(rims 132 mm across, wider than the stock fingers open). In the drain hole of one of them (hidden: which) stands the
+(reinforcing collars 126–138 mm across, wider than the stock fingers open). In the drain hole of one of them (hidden: which) stands the
 key, its flat bow up in the hollow under the pot. In the solid front of the box an escutcheon goes 30 mm down, 24 mm
 across (the closed stock fingers are 18 x 30 mm), to the lock's keyhole; which way the key turns, and how hard, are hidden. The
 lid is lacquered, flush with the box's front and has no handle, only a notch in front of its edge; a magnetic catch
@@ -18,11 +18,17 @@ touch is a real PhysX collider; the room is visual only. The saucers, the box's 
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * Turn: the lock cylinder's revolute joint (world -> cylinder) with a Coulomb friction torque (saturated velocity-0
-    drive, hidden 0.08-0.16 N.m) and limits that let it turn only the unlocking way (hidden), 92 deg.
+    drive, hidden 0.08-0.16 N.m). The cam releases at a hidden angle and stops 4 deg later.
+    A visible flag follows bolt withdrawal. Keyway bearing torque can permanently twist the blade.
   * Hinge: a revolute joint world -> lid at the box's back top edge, 0 .. 110 deg, lightly damped.
-  * Bolt: a fixed joint world -> lid; switched off once the cylinder has turned 85 deg (one declared state change).
+  * Bolt: a fixed joint world -> lid; switched off once the cam withdraws the bolt (one declared state change).
   * Catch: the magnet, a D6 joint world -> lid at the lid's front edge that only keeps it from rising; PhysX breaks it
     when the pull exceeds the hidden force (8-14 N).
+  * slide_left and slide_right: spring slides carrying real tongues. A toggle changes its rest position at dead centre.
+    The buffer strain and tongue-to-tray push operate the material witnesses.
+  The lid notch has three folded pockets and a single recessed bearing shoe. Direct handling loads on the
+  unsupported hem can crease it. The pot shells, carrying collars and vitreous-enamel channel have permanent fracture
+  witnesses driven by direct contact on their own surfaces. No joint is added.
   * Velvet: a fixed joint world -> ring, breakForce = the hidden hold (0.5-1.5 N); no torque limit in effect.
 """
 import math
@@ -49,10 +55,13 @@ MAIN_CAM = ((0.78, -1.05, 1.80), (0.36, 0.07, 0.86), 25.0)
 PIP_OFF = (-0.14, -0.20, 0.17)
 PIP_FOCAL = 38.0
 POTS = ("pot0", "pot1", "pot2")
+POT_TIP_DEG = 30.0
 PARTS = {**{k: f"{ROOT}/Pot{i}" for i, k in enumerate(POTS)}, "key": ROOT + "/Key", "lock": ROOT + "/LockCylinder",
          "lid": ROOT + "/Lid", "tray": ROOT + "/InnerTray", "ring": ROOT + "/Ring"}
+SLIDES = ("slide_left", "slide_right")
+PARTS.update({name: ROOT + "/" + name for name in SLIDES})
 SEALABLE = {**{k: False for k in PARTS}, "tray": True}          # the lid's hammered lacquer does not seal
-DECLARED_JOINTS = [MECH + "/"]
+DECLARED_JOINTS = [MECH + "/" + name for name in ("Turn", "Hinge", "Bolt", "Catch", "Velvet", *SLIDES)]
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -63,7 +72,7 @@ SPACING = 0.190
 SAUCER = (0.060, 0.068, 0.030, 0.012)         # inner, outer radius, its floor above the dresser, its rim above its floor
 HOLE_R = 0.006
 FOOT = (0.044, 0.050, 0.018)                  # a pot's foot ring: inner, outer radius, height
-BODY = (0.050, 0.060, 0.093)
+BODY = (0.050, 0.059, 0.093)
 RIM = (0.066, 0.020)
 POT_MASS, POT_MU = (1.2, 1.6), 0.6
 REVEAL_UP, REVEAL_MOVE = 0.030, 0.070
@@ -81,7 +90,12 @@ RECESS_R, RECESS_D = 0.012, 0.030
 CYL_D = 0.026                                 # the lock cylinder's length below the recess floor
 KEYHOLE = (0.0092, 0.0040)
 NOTCH_Y, NOTCH_HW, NOTCH_D, NOTCH_DEEP = -0.035, 0.017, 0.016, 0.019   # before the lid's edge: middle, half width, depth in x, down (9 mm under the lid)
-UNLOCK_DEG, KEY_LIMIT_DEG, HINGE_MAX_DEG = 85.0, 92.0, 110.0
+HINGE_MAX_DEG = 110.0
+CAM_RUNOUT_DEG = 4.0
+KEY_YIELD_NM = .36
+COLLAR_YIELD_N = 48.
+HEM_YIELD_N = 4.0
+LID_PITCH = .0112
 INNER_X = ((X0 + FRONT + LIP + L / 2 - WALL) / 2, L - FRONT - LIP - WALL)   # the inside: middle, size in x
 INNER_W = W - 2 * WALL
 VELVET_Z = 0.085                              # the velvet block's top
@@ -89,11 +103,22 @@ SLOT = (0.024, 0.040, 0.075)
 TRAY = (INNER_X[1] - 0.005, INNER_W - 0.006, 0.010)
 TRAY_MASS = 0.35
 LABEL = (0.090, 0.056)
-LABEL_SPOTS = {"middle": 0.0, "left": 0.048, "right": -0.048}
+LABEL_SPOTS = {"middle": 0.0, "left": 0.042, "right": -0.042}
 LID_D = L - FRONT - LID_GAP
 MAT = (0.170, 0.220, 0.002)
 RING_RO, RING_RI, RING_H, RING_MASS = 0.0105, 0.0085, 0.004, 0.008
 DISH_R, DISH_RIM, DISH_T = 0.045, 0.015, 0.004
+
+
+# Each spring bolt has an eye outside its tray ear. The first few mm uncover
+# the ear; the over-centre spring must still cross its knee to stay parked.
+SLIDE_Y, SLIDE_Z = 0.0895, BT + 0.103
+EYE_HALF, EYE_RIM = 0.0045, 0.0065
+BEAD_HEIGHTS = (.053, .085, .119)  # centres above the pot foot
+BEAD_HALF_H = .005
+SHELL_YIELD_N, ENAMEL_YIELD_N = 22., 12.
+BUFFER_K, BUFFER_YIELD, EAR_YIELD = 2100.0, 0.006, 16.0
+
 
 
 def _rot(yaw_deg, x, y):
@@ -120,7 +145,7 @@ def make_spec(seed, variant=None):
     dx, dy = 0.245 + j(0.008), -0.275 + j(0.010)
     at = lambda x, y: [bx + _rot(yaw, x, y)[0], by + _rot(yaw, x, y)[1]]   # noqa: E731
     sf = BT + SAUCER[2]
-    return {
+    spec = {
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": BT + 0.29,             # the open lid's edge
         "saucers": {"floor_z": round(sf, 5), "rim_z": round(sf + SAUCER[3], 5)},
@@ -131,14 +156,32 @@ def make_spec(seed, variant=None):
                  "rest_deg": round(cyl0, 3), "unlock_sign": sign, "friction_torque_Nm": round(torque, 4)},
         "lid": {"hinge_xy": r5(at(L / 2, 0.0)), "hinge_z": round(BT + H, 5), "catch_N": round(catch, 3)},
         "tray": {"pos": r5(at(INNER_X[0], 0.0) + [BT + VELVET_Z]), "label": label},
+        "slides": [{"home": r5(at(INNER_X[0], side * SLIDE_Y) + [SLIDE_Z]),
+                    "hand": int(rng.choice([-1, 1])), "knee": round(float(rng.uniform(.010, .018)), 5)}
+                   for side in (1, -1)],
         "slot": {"center_xy": r5(at(sx, sy)), "local_xy": r5([sx, sy]), "top_z": round(BT + VELVET_Z, 5), "floor_z": round(BT + VELVET_Z - SLOT[2], 5)},
         "ring": {"pos": r5(at(sx + rx, sy + ry) + [BT + VELVET_Z - SLOT[2]]), "yaw_deg": round(ryaw, 3), "hold_N": round(hold, 3)},
         "mat": {"center_xy": r5([mx, my]), "top_z": round(BT + MAT[2], 5)},
         "dish": {"center_xy": r5([dx, dy]), "r": DISH_R, "top_z": round(BT + DISH_T, 5), "rim_z": round(BT + DISH_RIM, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["key.under (which pot the key is under)", "lock.unlock_sign (which way the key turns)", "lock.friction_torque_Nm",
-                   "lid.catch_N (how hard the magnet holds the lid)", "ring.hold_N (how hard the velvet holds the ring)", "pots[*].mass"],
+                   "lid.catch_N (how hard the magnet holds the lid)", "ring.hold_N (how hard the velvet holds the ring)", "pots[*].mass", "slides[*].hand", "slides[*].knee", "pots[*].collar"],
     }
+    for pot, index in zip(pots, rng.permutation(len(BEAD_HEIGHTS))):
+        pot["collar"] = int(index)
+    # Firing shrinkage and mould size vary independently of the reinforced bead height.
+    for pot, offset in zip(pots, rng.permutation([-.003, 0., .003])):
+        pot["size_offset"] = float(offset)
+    spec["lock"]["release_deg"] = round(float(rng.uniform(20., 100.)), 2)
+    spec["hidden"] += ["lock.release_deg", "pots[*].size_offset"]
+    # The single folded-in backing shoe can be at any of the three pockets.
+    spec["lid"]["shoe"] = int(rng.integers(3))
+    fold = rng.uniform(.0016, .0057)
+    spec["lid"]["depths"] = [round(float(fold + rng.uniform(-.00035, .00035)
+                                         + (.0029 if i == spec["lid"]["shoe"] else 0.)), 5)
+                              for i in range(3)]
+    spec["hidden"] += ["lid.shoe", "lid.depths"]
+    return spec
 
 
 def workspace(spec):
@@ -257,12 +300,28 @@ def add_pots(A, spec):
             pts = [[rr / math.cos(half) * math.cos(a + da), rr / math.cos(half) * math.sin(a + da), z] for da in (-half, half) for rr in FOOT[:2] for z in (0.0, z1)]
             A.make_collider(A.hull(f"{Q}/Foot{s:02d}", pts, terra), pp, .0003)
         A.make_collider(A.hull(Q + "/Body", _prism(_poly(BODY[0], 32), z1, z1 + 1e-4) + _prism(_poly(BODY[1], 32), z2 - 1e-4, z2), terra), pp, .0004)
-        A.make_collider(A.hull(Q + "/Rim", _prism(_poly(RIM[0], 40), z2, z3), terra), pp, .0004)
-        A.prism(Q + "/Soil", (0.0, 0.0, z3 + 0.0005), RIM[0] - 0.006, 0.001, soil, 32)
+        A.make_collider(A.hull(Q + "/Rim", _prism(_poly(BODY[1], 40), z2, z3), terra), pp, .0004)
+        for index, h in enumerate(BEAD_HEIGHTS):
+            backed = index == pt["collar"]
+            radius = (RIM[0] if backed else .063) + pt["size_offset"]
+            bead = "Collar" if backed else f"Bead{index}"
+            # The reinforced collar stands proud of the two slip-trailed beads.
+            pts = _prism(_poly(radius, 40), h - BEAD_HALF_H, h + BEAD_HALF_H)
+            A.make_collider(A.hull(Q + "/" + bead, pts, terra), pp, .00025)
+        A.prism(Q + "/Soil", (0.0, 0.0, z3 + 0.0005), BODY[1] - 0.006, 0.001, soil, 32)
+        add_witness(A, Q, (.047, 0., z3+.001), (.017, .004, .001))
+        A.xform(Q + "/HoopMark", (0, 0, 0), 0.)
+        add_witness(A, Q + "/HoopMark", (-.047, 0., z3+.001), (.017, .004, .001))
         for m in range(7):                                             # herbs (visual)
             a = 2 * math.pi * m / 7 + 0.3 * k
             A.prism(Q + f"/Stem{m}", (0.012 * math.cos(a), 0.012 * math.sin(a), z3 + 0.030), 0.002, 0.060, stem, 6)
             A.box(Q + f"/Leaf{m}", (0.030 * math.cos(a), 0.030 * math.sin(a), z3 + 0.040 + 0.008 * (m % 3)), (0.036, 0.022, 0.002), leaf, .001)
+
+
+def add_witness(A, path, xyz, size):
+    for tag, shade in (("Warn", (.99, .57, .03)), ("Split", (.72, .035, .025))):
+        prim = A.box(path + "/" + tag, xyz, size, A.mat("Material" + tag, shade, .55), .00005)
+        UsdGeom.Imageable(prim).MakeInvisible()
 
 
 def add_key(A, spec):
@@ -301,6 +360,10 @@ def add_box(A, spec):
     _shell(A, P + "/Escutcheon/Col", [(RECESS_R, q * 1.42, cb), (RECESS_R, q * 1.42, T)], 20, pm=pm)
     _shell(A, P + "/Escutcheon/Wall", [(RECESS_R, q * 1.42, cb), (RECESS_R, q * 1.42, T - 0.0002)], 40, look=steel)
     _shell(A, P + "/Escutcheon/Rosette", [(RECESS_R, RECESS_R + 0.004, T - 0.0002), (RECESS_R, RECESS_R + 0.004, T + 0.0005)], 40, look=chrome)
+    # Telltales on the fixed escutcheon stay visible with the key inserted.
+    add_witness(A, P + "/Escutcheon", (.014, 0., T+.001), (.004, .011, .001))
+    flag = A.box(P + "/Escutcheon/OpenFlag", (-.014, 0., T+.001), (.004, .011, .001), A.mat("OpenGreen", (.08,.83,.20), .5), .0001)
+    UsdGeom.Imageable(flag).MakeInvisible()
     sx, sy = spec["slot"]["local_xy"]; a, c = SLOT[0] / 2, SLOT[1] / 2; iw = INNER_W / 2; zf = VELVET_Z - SLOT[2]
     for n, lo, hi in (("VelvetA", (xi, -iw, 0), (sx - a, iw, VELVET_Z)), ("VelvetB", (sx + a, -iw, 0), (xb, iw, VELVET_Z)),
                       ("VelvetC", (sx - a, -iw, 0), (sx + a, sy - c, VELVET_Z)), ("VelvetD", (sx - a, sy + c, 0), (sx + a, iw, VELVET_Z)),
@@ -315,6 +378,7 @@ def add_box(A, spec):
     end = lambda s: [[s * x, y, z] for y in (-v, v) for x, z in ((u, -CYL_D), (u, -ch), (u + ch, 0.0), (0.0108, 0.0), (0.0108, -CYL_D))]   # noqa: E731
     for n, pts in (("SideP", side(1)), ("SideM", side(-1)), ("EndP", end(1)), ("EndM", end(-1))):
         _hull(A, f"{C}/{n}Col", pts, pm=pc, offset=.0002); _hull(A, f"{C}/{n}", pts, brass)
+    A.box(C + "/Index", (.002, .006, .0001), (.007, .0013, .0002), dark, .0001)
     A.box(C + "/KeyholeShade", (0, 0, -CYL_D + 0.0005), (2 * u, 2 * v, 0.001), dark, .0001)
     UsdPhysics.FilteredPairsAPI.Apply(p).CreateFilteredPairsRel().SetTargets([Sdf.Path(P)])
 
@@ -327,13 +391,44 @@ def add_lid_tray_ring(A, spec):
     p = S._rigid(A, PL, (bx + ox, by + oy, BT + H), yaw, LID_MASS)
     A.box(PL + "/Plate", (0, 0, LID_T / 2), (LID_D, W, LID_T), A.mat("LidLacquer", (.05, .22, .17), .12, .3), .0008)
     A.collider_box(PL + "/PlateCol", (0, 0, LID_T / 2 + 0.00025), (LID_D, W, LID_T - 0.0005), A.pmat("lid_lacquer", .12, .10, combine="min"), .0004)
+    # Three identical mouths in the folded underside. The shallow returns
+    # and the leading skin are unsupported. The deep pocket has a lower,
+    # spot-welded bearing shoe set back behind its lip.
+    edge = -LID_D / 2
+    lacquer = A.mat("LidLacquer", (.05, .22, .17), .12, .3)
+    pm = A.pmat("lid_lacquer", .12, .10, combine="min")
+    for i, depth in enumerate(spec["lid"]["depths"]):
+        y = NOTCH_Y + (i-1)*LID_PITCH
+        half = LID_PITCH / 2
+        backed = i == spec["lid"]["shoe"]
+        seam = depth - .0029 if backed else depth
+        _block(A, PL + f"/Hem{i}", (edge-.0005, y-half, -.0007),
+               (edge+seam, y+half, .0006), lacquer, pm, .00015, .0001)
+        if backed:
+            _block(A, PL + "/BearingShoe", (edge+seam, y-half, -.0015),
+                   (edge+depth, y+half, .0006), lacquer, pm, .00015, .0001)
+        _block(A, PL + f"/Return{i}", (edge+depth, y-half, -.0077),
+               (edge+depth+.001, y+half, .0006), lacquer, pm, .00015, .0001)
+        # Fine embossing on the top identifies candidate mouths from above.
+        A.box(PL + f"/Index{i}", (edge+.002, y, LID_T+.00012), (.003, .001, .00024),
+              A.mat("LidGold", (.80, .65, .30), .3, .9), .00005)
+    add_witness(A, PL, (edge+.009, NOTCH_Y, LID_T+.0003), (.003, .014, .0005))
     A.box(PL + "/Crest", (0, 0, LID_T + 0.0002), (0.05, 0.05, 0.0004), A.mat("LidGold", (.80, .65, .30), .3, .9), .0001)
     PhysxSchema.PhysxRigidBodyAPI(p).CreateAngularDampingAttr(0.2)
     UsdPhysics.FilteredPairsAPI.Apply(p).CreateFilteredPairsRel().SetTargets([Sdf.Path(ROOT + "/CashBox")])   # the hinge guides it
     t = spec["tray"]; PT = PARTS["tray"]
     S._rigid(A, PT, t["pos"], yaw, TRAY_MASS)
-    A.box(PT + "/Plate", (0, 0, TRAY[2] / 2), TRAY, A.mat("TrayGrey", (.55, .57, .60), .4, .3), .0008)
-    A.collider_box(PT + "/PlateCol", (0, 0, TRAY[2] / 2), TRAY, A.pmat("tray", .35, .3), .0003)
+    metal = A.mat("TrayGrey", (.55, .57, .60), .4, .3); pm = A.pmat("tray", .35, .3)
+    hx, hy = TRAY[0] / 2, TRAY[1] / 2
+    # Rebate the two edges under the slide housings. A single short ear in
+    # each rebate fits under the moving tongue and bears its actual load.
+    for i, (x0, x1, halfwidth) in enumerate(((-hx, -.043, hy), (-.043, .043, .071), (.043, hx, hy))):
+        _block(A, PT + f"/Plate{i}", (x0, -halfwidth, 0), (x1, halfwidth, TRAY[2]), metal, pm, .00025)
+    for side, name in ((1, "LeftEar"), (-1, "RightEar")):
+        y0, y1 = sorted((side * .071, side * .0805))
+        _block(A, PT + "/" + name, (-.0035, y0, TRAY[2]-.0008),
+               (.0035, y1, TRAY[2]), metal, pm, .0002)
+    add_slides(A, spec)
     ly = LABEL_SPOTS[t["label"]]
     lb = A.box(PT + "/Label", (0, ly, TRAY[2] + 0.0001), (*LABEL, 0.0002), A.mat("LabelPaper", (.93, .92, .86), .9), .00005)
     A.make_collider(st.GetPrimAtPath(PT + "/Label"), A.pmat("paper", .5, .45), .0002)
@@ -345,8 +440,45 @@ def add_lid_tray_ring(A, spec):
     UsdPhysics.MassAPI(rp).CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, RING_H / 2)); UsdPhysics.MassAPI(rp).CreateDiagonalInertiaAttr(Gf.Vec3f(ii, ii, 2 * ii))
     _shell(A, PR + "/Col", [(RING_RI, RING_RO, 0.0), (RING_RI, RING_RO, RING_H)], 12, pm=A.pmat("ring_gold", .40, .35))
     _shell(A, PR + "/Band", [(RING_RI, RING_RO, 0.0), (RING_RI, RING_RO, RING_H)], 48, look=A.mat("RingGold", (.95, .72, .30), .18, 1.0))
+    enamel = A.mat("BlueEnamel", (.08, .40, .61), .22, .3)
+    _shell(A, PR + "/Enamel", [(.0091, .0101, RING_H), (.0091, .0101, RING_H+.00012)], 48, look=enamel)
+    add_witness(A, PR, (.0095, 0., RING_H+.00025), (.0016, .006, .00025))
     PhysxSchema.PhysxRigidBodyAPI(rp).CreateAngularDampingAttr(0.8)
     PhysxSchema.PhysxRigidBodyAPI(rp).CreateEnableSpeculativeCCDAttr(True)                            # nor the ring into the dish
+
+
+def add_slides(A, spec):
+    gray = A.mat("SlideSteel", (.31, .34, .36), .32, .65)
+    brass = A.mat("SlideBrass", (.76, .52, .21), .35, .6)
+    amber = A.mat("StrainAmber", (.96, .51, .05), .55)
+    red = A.mat("SplitRed", (.72, .07, .03), .60)
+    pm = A.pmat("slide_steel", .22, .18)
+    yaw = spec["box"]["yaw_deg"]
+    for name, cfg, side in zip(SLIDES, spec["slides"], (1, -1)):
+        path = PARTS[name]
+        S._rigid(A, path, cfg["home"], yaw, .040)
+        def block(label, x0, x1, y0, y1, z0, z1):
+            _block(A, path + "/" + label, (x0, y0, z0), (x1, y1, z1), brass, pm, .00018)
+        # A square socket, centred on the part origin at its mouth.
+        h, r = EYE_HALF, EYE_RIM
+        block("Sole", -r,r, -r,r, -.008,-.0065)
+        block("FaceA", -r,-h, -r,r, -.0065,0)
+        block("FaceB", h,r, -r,r, -.0065,0)
+        block("FaceC", -h,h, -r,-h, -.0065,0)
+        block("FaceD", -h,h, h,r, -.0065,0)
+        y0, y1 = sorted((-side * .0125, -side * .006))
+        block("Tongue", -.003,.003, y0,y1, -.006,-.003)
+        # Short side cheeks form a narrow access slot above the recessed eye.
+        hood = ROOT + "/Guide_" + name
+        A.xform(hood, cfg["home"], yaw)
+        for j, sign in enumerate((-1, 1)):
+            y0, y1 = sorted((sign*.0048, sign*.0068))
+            _block(A, hood + f"/Lip{j}", (-.036,y0,.0008), (.036,y1,.0038), gray, pm, .0002)
+        for which in ("Buffer", "Ear"):
+            x = -.029 if which == "Buffer" else .029
+            for tag, mat, z in (("Warn", amber,.0040), ("Split", red,.0042)):
+                mark = A.box(hood + "/" + which + tag, (x, side*.006, z), (.012,.003,.0003), mat, .0001)
+                UsdGeom.Imageable(mark).MakeInvisible()
 
 
 def add_mat_dish(A, spec):
@@ -386,7 +518,8 @@ def post_build(H_, spec):
     stage = H_["stage"]; UsdGeom.Scope.Define(stage, MECH)
     yaw = spec["box"]["yaw_deg"]; lk = spec["lock"]; ld = spec["lid"]; r = spec["ring"]
     t = _joint(UsdPhysics.RevoluteJoint, stage, "Turn", "lock", (*lk["center_xy"], lk["seat_z"]), yaw + lk["rest_deg"])
-    t.CreateAxisAttr("Z"); lim = (-0.5, KEY_LIMIT_DEG) if lk["unlock_sign"] > 0 else (-KEY_LIMIT_DEG, 0.5)
+    t.CreateAxisAttr("Z"); end = lk["release_deg"] + CAM_RUNOUT_DEG
+    lim = (-0.5, end) if lk["unlock_sign"] > 0 else (-end, 0.5)
     t.CreateLowerLimitAttr(lim[0]); t.CreateUpperLimitAttr(lim[1]); _damper(t, 20.0, lk["friction_torque_Nm"])
     hinge = (*ld["hinge_xy"], ld["hinge_z"])
     h = _joint(UsdPhysics.RevoluteJoint, stage, "Hinge", "lid", hinge, yaw, (LID_D / 2, 0, 0))
@@ -398,6 +531,14 @@ def post_build(H_, spec):
     c.CreateBreakForceAttr(ld["catch_N"]); c.CreateBreakTorqueAttr(1.0e4)
     v = _joint(UsdPhysics.FixedJoint, stage, "Velvet", "ring", r["pos"], r["yaw_deg"])
     v.CreateBreakForceAttr(r["hold_N"]); v.CreateBreakTorqueAttr(1.0e6)     # the force alone decides: PhysX takes the torque about the world's origin
+    for name, cfg in zip(SLIDES, spec["slides"]):
+        jt = _joint(UsdPhysics.PrismaticJoint, stage, name, name, cfg["home"], yaw)
+        jt.CreateAxisAttr("X")
+        jt.CreateLowerLimitAttr(-.032); jt.CreateUpperLimitAttr(.032)
+        drive = UsdPhysics.DriveAPI.Apply(jt.GetPrim(), "linear")
+        drive.CreateTypeAttr("force"); drive.CreateTargetPositionAttr(0.)
+        drive.CreateStiffnessAttr(160.); drive.CreateDampingAttr(5.)
+        drive.CreateMaxForceAttr(100.)
     return {"mechanisms": MECH}
 
 
@@ -448,7 +589,10 @@ def measure(env):
     low = min(float((p + R @ [RING_RO * math.cos(t), RING_RO * math.sin(t), z])[2]) for t in np.linspace(0, 2 * math.pi, 12, endpoint=False) for z in (0.0, RING_H))
     out.update({"ring_dish_r_mm": 1000 * math.hypot(mid[0] - d["center_xy"][0], mid[1] - d["center_xy"][1]), "ring_dish_up_mm": 1000 * (low - d["top_z"]),
                 "ring_slot_up_mm": 1000 * (low - sp["slot"]["floor_z"])})
-    return {k: round(float(v), 2) for k, v in out.items()}
+    measured = {k: round(float(v), 2) for k, v in out.items()}
+    # The mechanism acts on the cylinder angle itself, including a slow approach to release.
+    measured["key_deg"] = out["key_deg"]
+    return measured
 
 
 def _state(env):
@@ -458,25 +602,221 @@ def _state(env):
     return st
 
 
+def slide_measure(env, name, cfg):
+    pos = env.part_state(name)["pos"]
+    dx, dy = np.subtract(pos[:2], cfg["home"][:2])
+    along = _rot(-env.spec["box"]["yaw_deg"], dx, dy)[0]
+    return float(along)
+
+
+def on_contact_wants(n0, n1):
+    if {n0, n1} == {"key", "lock"}:
+        return True
+    if "tray" in (n0, n1) and (n0 in SLIDES or n1 in SLIDES):
+        return True
+    return ((n0.startswith(("tool:", "robot:")) and n1 in PARTS) or
+            (n1.startswith(("tool:", "robot:")) and n0 in PARTS))
+
+
+def contact_element(env, ids):
+    from pxr import PhysicsSchemaTools
+    paths = [str(PhysicsSchemaTools.intToSdfPath(i)) for i in ids]
+    names = [env.name_of(path) for path in paths]
+    for j, path in enumerate(paths):
+        name, other = names[j], names[1-j]
+        sign = 1 if j == 0 else -1
+        if name == "key" and other == "lock":
+            return "blade", "key", sign, None
+        if name in SLIDES and path.endswith("/TongueCol") and other == "tray":
+            for ear, slide in zip(("LeftEarCol", "RightEarCol"), SLIDES):
+                if paths[1-j] == PARTS["tray"] + "/" + ear:
+                    return "ear", slide, sign, None
+        if name.startswith(("tool:", "robot:")) and other in PARTS:
+            member = next((side for side in ("left", "right") if "/panda_" + side + "finger/" in path), name)
+            fragile = None
+            if other == "ring" or (other in POTS and not paths[1-j].endswith("/Collar")
+                                   and "/Foot" not in paths[1-j]):
+                fragile = other
+            elif other == "lid" and paths[1-j].startswith(PARTS["lid"] + "/Hem"):
+                fragile = "lid_hem"
+            elif other in POTS and paths[1-j].endswith("/Collar"):
+                fragile = other + "_collar"
+            return member, "|".join(sorted(names)), sign, fragile
+    return None
+
+
+def on_contact(env, n0, n1, points):
+    # The compact public contact map combines both fingers. Resolve the
+    # actual jaw, and separate the supported hoop from the thin clay wall.
+    st = _state(env)
+    if not (n0 in (*POTS, "ring", "key", "lock", "lid", *SLIDES) or n1 in (*POTS, "ring", "key", "lock", "lid", *SLIDES) or st["ring_out"]):
+        return
+    tick = env.world.current_time_step_index
+    if st.get("contact_tick") == tick:
+        return
+    st["contact_tick"] = tick
+    cache = st.setdefault("colliders", {})
+    headers, data = env.sim_if.get_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        ids = (h.collider0, h.collider1)
+        if ids not in cache:
+            cache[ids] = contact_element(env, ids)
+        if cache[ids] is None:
+            continue
+        member, name, sign, fragile = cache[ids]
+        if member == "blade":
+            # Signed moment of the keyway bearing pressures about the cylinder axis.
+            cx, cy = env.spec["lock"]["center_xy"]
+            moment = 0.
+            for k in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                point = data[k]
+                x, y = point.position[0], point.position[1]
+                moment += (x-cx)*point.impulse[1] - (y-cy)*point.impulse[0]
+            st["blade_impulse_Nms"] = st.get("blade_impulse_Nms", 0.) + sign*moment
+            continue
+        if member == "ear":
+            net = st.setdefault("ear_impulses", {}).setdefault(name, np.zeros(3))
+        else:
+            net = st.setdefault("jaw_impulses", {}).setdefault((name, member), np.zeros(3))
+        impulse = np.zeros(3)
+        for k in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+            impulse += np.asarray(tuple(data[k].impulse))
+        net += sign * impulse
+        if fragile:
+            loads = st.setdefault("fragile_impulses", {})
+            loads.setdefault((fragile, member), np.zeros(3))[:] += sign * impulse
+
+
+def jaw_loads(st):
+    sums = {}
+    for (pair, side), impulse in st.pop("jaw_impulses", {}).items():
+        sums[pair] = sums.get(pair, 0.) + 30. * float(np.linalg.norm(impulse))
+    return sums
+
+
+def material_state(env):
+    st = _state(env)
+    collars = tuple(k + "_collar" for k in POTS)
+    loads = dict.fromkeys((*POTS, *collars, "ring", "lid_hem"), 0.)
+    for (part, member), impulse in st.pop("fragile_impulses", {}).items():
+        loads[part] += 30. * float(np.linalg.norm(impulse))
+    loads["key_blade"] = 30. * abs(st.pop("blade_impulse_Nms", 0.))
+    row = {}
+    for part, value in loads.items():
+        unit = "N"
+        if part == "key_blade":
+            limit, path, unit = KEY_YIELD_NM, ROOT + "/CashBox/Escutcheon", "Nm"
+        elif part == "lid_hem":
+            limit, path = HEM_YIELD_N, PARTS["lid"]
+        elif part in collars:
+            limit, path = COLLAR_YIELD_N, PARTS[part.split("_")[0]] + "/HoopMark"
+        else:
+            limit = ENAMEL_YIELD_N if part == "ring" else SHELL_YIELD_N
+            path = PARTS[part]
+        state = st.setdefault("material_" + part, {"recent": [], "mark": None})
+        recent = (state["recent"] + [value])[-3:]
+        state["recent"] = recent
+        median = sorted(recent)[1] if len(recent) == 3 else 0.
+        mark = state["mark"]
+        if mark != "Split":
+            next_mark = "Split" if median > limit else "Warn" if median >= .55*limit else None
+            if next_mark != mark:
+                for tag in ("Warn", "Split"):
+                    img = UsdGeom.Imageable(env.stage.GetPrimAtPath(path + "/" + tag))
+                    img.MakeVisible() if tag == next_mark else img.MakeInvisible()
+                state["mark"] = next_mark
+                if next_mark == "Split":
+                    env.event("material_fracture", part=part, **{"load_"+unit: round(median, 4)})
+        row[part + "_load_" + unit] = value
+        row[part + "_split"] = state["mark"] == "Split"
+    return row
+
+
+def update_slides(env):
+    # The internal toggle changes the spring rest position when it passes
+    # dead centre. A much stiffer end buffer protects each end of travel.
+    state = _state(env).setdefault("slides", {})
+    row = {}
+    ear_impulses = _state(env).pop("ear_impulses", {})
+    for name, cfg in zip(SLIDES, env.spec["slides"]):
+        s = state.setdefault(name, {"parked": False, "drive": None, "history": [], "flags": {}})
+        direction, knee = cfg["hand"], cfg["knee"]
+        x = direction * slide_measure(env, name, cfg)
+        park = knee + .004
+        if x >= knee:
+            s["parked"] = True
+        elif x < .003:
+            s["parked"] = False
+        reverse_end, forward_end = -.0008, park + .001
+        # The first crushed buffer keeps its shorter unloaded length.
+        if s.get("set_side") == -1:
+            reverse_end -= .002
+        elif s.get("set_side") == 1:
+            forward_end += .002
+        stop = max(0., reverse_end - x, x - forward_end)
+        target, k = (park if s["parked"] else 0.), 160.
+        if stop > 0:
+            target, k = (reverse_end if x < 0 else forward_end), BUFFER_K
+        setting = (direction * target, k)
+        if s["drive"] != setting:
+            drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH + "/" + name), "linear")
+            drive.GetTargetPositionAttr().Set(float(setting[0])); drive.GetStiffnessAttr().Set(k)
+            s["drive"] = setting
+        load = 30. * float(np.linalg.norm(ear_impulses[name])) if name in ear_impulses else 0.
+        s["history"].append((1000*stop, load))
+        s["history"] = s["history"][-3:]
+        row[name + "_mm"] = round(direction*x*1000, 4)
+        row[name + "_parked"] = s["parked"] and x >= knee
+        for j, (kind, limit) in enumerate((("Buffer", 1000*BUFFER_YIELD), ("Ear", EAR_YIELD))):
+            values = sorted(v[j] for v in s["history"])
+            value = values[1] if len(values) == 3 else 0.
+            failed = s["flags"].get(kind+"Split", False) or value > limit
+            # Strain witnesses become amber at 55% of yield. A red split is permanent.
+            for tag, active in (("Warn", value >= .55*limit and not failed), ("Split", failed)):
+                flag = kind + tag
+                if s["flags"].get(flag, False) != active:
+                    img = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/Guide_" + name + "/" + flag))
+                    img.MakeVisible() if active else img.MakeInvisible()
+                    if tag == "Split" and active:
+                        if kind == "Buffer":
+                            s["set_side"] = -1 if x < 0 else 1
+                        env.event("tray_damage", part=name, element=kind, reading=round(value,3))
+                    s["flags"][flag] = active
+            row[name+"_"+kind] = round(s["history"][-1][j], 4)
+            row[name+"_"+kind+"_split"] = failed
+    return row
+
+
 def extra_state(env):
     """30 Hz: measure() and the latched key_revealed (the pot over it lifted 30 mm or moved 70 mm), unlocked, lid_opened (95
-    deg), tray_out, ring_out. The lock's bolt is switched off here once the cylinder has turned 85 deg."""
+    deg), tray_out, ring_out. The lock's bolt is switched off here once the cam withdraws the bolt."""
     st = _state(env); m = measure(env); u = env.spec["key"]["under"]
-    if not st["unlocked"] and abs(m["key_deg"]) >= UNLOCK_DEG:
+    tipped = st.setdefault("tipped_pots", set())
+    for pot in POTS:
+        tilt = m[pot + "_tilt_deg"]
+        if tilt > POT_TIP_DEG and pot not in tipped:
+            tipped.add(pot)
+            env.event("pot_tipped", part=pot, tilt_deg=tilt, foot_up_mm=m[pot + "_up_mm"],
+                      offset_mm=m[pot + "_off_mm"], tool=env.tool)
+    released = env.spec["lock"]["unlock_sign"] * m["key_deg"] >= env.spec["lock"]["release_deg"]
+    if not st["unlocked"] and released:
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/CashBox/Escutcheon/OpenFlag")).MakeVisible()
         UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH + "/Bolt")).GetJointEnabledAttr().Set(False)
         st["changes"].append({"joint": MECH + "/Bolt", "change": "jointEnabled -> False (the lock opened)", "t": round(float(env.world.current_time), 4), "key_deg": m["key_deg"]})
     for k, ok, label in (("key_revealed", m[f"pot{u}_up_mm"] > 1000 * REVEAL_UP or m[f"pot{u}_off_mm"] > 1000 * REVEAL_MOVE or m["key_moved_mm"] > 20.0, "the key is in sight"),
-                         ("unlocked", abs(m["key_deg"]) >= UNLOCK_DEG, "declared: the key has turned 85 deg the unlocking way: the bolt lets go of the lid"),
+                         ("unlocked", released, "the cam withdrew the bolt; the green flag shows"),
                          ("lid_opened", m["lid_deg"] >= 95.0, "the lid is open"), ("tray_out", m["tray_out_mm"] > 60.0, "the tray is out of the box"),
                          ("ring_out", m["ring_slot_up_mm"] > 1000 * SLOT[2], "the ring is out of its slot")):
         if ok and not st[k]:
             st[k] = True; env.event(k, label=label)
-    return {**m, **{k: st[k] for k in ("key_revealed", "unlocked", "lid_opened", "tray_out", "ring_out")}}
+    return {**m, "jaw_pair_N": jaw_loads(st), **material_state(env), **update_slides(env), **{k: st[k] for k in ("key_revealed", "unlocked", "lid_opened", "tray_out", "ring_out")}}
 
 
 def audit_extra(env):
     return {"declared_joint_changes": _state(env)["changes"],
-            "note": "world -> part joints under /World/Cell/Mech/: Turn, Hinge, Bolt (switched off when the key has turned 85 deg), Catch and Velvet (breakable). No pose writes to parts."}
+            "note": "world -> part joints under /World/Cell/Mech/: two tray toggle slides, Turn, Hinge, Bolt (switched off when the cam withdraws the bolt), Catch and Velvet (breakable). No pose writes to parts."}
 
 
 def hud(env):
@@ -489,10 +829,10 @@ def hud(env):
 
 def privileged_observation(env):
     """Exact poses and sizes of what is in sight; what is hidden (the key, the tray, the slot and the ring until uncovered; the
-    turning direction and every force) is named as such."""
+    cam stroke, turning direction and every force) is named as such."""
     sp = env.spec; st = _state(env); m = measure(env); b = sp["box"]; lk = sp["lock"]; yaw = b["yaw_deg"]
     pose = lambda k: {"pos": np.round(env.part_state(k)["pos"], 5).tolist(), "quat_wxyz": np.round(env.part_state(k)["quat_wxyz"], 5).tolist()}   # noqa: E731
-    objs = {k: {**pose(k), "home_xy": sp["pots"][i]["xy"], "foot_r_m": list(FOOT[:2]), "foot_h_m": FOOT[2], "body_h_m": BODY[2], "rim_r_m": RIM[0], "rim_h_m": RIM[1],
+    objs = {k: {**pose(k), "home_xy": sp["pots"][i]["xy"], "foot_r_m": list(FOOT[:2]), "foot_h_m": FOOT[2], "body_h_m": BODY[2], "rim_r_m": BODY[1], "rim_h_m": RIM[1], "bead_heights_m": list(BEAD_HEIGHTS),
                 "note": "pos = the middle of the foot ring's underside; home_xy = the middle of its saucer"} for i, k in enumerate(POTS)}
     objs["key"] = {**pose("key"), "bow_m": list(BOW), "blade_m": list(BLADE), "mass_kg": KEY_MASS,
                    "note": "pos = the middle of the bow's underside; the bow (thickness along x, width along y) goes up from it, the blade down"} \
@@ -502,13 +842,16 @@ def privileged_observation(env):
     fx = {"saucers": sp["saucers"], "cash_box": {"center_xy": c, "yaw_deg": yaw, "size_m": [L, W, H + LID_T], "top_z": b["top_z"]},
           "lock": {"center_xy": lk["center_xy"], "rim_z": lk["rim_z"], "recess_r_m": RECESS_R, "seat_z": lk["seat_z"], "keyhole_m": list(KEYHOLE),
                    "keyhole_yaw_deg": round(_wrap(yaw + lk["rest_deg"] + m["key_deg"]), 2), "turned_deg": m["key_deg"], "unlocked": st["unlocked"],
-                   "note": "keyhole_yaw_deg = its long side; it opens after 85 deg one way (not reported which) and stops at 92"},
-          "lid_notch": {"lid_edge_xy": [round(c[0] + nx, 5), round(c[1] + ny, 5)], "size_m": [NOTCH_D, 2 * NOTCH_HW, NOTCH_DEEP], "under_lid_m": LIP, "yaw_deg": yaw,
-                        "note": "a notch in the box's front before the middle of the lid's edge; it goes on under the edge, 9 mm high"},
+                   "note": "keyhole_yaw_deg = its long side; the green flag shows when the cam releases; its stroke and opening direction are hidden"},
+          "lid_notch": {"lid_edge_xy": [round(c[0] + nx, 5), round(c[1] + ny, 5)], "size_m": [NOTCH_D, 2 * NOTCH_HW, NOTCH_DEEP], "under_lid_m": LIP, "yaw_deg": yaw, "mouth_pitch_m": LID_PITCH,
+                        "note": "the three mouth marks run along local y, centred on the notch; the folded returns and backing are underneath the edge"},
           "hinge": {"xyz": [*sp["lid"]["hinge_xy"], sp["lid"]["hinge_z"]], "max_deg": HINGE_MAX_DEG, "lid_depth_m": LID_D},
           "mat": {"center_xy": sp["mat"]["center_xy"], "top_z": sp["mat"]["top_z"], "size_m": list(MAT)}, "dish": sp["dish"],
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"], "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     if m["lid_deg"] > 30.0 or st["tray_out"]:
+        for name, cfg in zip(SLIDES, sp["slides"]):
+            objs[name] = {**pose(name), "mouth_m": [2*EYE_HALF, 2*EYE_HALF], "guide_yaw_deg": yaw,
+                          "note": "pos = visible centre of the eye at its mouth; the guide runs along local x"}
         objs["tray"] = {**pose("tray"), "size_m": list(TRAY), "label_y_m": LABEL_SPOTS[sp["tray"]["label"]], "label_m": list(LABEL), "mass_kg": TRAY_MASS,
                         "note": "pos = the middle of its underside; a paper label on its top, its middle at local y = label_y_m"}
     if st["tray_out"]:

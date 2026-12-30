@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/get-the-ring-from-storage-privileged"
-description = "Find the key under one of three heavy herb pots, unlock a cash box through a deep narrow escutcheon, open its handleless lid, lift out the flat inner tray, fetch the ring out of a deep velvet slot into a dish and put the pots back; the stock fingers are too wide or too short for most steps."
+description = "Retrieve an enamelled ring from a locked cash box using a key hidden under a herb pot. Leave the inner tray on its mat and return the pots to their saucers with the clay, key blade, folded lid edge, tray fittings and enamel intact."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -19,8 +19,8 @@ simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 6                          # tool changes in the reference solution
-stages = ["pot lifted", "key in sight", "key in the lock", "lock open", "lid open", "tray on the mat", "ring in the dish", "pots back", "done"]
-hidden_property = ["which herb pot the key is under", "which way the key turns to unlock", "the lock's friction torque (0.08-0.16 N m)", "the lid's magnetic catch (8-14 N)", "how hard the velvet holds the ring (0.5-1.5 N)"]
+stages = ["pot lifted", "key in sight", "key in the lock", "lock open", "lid open", "tray bolts parked", "tray on the mat", "ring in the dish", "pots back", "done"]
+hidden_property = ["the band diameters and which bead supports each pot", "independent hand and over-centre travel of each tray bolt", "which herb pot the key is under", "the cam release stroke and opening direction", "the lock's friction torque", "the backed lid pocket and the depths of the folded returns", "the lid's magnetic catch", "how hard the velvet holds the ring", "the pot weights"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1800                       # simulated seconds per episode
 max_prints = 5                            # the reference needs five printed tools

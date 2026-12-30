@@ -2,8 +2,8 @@
 
 Make the breakfast tray ready: seven small jobs at one kitchen counter. Every station is the mechanism of an earlier
 kitchen task, on one counter (top z = 0.80, robot base on a riser plate at z = 0.812; metres, Z up):
-  * a teapot (static, its opening 70 mm across, its rim 175 mm up) closed by a flat porcelain lid without a knob (92 mm
-    across, wider than the fingers open), stuck by steam (hidden); in it, on the bottom, a tea infuser with a small wire
+  * a teapot (static, its opening 70 mm across, its rim 175 mm up) closed by a porcelain pouring lid
+    with a recessed bridge and retaining feet, stuck by steam (hidden); in it, on the bottom, a tea infuser with a small wire
     loop, stuck by the wet leaves (hidden); beside it a cork rest for the lid and a drip bowl for the infuser;
   * a toaster (static) with a slice of toast 50 mm down in its slot, held by the guard wires (hidden);
   * an open egg box: six wet eggs 8 mm apart, one of them brown, whose shell cracks when squeezed too hard (hidden);
@@ -12,13 +12,10 @@ kitchen task, on one counter (top z = 0.80, robot base on a riser plate at z = 0
   * a wooden tray (static) with a plate, an egg cup and a cup place.
 Everything a part or a tool can touch is a real PhysX collider; the kitchen around, the tea and the water are visual.
 
-Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/), each between the world and one part, each only a hold that
-breaks at its hidden force (the force alone decides: PhysX compares breakTorque with a torque about the world's origin, so
-it is set out of reach) and is never changed at run time:
-  LidSteam    fixed joint, breaks at the steam's stick;
-  Leaves      fixed joint, breaks at the leaves' stick;
-  GuardWires  fixed joint, breaks at the wires' hold;
-  Crimp       D6 joint: rotations locked, z limited to 10 mm down (only a pull up loads it), breaks at the pull-off force.
+The original steam, leaves, wires and crimp holds are retained. The pouring lid has three physical
+feet under an interrupted spring-steel keeper. Its spring mount yields axially and in twist. A loaded turn can kink its anti-rotation leaf.
+The infuser has a folded shoe under its base. It slides off a fixed T-head.
+The rusk has bowed faces of variable breadth and splits under excessive jaw load.
 """
 import math
 
@@ -35,8 +32,8 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 210000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · steam, leaves, guard wires, crimp = declared joints (holds hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: four holding forces, the egg shell's strength."
+FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · rim keeper, steam, leaves, guard wires and crimp = declared mechanisms"
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: the clocking of the retaining band, the infuser shoe travel, width below the toast crust, four holds and the shell strength."
 BENCH_Z = 0.80                                # counter top
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -45,10 +42,23 @@ PIP_OFF = (0.12, -0.14, 0.08)
 PIP_FOCAL = 40.0
 PP = ROOT + "/Parts/"
 PARTS = {k: PP + n for k, n in (("lid", "Lid"), ("infuser", "Infuser"), ("slice", "Slice"), ("egg", "Egg"), ("cap", "Cap"),
-                                ("spoon", "Spoon"), ("carafe", "Carafe"))}
-SEALABLE = {k: k == "lid" for k in PARTS}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
+                                ("spoon", "Spoon"), ("carafe", "Carafe"), ("keeper", "Keeper"))}
+SEALABLE = {k: False for k in PARTS}
 STEAM_J, LEAVES_J, WIRES_J, CRIMP_J = (ROOT + "/Mech/" + n for n in ("LidSteam", "Leaves", "GuardWires", "Crimp"))
+KEEPER_J = ROOT + "/Mech/KeeperSpring"
+DECLARED_JOINTS = [STEAM_J, LEAVES_J, WIRES_J, CRIMP_J, KEEPER_J]
+KEEPER_K = 3200.0  # N/m for three leaf supports
+KEEPER_MASS = 0.045
+TWIST_SET = 5.0  # degrees of elastic rotation at the anti-rotation leaf
+BASKET_TEAR_N = 9.0  # pull-through or side bearing on the thin stamped slide-on shoe
+BASKET_WARNING_N = 5.0  # 56% of the nominal tear load
+TOAST_CRUSH_N = 14.0
+UP_SET, DOWN_SET = 18.0, 15.0  # irreversible loads on the supports
+LOAD_ALLOWANCE_N = 0.05  # measurement allowance at a damage boundary
+POSE_ALLOWANCE_M = 0.00025
+ANGLE_ALLOWANCE_DEG = 0.1
+WINDOW_HALF, FOOT_HALF = 11.0, 5.0  # degrees about each of three centres
+BRIDGE_TOP = 0.0255  # above the lid underside
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -60,7 +70,7 @@ POT_T = 0.004                                 # the porcelain
 POT_R, POT_WALL_H, POT_FLOOR = 0.075, 0.130, 0.006   # the body: outer radius, the straight wall up to, its bottom
 NECK_R, NECK_Z0, RIM_Z = 0.035, 0.162, 0.175  # the neck: inner radius, from (the shoulder's end) up to the rim
 LID_R, LID_RIM_T = 0.046, 0.0025              # the lid: radius, its rim's thickness (the underside is flat)
-PATCH_R, LID_TOP = 0.022, 0.0115              # the flat patch in its middle (where a knob would be): radius, its top
+PATCH_R, LID_TOP = 0.022, 0.0115              # floor of the central bridge recess
 LID_MASS, LID_MU, LID_COM = 0.110, 0.35, 0.004
 STEAM = (2.5, 4.5)                            # the steam's stick (N; hidden)
 BASKET_R, BASKET_H = 0.022, 0.035             # the infuser's basket
@@ -74,7 +84,7 @@ BOWL_R, BOWL_T, BOWL_RIM = 0.052, 0.004, 0.018   # the drip bowl: its floor's ra
 TOASTER = (0.280, 0.170, 0.190)               # x, y, tall
 SLOT_L, SLOT_W, SLOT_D = 0.130, 0.026, 0.150  # a slot: long (x), wide (y), deep (its top to the rack)
 SLOT_Y = 0.035                                # the slots' middles at y = +-
-TOAST = (0.110, 0.012, 0.100)                 # the slice: long (x), thick (y), tall
+TOAST_LENGTH, TOAST_HEIGHT = .110, .100       # breadth varies below the upper crust
 TOAST_MASS, TOAST_MU = 0.025, 0.6
 HOLD = (0.8, 2.0)                             # the guard wires' hold (N; hidden)
 # ---- the egg box
@@ -148,17 +158,22 @@ def make_spec(seed, variant=None):
     posts = [[bx, by + (c - 1) * PITCH, POST_R[0]] for c in (0.5, 1.5)]                       # between four cups
     posts += [[bx, by + s_ * (1.5 * PITCH), EDGE_R] for s_ in (-1, 1)]                       # along the side walls
     posts += [[bx + s_ * PITCH, by + (c - 1) * PITCH, EDGE_R] for s_ in (-1, 1) for c in (0.5, 1.5)]   # front, back
+    window = round(float(rng.uniform(27.0, 93.0)), 3)
+    breadth = round(float(rng.uniform(.0068, .0168)), 5)
     return {
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": round(BT + CMOUTH_Z + 0.06, 5),
         "teapot": {"center_xy": r5([px, py]), "rim_z": round(BT + RIM_Z, 5), "floor_z": round(BT + POT_FLOOR, 5)},
-        "lid": {"pos": r5([px, py, BT + RIM_Z]), "stick_N": round(steam, 3)},
-        "infuser": {"pos": r5([px + ix, py + iy, BT + POT_FLOOR]), "yaw_deg": round(yaw, 3), "stick_N": round(stick, 3)},
+        "lid": {"pos": r5([px, py, BT + RIM_Z]), "stick_N": round(steam, 3), "window_deg": window},
+        "infuser": {"pos": r5([px + ix, py + iy, BT + POT_FLOOR]), "yaw_deg": round(yaw, 3), "stick_N": round(stick, 3),
+                    "shoe_angle_deg": round(float(rng.uniform(-180., 180.)), 3),
+                    "shoe_travel_m": round(float(rng.uniform(.004, .013)), 5)},
         "rest": {"center_xy": r5([rx, ry]), "r": REST_R, "top_z": round(BT + REST_H, 5)},
         "bowl": {"center_xy": r5([wx, wy]), "r": BOWL_R, "top_z": round(BT + BOWL_T, 5)},
         "toaster": {"center_xy": r5([tx, ty]), "top_z": round(top, 5), "rack_z": round(rack, 5),
                     "slots_y": r5([ty - SLOT_Y, ty + SLOT_Y])},
-        "slice": {"pos": r5([tx + sx, ty - SLOT_Y, rack]), "hold_N": round(hold, 3)},
+        "slice": {"pos": r5([tx + sx, ty - SLOT_Y, rack]), "hold_N": round(hold, 3),
+                  "face_width_m": breadth},
         "box": {"center_xy": r5([bx, by]), "top_z": round(btop, 5), "cups_xy": [r5(c) for c in cups], "seat_z": round(BT + SEAT_Z, 5),
                 "posts_xyr": [r5(p) for p in posts], "post_top_z": round(btop + POST_H, 5)},
         "egg": {"index": k, "xy": r5(cups[k]), "bottom_z": round(BT + SEAT_Z, 5), "crack_N": round(crack, 3)},
@@ -172,8 +187,8 @@ def make_spec(seed, variant=None):
         "eggcup": {"center_xy": r5([ux + EGGCUP_DXY[0], uy + EGGCUP_DXY[1]]), "seat_z": round(tf + SEAT_Z, 5)},
         "place": {"center_xy": r5([ux + PLACE_DXY[0], uy + PLACE_DXY[1]])},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["lid.stick_N (how hard the steam holds the lid on the teapot)", "infuser.stick_N (how hard the wet leaves stick the infuser)",
-                   "slice.hold_N (how hard the guard wires hold the slice)", "egg.crack_N (the squeeze that cracks the brown egg)",
+        "hidden": ["infuser.shoe_angle_deg and shoe_travel_m (slide-on shoe beneath the basket)", "lid.window_deg (phase of the concealed retaining windows)", "lid.stick_N (how hard the steam holds the lid on the teapot)", "infuser.stick_N (how hard the wet leaves stick the infuser)",
+                   "slice.face_width_m (breadth below the top crust)", "slice.hold_N (how hard the guard wires hold the slice)", "egg.crack_N (the squeeze that cracks the brown egg)",
                    "cap.pull_N (the pull that the crimp lets go of)"],
     }
 
@@ -308,6 +323,18 @@ def add_teapot(A, spec):
     _hull(A, P + "/Floor", _prism(_poly(POT_R, 64), 0.0, POT_FLOOR), inside)
     _shell(A, P + "/Wall", [(ri, POT_R, POT_FLOOR), (ri, POT_R, POT_WALL_H)], 64, look=china)
     _shell(A, P + "/Shoulder", shoulder, 64, look=china)
+    # The load pin's indicator is flush with the taper, visible from either side.
+    # Only the lens changes colour. It adds no contact surface or joint.
+    lamp = P + "/StudLamp"
+    points = []
+    for z in (.145, .151):
+        r = POT_R + (no - POT_R) * (z - POT_WALL_H) / (NECK_Z0 - POT_WALL_H) + .00025
+        points.extend((r * x, r * y, z) for x, y in _poly(1., 64))
+    faces = [[k, (k+1) % 64, 64+(k+1) % 64, 64+k] for k in range(64)]
+    A.mesh(lamp, points, faces, A.mat("StudLens", (.10, .085, .065), .35))
+    amber = A.mat("StudLampAmber", (.98, .45, .015), .35, emissive=(.9, .25, .005))
+    lit = A.mesh(P + "/StudLampLit", [(x*1.002, y*1.002, z) for x,y,z in points], faces, amber)
+    UsdGeom.Imageable(lit).MakeInvisible()
     _shell(A, P + "/Neck", [(ni, no, NECK_Z0), (ni, no, RIM_Z - 0.003)], 48, look=china)
     _shell(A, P + "/Rim", [(ni, no, RIM_Z - 0.003), (ni, no, RIM_Z)], 48, look=blue)
     _shell(A, P + "/Band", [(POT_R - 0.0005, POT_R + 0.0006, 0.080), (POT_R - 0.0005, POT_R + 0.0006, 0.092)], 64, look=blue)
@@ -334,22 +361,98 @@ def add_teapot(A, spec):
     _hull(A, L + "/Col", pts(64), pm=A.pmat("lid_china", LID_MU, LID_MU - 0.05), offset=0.0002)
     _hull(A, L + "/Body", pts(96), china)
     _shell(A, L + "/Bead", [(LID_R - 0.004, LID_R + 0.0002, 0.0005), (LID_R - 0.004, LID_R + 0.0002, LID_RIM_T + 0.0004)], 64, look=blue)
-    _hull(A, L + "/KnobStub", _prism(_poly(0.006, 20), LID_TOP - 0.0002, LID_TOP + 0.0002), A.mat("KnobStub", (.55, .50, .44), .8))
+    add_pouring_lock(A, spec, L, pm, blue)
     _damp(prim, 0.5)
     # the infuser: its frame at its basket's bottom middle, turned so that its loop's opening faces its x
     f = spec["infuser"]
     prim, I = _part(A, "infuser", f["pos"], float(f["yaw_deg"]), INF_MASS, (0, 0, 0.016), (1.4e-5, 1.4e-5, 1.2e-5))
     steel = A.mat("InfuserSteel", (.80, .81, .83), .2, .95); mesh = A.mat("InfuserMesh", (.55, .56, .58), .45, .8)
     pm_i = A.pmat("infuser_steel", INF_MU, INF_MU - 0.05)
-    _hull(A, I + "/BasketCol", _prism(_poly(BASKET_R, 24), 0.0, BASKET_H), pm=pm_i)
+    _hull(A, I + "/BasketCol", _prism(_poly(BASKET_R, 24), .007, BASKET_H), pm=pm_i)
+    add_basket_shoe(A, I, f, steel, pm_i)
     _hull(A, I + "/StemCol", _prism(_poly(0.0025, 8), BASKET_H - 0.0005, BASKET_H + LOOP_GAP + 0.0005), pm=pm_i)
-    A.prism(I + "/Basket", (0.0, 0.0, BASKET_H / 2), BASKET_R - 0.0004, BASKET_H - 0.002, mesh, 48)
-    A.prism(I + "/Base", (0.0, 0.0, 0.0008), BASKET_R, 0.0016, steel, 48)
+    A.prism(I + "/Basket", (0.0, 0.0, (BASKET_H+.007) / 2), BASKET_R - 0.0004, BASKET_H - .007, mesh, 48)
+    A.prism(I + "/BaseBand", (0.0, 0.0, .0105), BASKET_R, .007, steel, 48)
     A.prism(I + "/Brim", (0.0, 0.0, BASKET_H - 0.0012), BASKET_R + 0.0008, 0.0024, steel, 48)
+    enamel = A.mat("BasketRimEnamel", (.95, .72, .16), .45)
+    for j, (dx, dy) in enumerate(((.019,0.), (0.,.019), (-.019,0.), (0.,-.019))):
+        A.prism(I + f"/BrimMark{j}", (dx, dy, BASKET_H+.00015), .0016, .0003, enamel, 16)
     A.prism(I + "/Stem", (0.0, 0.0, BASKET_H + LOOP_GAP / 2), 0.0025, LOOP_GAP + 0.001, steel, 12)
     for k, p in enumerate(loop_pieces()):
         _hull(A, I + f"/LoopCol{k:02d}", p, pm=pm_i); _hull(A, I + f"/Loop{k:02d}", p, steel)
     _damp(prim, 0.8, 0.3)
+
+
+def add_basket_shoe(A, basket, f, steel, pm):
+    """A folded mounting shoe slides over a short T-headed tank fitting."""
+    x, y, floor = f["pos"]
+    stud = ROOT + "/BasketStud"
+    A.xform(stud, (x, y, floor), f["yaw_deg"] + f["shoe_angle_deg"])
+    for name, width, lo, hi in (("Shank", .0036, 0., .0042), ("Head", .009, .0042, .0058)):
+        _solid(A, stud + "/" + name, _box((-.004, -width/2, lo), (.004, width/2, hi)), steel, pm, .0001)
+
+    shoe = basket + "/Shoe"
+    A.xform(shoe, (0., 0., 0.), f["shoe_angle_deg"])
+    for i, (fx, fy) in enumerate(((-.015,0.), (.008,.016), (.008,-.016))):
+        _solid(A, shoe + f"/Foot{i}", _prism(_poly(.002, 12), 0., .0072, fx, fy), steel, pm)
+    # The underside of the mesh clears the T-head. Two inward lips capture it.
+    end = f["shoe_travel_m"]
+    _solid(A, shoe + "/Heel", _box((-.008,-.009,.001), (-.0047,.009,.0072)), steel, pm, .0001)
+    for suffix, sign in (("Left", 1), ("Right", -1)):
+        for name, inner, low, high in (("Lip", .0025, .001, .0023), ("Web", .0065, .0023, .0072)):
+            y0, y1 = sorted((sign * inner, sign * .009))
+            points = _box((-.0047, y0, low), (end, y1, high))
+            _solid(A, shoe + "/" + name + suffix, points, steel, pm, .0001)
+    tear = A.box(basket + "/Tear", (0.,-.0217,.013), (.011,.001,.0035),
+                 A.mat("TornMesh", (.08,.06,.04), .8))
+    UsdGeom.Imageable(tear).MakeInvisible()
+
+
+def sector(ri, ro, lo, hi, bottom, top):
+    angles = np.radians([lo, hi])
+    return _prism([(r * math.cos(a), r * math.sin(a)) for a in angles for r in (ri, ro)], bottom, top)
+
+
+def add_pouring_lock(A, spec, lid, pm, blue):
+    """Three hooked feet, the divided keeper beneath the rim, and its visible spring pointer."""
+    steel = A.mat("KeeperSteel", (.50, .53, .54), .35, .7)
+    amber = A.mat("SetWarning", (.95, .39, .025), .4)
+    white = A.mat("GaugeWhite", (.92, .94, .90), .4)
+    # The recessed lift bridge runs along local y. Slim jaws can get under its lips.
+    _solid(A, lid + "/BridgeWeb", _box((-.005, -.010, LID_TOP), (.005, .010, BRIDGE_TOP-.003)), blue, pm)
+    _solid(A, lid + "/BridgeTop", _box((-.011, -.013, BRIDGE_TOP-.003), (.011, .013, BRIDGE_TOP)), blue, pm)
+    _shell(A, lid + "/WellCol", [(.0255, LID_R, LID_RIM_T), (.0255, .0285, BRIDGE_TOP)], 32, pm=pm)
+    _shell(A, lid + "/Well", [(.0255, LID_R, LID_RIM_T), (.0255, .0285, BRIDGE_TOP)], 32, look=blue)
+    # Raised vent flutes divide the top face into patches too narrow for a cup.
+    for y in (-.008, 0, .008):
+        _solid(A, lid + "/Flute" + str(int(1000*y)+8), _box((-.011,y-.0008,BRIDGE_TOP),(.011,y+.0008,BRIDGE_TOP+.0015)), steel, pm)
+    x, y = spec["teapot"]["center_xy"]
+    z = spec["teapot"]["rim_z"]
+    prim, band = _part(A, "keeper", (x, y, z), 0, KEEPER_MASS, (0,0,-.0035), (3e-5,3e-5,5e-5))
+    phase = spec["lid"]["window_deg"]
+    for k in range(3):
+        angle = 120*k
+        _solid(A, lid + f"/Leg{k}", sector(.0245,.027,angle-FOOT_HALF,angle+FOOT_HALF,-.009,0), steel, pm)
+        _solid(A, lid + f"/Foot{k}", sector(.0245,.0333,angle-FOOT_HALF,angle+FOOT_HALF,-.009,-.0065), steel, pm)
+        limits = np.linspace(phase+angle+WINDOW_HALF, phase+angle+120-WINDOW_HALF, 8)
+        for j,(lo,hi) in enumerate(zip(limits,limits[1:])):
+            _solid(A, band + f"/Land{k}_{j}", sector(.0295,.0343,lo,hi,-.0045,-.0025), steel, pm)
+    # Fixed amber side marks flank the moving pointer at 55% of torsional yield.
+    for sign in (-1, 0, 1):
+        dx = sign*.056*math.sin(math.radians(.55*TWIST_SET))
+        A.box(ROOT+"/Teapot/SideMark"+str(sign+1), (dx,-.058,RIM_Z-.0105), (.00045,.003,.003), amber if sign else white)
+    # A radial indicator rod ends outside the lid; its fixed scale is on the pot.
+    A.box(band + "/PointerArm", (0,-.043,-.008), (.002,.026,.002), steel)
+    A.box(band + "/Pointer", (0,-.056,-.008), (.011,.003,.0004), blue)
+    A.box(band + "/Index", (0,-.0575,-.0088), (.0007,.0015,.0018), blue)
+    for name,dz,mat in (("Zero",0,white),("Pull",.55*UP_SET/KEEPER_K,amber),("Press",-.55*DOWN_SET/KEEPER_K,amber)):
+        A.box(ROOT+"/Teapot/"+name+"Line", (.007,-.056,RIM_Z-.008+dz), (.004,.003,.0005), mat)
+
+
+def slice_profile(spec):
+    width = spec["slice"]["face_width_m"]
+    h = TOAST_HEIGHT
+    return [(0., .70*width), (.20*h, width), (.88*h, width), (h, .006)]
 
 
 def add_toaster(A, spec):
@@ -377,11 +480,21 @@ def add_toaster(A, spec):
                 _hull(A, P + f"/Slot{i}Wire{k}{'NP'[s > 0]}", _box((-hl + 0.012 + 0.026 * k, y0, rack + 0.01), (-hl + 0.014 + 0.026 * k, y1, top - 0.02)), wire)
     A.box(P + "/Lever", (X / 2 + 0.012, 0.0, 0.06), (0.024, 0.030, 0.012), dark, .003)
     A.prism(P + "/Dial", (X / 2 + 0.004, -0.04, 0.06), 0.014, 0.008, chrome, 24)
-    prim, T = _part(A, "slice", spec["slice"]["pos"], 0.0, TOAST_MASS, (0, 0, TOAST[2] / 2))
-    tl, tw, th = TOAST
-    crumb = A.mat("ToastCrumb", (.93, .80, .55), .8); crust = A.mat("ToastCrust", (.55, .33, .12), .8)
-    _solid(A, T + "/Crust", _box((-tl / 2, -tw / 2, 0.0), (tl / 2, tw / 2, th)), crust, A.pmat("toast", TOAST_MU, TOAST_MU - 0.05))
-    _hull(A, T + "/Crumb", _box((-tl / 2 + 0.004, -tw / 2 - 0.0002, 0.004), (tl / 2 - 0.004, tw / 2 + 0.0002, th - 0.004)), crumb)
+    prim, T = _part(A, "slice", spec["slice"]["pos"], 0.0, TOAST_MASS, (0, 0, TOAST_HEIGHT / 2))
+    tl, th = TOAST_LENGTH, TOAST_HEIGHT
+    width = spec["slice"]["face_width_m"]
+    crumb = A.mat("ToastCrumb", (.93, .80, .55), .8)
+    crust = A.mat("ToastCrust", (.55, .33, .12), .8)
+    # Cross-section of a puffed rusk. The top crust has the same width on all slices.
+    profile = slice_profile(spec)
+    points = [[x, side*w/2, z] for z,w in profile for side in (-1, 1) for x in (-tl/2, tl/2)]
+    _solid(A, T+"/Crust", points, crust, A.pmat("toast", TOAST_MU, TOAST_MU-.05))
+    for side in (-1, 1):
+        face = _box((-.050, side*width/2-.0001, .021), (.050, side*width/2+.0001, .087))
+        _hull(A, T+("/CrumbFront" if side < 0 else "/CrumbBack"), face, crumb)
+    # A split in the top crust is visible from the toaster camera after crushing.
+    split = A.box(T+"/Split", (.009,0,th+.00012), (.038,.0018,.0003), dark)
+    UsdGeom.Imageable(split).MakeInvisible()
     _damp(prim, 0.5)
 
 
@@ -591,8 +704,7 @@ def build_scene(A, spec, backdrop=True):
 
 
 def post_build(H, spec):
-    """The declared mechanisms: three fixed joints and the crimp's D6 joint, world -> part, each breaking at its hidden
-    force."""
+    """Three breakaway holds, the crimp's D6 and the retaining band's axial and torsion springs."""
     stage = H["stage"]; UsdGeom.Scope.Define(stage, ROOT + "/Mech")
 
     def hold(kind, path, part, pos, yaw, force, torque):
@@ -612,7 +724,19 @@ def post_build(H, spec):
     for ax in ("rotX", "rotY", "rotZ"):                    # low > high: the axis is locked
         la = UsdPhysics.LimitAPI.Apply(c, ax); la.CreateLowAttr(1.0); la.CreateHighAttr(-1.0)
     PhysxSchema.PhysxJointAPI.Apply(c)
-    return {"steam": STEAM_J, "leaves": LEAVES_J, "guard_wires": WIRES_J, "crimp": CRIMP_J}
+    joint = hold(UsdPhysics.Joint, KEEPER_J, "keeper", spec["lid"]["pos"], 0, 1.e8, 1.e8)
+    for axis, lo, hi in (("transX",1,-1), ("transY",1,-1), ("rotX",1,-1), ("rotY",1,-1),
+                         ("transZ",-.018,.018), ("rotZ",-16.,16.)):
+        limit = UsdPhysics.LimitAPI.Apply(joint, axis)
+        limit.CreateLowAttr(lo)
+        limit.CreateHighAttr(hi)
+    spring = UsdPhysics.DriveAPI.Apply(joint, "transZ")
+    spring.CreateTypeAttr("force"); spring.CreateStiffnessAttr(KEEPER_K); spring.CreateDampingAttr(9.0)
+    spring.CreateTargetPositionAttr(KEEPER_MASS*9.81/KEEPER_K); spring.CreateMaxForceAttr(180.)
+    twist = UsdPhysics.DriveAPI.Apply(joint, "rotZ")
+    twist.CreateTypeAttr("force"); twist.CreateStiffnessAttr(.0035); twist.CreateDampingAttr(.00022)
+    twist.CreateTargetPositionAttr(0.); twist.CreateMaxForceAttr(2.)
+    return {"steam": STEAM_J, "leaves": LEAVES_J, "guard_wires": WIRES_J, "crimp": CRIMP_J, "keeper": KEEPER_J}
 
 
 def add_lights(A, spec):
@@ -622,7 +746,7 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
-STATIC = (("/Toaster/", "toaster"), ("/Teapot/", "teapot"), ("/Rest/", "rest"), ("/Bowl/", "bowl"), ("/Carton/", "box"), ("/Neighbours/", "neighbour"),
+STATIC = (("/BasketStud/", "basket_stud"), ("/Toaster/", "toaster"), ("/Teapot/", "teapot"), ("/Rest/", "rest"), ("/Bowl/", "bowl"), ("/Carton/", "box"), ("/Neighbours/", "neighbour"),
           ("/EggHolder/", "cup"), ("/Tray/", "tray"), ("/Plate/", "plate"), ("/Bottle/", "bottle"), ("/Holder/", "holder"), ("/Bin/", "bin"), ("/Bench/", "counter"))
 
 
@@ -663,7 +787,7 @@ def geometry(env):
     sp = env.spec; g = {}
     pose = {k: (np.asarray(s["pos"], float), _R(s["quat_wxyz"])) for k, s in ((k, env.part_state(k)) for k in PARTS)}
     p, R = pose["lid"]; t = sp["teapot"]
-    g["lid"] = {"above_rim": float(p[2] - t["rim_z"]), "off": _off(p, t["center_xy"]), "tilt": _tilt(R), "top": p + R @ np.array([0, 0, LID_TOP]),
+    g["lid"] = {"above_rim": float(p[2] - t["rim_z"]), "off": _off(p, t["center_xy"]), "tilt": _tilt(R), "top": p + R @ np.array([0, 0, BRIDGE_TOP+.0015]),
                 "above_rest": float(p[2] - sp["rest"]["top_z"])}
     p, R = pose["infuser"]; b = sp["bowl"]
     mid = p + R @ np.array([0.0, 0.0, BASKET_H / 2])
@@ -671,8 +795,8 @@ def geometry(env):
     g["infuser"] = {"loop": p + R @ np.array([0.0, 0.0, BASKET_H + LOOP_GAP + LOOP_R]), "axis": R[:, 0], "tilt": _tilt(R), "above_rim": low - t["rim_z"],
                     "above_bowl": low - b["top_z"], "bowl_r": _off(mid, b["center_xy"]), "inside": bool(_off(mid, t["center_xy"]) < POT_R and mid[2] < t["rim_z"])}
     p, R = pose["slice"]; o = sp["toaster"]; pl = sp["plate"]
-    c = [p + R @ np.array([x, y, z]) for x in (-TOAST[0] / 2, TOAST[0] / 2) for y in (-TOAST[1] / 2, TOAST[1] / 2) for z in (0.0, TOAST[2])]
-    mid = p + R @ np.array([0.0, 0.0, TOAST[2] / 2]); low = float(min(q[2] for q in c))
+    c = [p + R @ np.array([x, y, z]) for x in (-TOAST_LENGTH / 2, TOAST_LENGTH / 2) for z, w in slice_profile(sp) for y in (-w / 2, w / 2)]
+    mid = p + R @ np.array([0.0, 0.0, TOAST_HEIGHT / 2]); low = float(min(q[2] for q in c))
     g["slice"] = {"mid": mid, "top": float(max(q[2] for q in c)), "low": low, "above_plate": low - pl["top_z"], "plate_r": _off(mid, pl["center_xy"]),
                   "inside": bool(abs(mid[0] - o["center_xy"][0]) < TOASTER[0] / 2 and abs(mid[1] - o["center_xy"][1]) < TOASTER[1] / 2 and mid[2] < o["top_z"])}
     p, R = pose["egg"]; u = sp["eggcup"]
@@ -688,25 +812,171 @@ def geometry(env):
     return g
 
 
+def on_contact_wants(a, b):
+    return any(n in ("egg","slice") for n in (a,b)) and any(n.startswith(("tool:", "robot:")) for n in (a,b))
+
+
+def on_contact(env, a, b, points, friction=()):
+    # The contact API groups both finger colliders under one tool name. Split by
+    # the hand midplane; orient normal impulses into the contacted food before summing.
+    part = "egg" if "egg" in (a,b) else "slice"
+    keyname = f"_{part}_impulses"
+    buckets = getattr(env, keyname, None)
+    if buckets is None:
+        buckets = {}
+        setattr(env, keyname, buckets)
+    origin, q = env.hand_pose()
+    across = _R(q)[:,1]
+    pose = env.part_state(part)
+    half_height = EGG_C if part == "egg" else TOAST_HEIGHT/2
+    middle = np.asarray(pose["pos"]) + _R(pose["quat_wxyz"])[:,2]*half_height
+    body = b if a == part else a
+    for point, impulse in points:
+        p, v = np.asarray(point), np.asarray(impulse)
+        jaw = bool(np.dot(p-origin, across)>0) if body.startswith("tool:") and env.jaw_opening() is not None else None
+        key = (body,jaw)
+        if np.dot(middle-p, v) < 0:
+            v = -v
+        buckets[key] = buckets.get(key, 0.) + v
+
+
+def contact_force(env, part):
+    impulses = getattr(env, f"_{part}_impulses", {})
+    result = sum(float(np.linalg.norm(v))*30 for v in impulses.values())
+    impulses.clear()
+    return result
+
+
+# The two edges of each foot, expressed in the lid frame.
+FOOT_EDGES = np.radians([angle + side for angle in (0, 120, 240) for side in (-FOOT_HALF, FOOT_HALF)])
+FOOT_XY = np.column_stack((np.cos(FOOT_EDGES), np.sin(FOOT_EDGES)))
+
+
+def foot_points(radius, height):
+    return np.column_stack((radius * FOOT_XY, np.full(len(FOOT_XY), height)))
+
+
+FOOT_TOP = foot_points(.032, -.0065)
+FOOT_HEELS = foot_points(.0245, -.0065)
+FOOT_TOES = foot_points(.0333, -.0065)
+FOOT_BOTTOM = np.vstack((foot_points(.0245, -.009), foot_points(.0333, -.009)))
+
+
+def keeper_state(env, lid):
+    sp = env.spec["lid"]
+    st = getattr(env, "_keeper", None)
+    if st is None:
+        st = env._keeper = {"loads": [], "twists": [], "set": "", "proved": False, "removed": False}
+    keeper_pose = env.part_state("keeper")
+    shift = float(keeper_pose["pos"][2]) - sp["pos"][2]
+    # contact_tick stores the signed push on the alphabetically first body, here the keeper.
+    load = env.contact_tick.get("keeper|lid", {}).get("net", (0,0,0))[2] / 8
+    keeper_R = _R(keeper_pose["quat_wxyz"])
+    turn = math.degrees(math.atan2(keeper_R[1,0], keeper_R[0,0]))
+    st["twists"] = (st["twists"] + [turn])[-3:]
+    st["loads"] = (st["loads"] + [load])[-3:]
+    if len(st["loads"]) == 3 and not st["set"]:
+        median = sorted(st["loads"])[1]
+        median_turn = sorted(st["twists"])[1]
+        if median > UP_SET + LOAD_ALLOWANCE_N or median < -(DOWN_SET + LOAD_ALLOWANCE_N):
+            st["set"] = "lift" if median > 0 else "press"
+            target = .010 if median > 0 else -.010
+            UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(KEEPER_J), "transZ").GetTargetPositionAttr().Set(target)
+            env.event("keeper_bent", label="The retaining leaves took a permanent set", direction=st["set"])
+        elif abs(median_turn) > TWIST_SET + ANGLE_ALLOWANCE_DEG:
+            st["set"] = "twist"
+            target = math.copysign(10., median_turn)
+            UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(KEEPER_J), "rotZ").GetTargetPositionAttr().Set(target)
+            env.event("keeper_bent", label="The anti-rotation leaf kinked", direction=st["set"])
+    pose = env.part_state("lid")
+    centre = np.asarray(pose["pos"]) - sp["pos"]
+    rotation = _R(pose["quat_wxyz"])
+    # Measure the actual foot edges in the pot frame, including translation and tilt.
+    bearing = centre + FOOT_TOP @ rotation.T
+    toe = centre + FOOT_TOES @ rotation.T
+    heel = centre + FOOT_HEELS @ rotation.T
+    directions = np.degrees(np.arctan2(bearing[:, 1], bearing[:, 0]))
+    window_distance = np.abs((directions - turn - sp["window_deg"] + 60.) % 120. - 60.)
+    edge_slack = math.degrees(POSE_ALLOWANCE_M / .032)
+    backed = (np.all(window_distance >= WINDOW_HALF - edge_slack)
+              and np.all(np.linalg.norm(toe[:, :2], axis=1) >= .0295 - POSE_ALLOWANCE_M)
+              and np.all(np.linalg.norm(heel[:, :2], axis=1) <= .0343 + POSE_ALLOWANCE_M)
+              and np.all(bearing[:, 2] <= shift - .0045 + POSE_ALLOWANCE_M))
+    # A captive lid can carry a bent band above the rim. Its feet must clear both.
+    clearance_height = max(0., shift - .0025)
+    if not st["removed"] and (np.min(centre[2] + FOOT_BOTTOM @ rotation[2]) >= clearance_height - POSE_ALLOWANCE_M
+                              or lid["off"] > LID_R + NECK_R + POT_T):
+        st["removed"] = True
+    if not backed or st["set"]:
+        st["proved"] = False
+    elif st["removed"] and shift > .00045 and load > 0.:
+        if not st["proved"]:
+            env.event("keeper_checked", label="All three feet carried the band on the return check")
+        st["proved"] = True
+    return {"keeper_turn_deg":round(turn,4), "keeper_up_mm":round(shift*1000,3), "keeper_axial_N": round(load,4),
+            "keeper_set":st["set"], "keeper_proved":st["proved"], "keeper_removed":st["removed"]}
+
+
 def extra_state(env):
-    """30 Hz, for verify.py (mm, deg). Latched: lid_free (its underside rose 3 mm off the rim), infuser_out (its lowest
-    point rose above the rim), slice_out (its lowest point rose above the toaster's top), cap_unseated (the crimp let
-    go: moved 1.5 mm or tilted 5 deg), spilled (the carafe tipped over 10 deg), spoon_out. The rest is where each part is now."""
+    """30 Hz, for verify.py (mm, deg). Latched: lid_free (the feet cleared the rim), infuser_out (its lowest
+    point rose above the rim), slice_out (its lowest point rose above the toaster's top), cap_unseated (crimp joint broke),
+    spilled (carafe tipped beyond its limit), spoon_out. The rest is where each part is now."""
     st = getattr(env, "_bt", None)
     if st is None:
         st = env._bt = {}
     g = geometry(env); mm = lambda v: round(1000 * v, 2)   # noqa: E731
     lid, i, s, e, c, k, p = (g[n] for n in ("lid", "infuser", "slice", "egg", "cap", "carafe", "spoon"))
-    for key, on, text in (("lid_free", lid["above_rim"] > 0.003, "the lid is off the teapot"), ("infuser_out", i["above_rim"] > 0.0, "the infuser is out of the teapot"),
+    keeper = keeper_state(env, lid)
+    stud_pair = env.contact_tick.get("basket_stud|infuser", {})
+    stud_load = round(float(np.linalg.norm(stud_pair.get("net", (0., 0., 0.)))) / 8, 3)
+    # A short peak hold lets the operator inspect a pulse after a guarded stop.
+    now = env.world.current_time
+    if stud_load >= BASKET_WARNING_N:
+        env._stud_warning_until = now + 2.
+    lit = now < getattr(env, "_stud_warning_until", -1.)
+    if lit != st.get("stud_warning", False):
+        lens = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/Teapot/StudLampLit"))
+        if lit:
+            lens.MakeVisible()
+        else:
+            lens.MakeInvisible()
+    st["stud_warning"] = lit
+    env._stud_loads = (getattr(env, "_stud_loads", []) + [stud_load])[-3:]
+    if len(env._stud_loads) == 3 and sorted(env._stud_loads)[1] > BASKET_TEAR_N + LOAD_ALLOWANCE_N and not st.get("shoe_torn"):
+        st["shoe_torn"] = True
+        # Once the lips rip away the basket lifts loose. Its feet still support it.
+        shoe = PARTS["infuser"] + "/Shoe/"
+        for name in ("LipLeft", "LipRight"):
+            lip = env.stage.GetPrimAtPath(shoe+name+"Col")
+            UsdPhysics.CollisionAPI(lip).GetCollisionEnabledAttr().Set(False)
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(shoe+name)).MakeInvisible()
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["infuser"]+"/Tear")).MakeVisible()
+        env.event("shoe_torn", label="The retaining shoe tore loose from the mesh")
+    squeeze = contact_force(env, "slice")
+    history = (getattr(env, "_bread_loads", []) + [squeeze])[-3:]
+    env._bread_loads = history
+    if len(history) == 3 and sorted(history)[1] > TOAST_CRUSH_N + LOAD_ALLOWANCE_N and not st.get("slice_crushed"):
+        st["slice_crushed"] = True
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["slice"]+"/Split")).MakeVisible()
+        env.event("slice_crushed", label="The dry toast split under the jaws")
+
+    # The crimp permits lateral travel while intact. Only the physics break releases it.
+    new_events = env.events[getattr(env, "_bt_event_index", 0):]
+    crimp_broke = any(e.get("kind") == "joint_broke" and e.get("joint") == CRIMP_J for e in new_events)
+    env._bt_event_index = len(env.events)
+    for key, on, text in (("lid_free", keeper["keeper_removed"], "the lid is off the teapot"), ("infuser_out", i["above_rim"] > 0.0, "the infuser is out of the teapot"),
                           ("slice_out", s["low"] > env.spec["toaster"]["top_z"], "the slice is out of the toaster"),
-                          ("cap_unseated", abs(c["up"]) > 0.0015 or c["off"] > 0.0015 or c["tilt"] > 5.0, "the crimp lets go"),
-                          ("spilled", k["tilt"] > TILT_SPILL, "the carafe tipped: the water spills"), ("spoon_out", not p["inside"], "the spoon is out of the carafe")):
+                          ("cap_unseated", crimp_broke, "the crimp lets go"),
+                          ("spilled", k["tilt"] > TILT_SPILL + ANGLE_ALLOWANCE_DEG, "the carafe tipped: the water spills"), ("spoon_out", not p["inside"], "the spoon is out of the carafe")):
         if on and not st.get(key):
             env.event(key, label=text)
         st[key] = bool(on or st.get(key))
-    return {**st, "lid_above_rim_mm": mm(lid["above_rim"]), "lid_off_mm": mm(lid["off"]), "lid_tilt_deg": round(lid["tilt"], 2),
+    # Preserve positive plate contact even when its net push rounds to 0.000 N.
+    plate_push = env.contact_tick.get("plate|slice", {}).get("net", ())
+    return {**st, **keeper, "shoe_torn": bool(st.get("shoe_torn")), "slice_crushed": bool(st.get("slice_crushed")), "slice_contact_N":round(squeeze,5), "egg_contact_N": round(contact_force(env, "egg"), 5), "lid_above_rim_mm": mm(lid["above_rim"]), "lid_off_mm": mm(lid["off"]), "lid_tilt_deg": round(lid["tilt"], 2),
             "infuser_inside": i["inside"], "infuser_bowl_r_mm": mm(i["bowl_r"]), "infuser_above_bowl_mm": mm(i["above_bowl"]), "infuser_tilt_deg": round(i["tilt"], 2),
             "slice_inside": s["inside"], "slice_plate_r_mm": mm(s["plate_r"]), "slice_above_plate_mm": mm(s["above_plate"]),
+            "slice_bears_on_plate": any(v != 0 for v in plate_push),
             "egg_lift_mm": mm(e["lift"]), "egg_cup_r_mm": mm(e["cup_r"]), "egg_cup_up_mm": mm(e["cup_up"]), "egg_tilt_deg": round(e["tilt"], 2),
             "cap_bin_dx_mm": mm(c["bin"][0]), "cap_bin_dy_mm": mm(c["bin"][1]), "cap_bin_up_mm": mm(c["bin"][2]),
             "carafe_tilt_deg": round(k["tilt"], 2), "carafe_moved_mm": mm(k["moved"]),
@@ -728,17 +998,19 @@ def privileged_observation(env):
     lid, i, s, e, c, k, p = (g[n] for n in ("lid", "infuser", "slice", "egg", "cap", "carafe", "spoon"))
     ps, Rs = p["frame"]
     objs = {
-        "lid": {**pose("lid"), "top_center_xyz": L(lid["top"]), "radius_m": LID_R, "flat_patch_r_m": PATCH_R, "height_m": LID_TOP, "mass_kg": LID_MASS,
+        "lid": {**pose("lid"), "top_center_xyz": L(lid["top"]), "radius_m": LID_R, "height_m": BRIDGE_TOP+.0015, "mass_kg": LID_MASS,
                 "tilt_deg": round(lid["tilt"], 3), "underside_above_rim_m": round(lid["above_rim"], 5), "underside_above_rest_m": round(lid["above_rest"], 5),
                 "off_teapot_axis_m": round(lid["off"], 5),
-                "note": "pos = its underside's middle (flat); its top rises to a flat patch in the middle; stuck to the teapot's rim by steam (how hard is not reported)"},
+                "bridge_top_xyz": L(np.asarray(env.part_state("lid")["pos"])+_R(env.part_state("lid")["quat_wxyz"])[:,2]*BRIDGE_TOP),
+                "bridge_span_m": [.022,.026], "web_width_m": .010, "well_radius_m": .0255,
+                "note": "Recessed fluted bridge along local y. pos is the middle of the porcelain underside."},
         "infuser": {**pose("infuser"), "loop_center_xyz": L(i["loop"]), "loop_axis_xyz": L(i["axis"], 4), "loop_wire_mid_r_m": LOOP_R, "loop_wire_m": LOOP_W,
                     "basket_r_m": BASKET_R, "basket_h_m": BASKET_H, "mass_kg": INF_MASS, "tilt_deg": round(i["tilt"], 2), "bottom_above_rim_m": round(i["above_rim"], 5),
                     "bottom_above_bowl_m": round(i["above_bowl"], 5), "inside_teapot": i["inside"],
-                    "note": "pos = its basket's bottom middle; its loop stands upright on the basket, its opening (14 mm) facing along loop_axis_xyz; stuck by the wet leaves (how hard is not reported)"},
-        "slice": {**pose("slice"), "middle_xyz": L(s["mid"]), "top_z": round(s["top"], 5), "size_m": list(TOAST), "mass_kg": TOAST_MASS, "in_toaster": s["inside"],
+                    "note": "pos = its basket's bottom middle; its loop stands upright on the basket, its opening (14 mm) facing along loop_axis_xyz; wet leaves and a concealed slide-on shoe retain the basket"},
+        "slice": {**pose("slice"), "middle_xyz": L(s["mid"]), "top_z": round(s["top"], 5), "size_m": [TOAST_LENGTH, None, TOAST_HEIGHT], "mass_kg": TOAST_MASS, "in_toaster": s["inside"],
                   "lowest_above_plate_m": round(s["above_plate"], 5),
-                  "note": "pos = its bottom's middle; long side along x, 12 mm thick along y; held by the guard wires (how hard is not reported)"},
+                  "note": "pos = its bottom's middle; long side along x, face breadth along y must be measured; held by the guard wires (how hard is not reported)"},
         "egg": {**pose("egg"), "widest_d_m": round(2 * EGG_A * math.cos(math.radians(8.0)), 5), "height_m": 2 * EGG_C, "mass_kg": EGG_MASS, "friction": EGG_MU, "index": sp["egg"]["index"],
                 "note": "the brown egg; pos = the middle of its underside; widest at half its height; how hard it can be squeezed is not reported"},
         "cap": {**pose("cap"), "r_m": CAP_R, "flare_r_m": FLARE_R, "height_m": SKIRT_H + FLARE_H, "mass_kg": CAP_MASS,
@@ -749,7 +1021,9 @@ def privileged_observation(env):
                           "11 mm at its end; its middle line runs at z 0.01025 + 0.006 (x - 0.036) / 0.083 above the frame"},
         "carafe": {**pose("carafe"), "tilt_deg": round(k["tilt"], 2), "note": "pos = the bottom's centre; glass and water, 2 kg, free on the counter; tipped over 10 deg it spills"}}
     b, t, o, ca = sp["box"], sp["teapot"], sp["toaster"], sp["carafe"]
-    fx = {"teapot": {**t, "opening_r_m": NECK_R, "neck_z0": round(BT + NECK_Z0, 5), "inner_r_m": POT_R - POT_T, "body_r_m": POT_R},
+    fx = {"keeper": {"pointer_travel_m": round(float(env.part_state("keeper")["pos"][2])-sp["teapot"]["rim_z"], 5),
+                     "note": "Axial reading of the external pointer relative to its neutral line."},
+          "teapot": {**t, "opening_r_m": NECK_R, "neck_z0": round(BT + NECK_Z0, 5), "inner_r_m": POT_R - POT_T, "body_r_m": POT_R},
           "lid_rest": {"center_xy": sp["rest"]["center_xy"], "r_m": REST_R, "top_z": sp["rest"]["top_z"]},
           "drip_bowl": {"center_xy": sp["bowl"]["center_xy"], "r_m": BOWL_R, "top_z": sp["bowl"]["top_z"]},
           "toaster": {**o, "slot_m": [SLOT_L, SLOT_W, SLOT_D], "size_m": list(TOASTER), "slice_in_slot": 0},
@@ -793,6 +1067,8 @@ def CAMERAS(spec):
         "overview": MAIN_CAM,
         "tray": ((0.62, -0.62, BT + 0.55), (0.48, -0.17, BT + 0.02), 26.0),
         "teapot_top": ((0.52, 0.32, BT + 0.62), (0.48, 0.40, BT + 0.10), 24.0),        # down through the opening
+        "basket_detail": ((.40, .390, 1.37), (.48, .40, .839), 65.0),
+        "rim_detail": ((.48, .210, .995), (.48, .348, .968), 62.0),
         "egg_box": ((0.36, 0.05, BT + 0.50), (0.47, 0.165, BT + 0.05), 30.0),
         "toaster_top": ((0.16, 0.44, BT + 0.55), (0.03, 0.58, BT + 0.15), 24.0),
         "carafe_side": ((0.02, 0.22, BT + 0.24), (0.24, 0.43, BT + 0.10), 26.0),       # through the glass
