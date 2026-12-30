@@ -6,13 +6,17 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 50 tasks
+## 54 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
+| [adjust-the-flat-beater](adjust-the-flat-beater-standard/README.md) | Adjust the flat beater of a stand mixer | kitchen | ×3 | bowl mounting height; direction and magnitude of bowl inclination; bayonet entry depth; internal bayonet cam profile; initial clocking of the stop crown | Yunbei Zhang |
 | [align-the-light-beam](align-the-light-beam-standard/README.md) | Align a light beam with two mirrors | lab | ×2 | source offset and direction inside the hood; clamp shoe take-up; adjuster lead and drag; positions of each clamp’s thrust and return bearings; independent flag striker lengths and bottom stops; flag cap bearing positions and pin strengths; ground bevel and keeper ear strengths; independent screw-head elevations and stem support strengths | Yunbei Zhang |
+| [balance-the-surgical-microscope](balance-the-surgical-microscope-standard/README.md) | Balance a surgical microscope | hospital | ×2 | Camera adapter centre of mass in the tilt plane; Free position of the spring guide on the return stroke; Direction of each enclosed slide transmission; Depth of the drive land above each socket floor | Yunbei Zhang |
 | [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×5 | fill mass; film adhesion; bore depth and magnetic hold; probe parking retention; lid rack keeper setting; selector spring, turning direction and cam windows | Yunbei Zhang |
 | [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
+| [calibrate-the-slip-clutch](calibrate-the-slip-clutch-standard/README.md) | Calibrate a slip clutch | industrial | ×2 | Starting spring preload; Friction coefficient of the pack lining; Indexing of the reset cam on the drag-needle spindle; Shim height of the upper lock detent; Spring insert strength and brake drag; Elastic travel of the reset fork; Starting track of the reset cam | Yunbei Zhang |
+| [centre-the-pump-cover](centre-the-pump-cover-standard/README.md) | Centre a pump cover in a four-jaw chuck | industrial | ×2 | bore eccentricity and direction; dial zero; casting land skew; working depth of each jaw cup; working depth of each index bushing | Yunbei Zhang |
 | [change-the-bike-cassette](change-the-bike-cassette-standard/README.md) | Bicycle hub: lock ring, worn sprockets and spacer | home | ×5 | how hard the axle cap pulls off and goes on; how hard the lock ring turns; how hard each worn sprocket sits and each new one goes on; how hard the grease holds the spacer; independent positions of chips on the removal and tightening flanks of the lock ring thread; clock position of the usable lead on the rolled first thread | Yunbei Zhang |
 | [change-the-door-lock](change-the-door-lock-standard/README.md) | Door lock change: rose, clamp screw and cylinder | home | ×5 | key direction and turning torque; clamp thread hand and torque; cylinder pull-out force; rose screw friction; replacement shoe pickup and comparator gain; blind strike contact depth; replacement cam insertion angle, stop height and sliding resistance | Yunbei Zhang |
 | [change-the-milling-collet](change-the-milling-collet-standard/README.md) | Milling spindle: broken cutter, collet and new cutter at a set height | industrial | ×6 | click force of the lock button (8-16 N); break-away torque of the collet nut (1.2-2.2 N m); pull-out force of the stub (10-20 N); pull-out force of the old collet (20-35 N); press force of the new collet (15-30 N); friction of the cutter in the collet (3-6 N) | Yunbei Zhang |
@@ -67,7 +71,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 47 |
+| Yunbei Zhang | 51 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |
 | Yuan Liu | 1 |
