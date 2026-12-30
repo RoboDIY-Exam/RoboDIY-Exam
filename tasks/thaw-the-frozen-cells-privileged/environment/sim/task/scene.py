@@ -2,8 +2,8 @@
 
 Thaw the frozen cells and make their dish ready: six small jobs at one cell-culture bench. Every station is the mechanism
 of an earlier laboratory task, on one bench (top z = 0.80, robot base on a riser plate at z = 0.812; metres, Z up):
-  * a liquid-nitrogen dewar (static, 250 mm tall) closed by a heavy flush stopper whose only handle is a T-slot; its seal
-    and its weight are hidden; beside it a rubber mat for the stopper;
+  * a liquid-nitrogen dewar (static, 250 mm tall) closed by a heavy flush stopper whose slotted spring shutter conceals its lifting shoulders;
+    their direction, the seal and the stopper weight are hidden; beside it a rubber mat for the stopper;
   * in the dewar, 105 mm under its rim, three snap-cap cryo tubes in a ring in an aluminium insert; one, at a random place
     and turned some way, has a red lid (the marked one); frost holds it in its well (hidden);
   * a thaw block (static): 4 x 5 wells, all full but one in the back column; the marked tube goes there, and its lid is
@@ -16,6 +16,8 @@ Everything a part or a tool can touch is a real PhysX collider; the room, the wa
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   Seal       D6 world -> stopper: rotations locked, a capped velocity drive along z (cap = the hidden seal); 20 mm up the
              runtime hook lowers its break force and torque: the stopper is free (and lies loose when it is put back);
+  SocketSpring D6 stopper -> shutter: captive dust plate, sprung in lift and twist, with travel stops.
+  CarrierLeaf D6 world -> flask: a spring leaf retains the foot until it slides to the exit of the submerged guide.
   Frost      D6 world -> tube: height and uprightness locked, breaks at the hidden force;
   LidHinge   revolute tube -> tube lid at the rim's back edge, 0 to 110 deg;
   LidLatch   D6 tube -> tube lid that locks only the turn about the hinge; the runtime hook switches it off once a tool
@@ -23,11 +25,9 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   SnugN      D6 world -> tube (turns locked, z free down only, so that only a pull up loads it), off until the runtime hook
              places it at the tube's pose and switches it on when the tube stands seated and still in the block's free well
              (a snug fit); breaks at 20 N (four of them: the tube can be taken out and seated again);
-  Clamp      D6 world -> flask: all locked but the height, which is a spring that only a pull up loads (10 N/mm); breaks at the
-             hidden hold (on top of the flask's weight, 3.4 N; no torque limit);
+  Clamp      D6 world -> flask: free in the plane, rotations locked; axial spring that only a pull up loads; breaks at the hidden clamp force;
   DishSeal   D6 dish -> dish lid, which lies on the dish's rim: all locked but the turn (0.3 mm of play sideways; z free
-             down only, so that a press loads the dish and only a pull up loads the joint), breaks at the hidden pull; switched off by the hook once
-             the lid has turned 2 deg;
+             down only, so that a press loads the dish and only a pull up loads the joint), breaks in tension; also disabled after sufficient rotation or displacement from the seat;
   DishTwist  D6 dish -> dish lid: only the turn locked, breaks at the hidden twist.
 """
 import math
@@ -45,8 +45,8 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 230000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · seal, frost, latch, snug fit, clamp, stuck lid = declared joints (holds hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: the stopper's weight and seal, the frost, the lid's latch, the clamp, how the dish lid sticks."
+FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · socket spring, seal, frost, latch, snug fit, clamp and carrier leaf, stuck lid = declared joints (holds hidden)"
+INTRO_LINE = "Dish carrier turn and submerged slide direction and exit hidden. Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: socket bearing direction, stopper weight and seal, the frost, the lid's latch, the clamp, how the dish lid sticks."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -54,12 +54,16 @@ MAIN_CAM = ((1.12, -0.95, 1.66), (0.38, 0.05, 0.90), 28.0)
 PIP_OFF = (0.12, -0.15, 0.10)
 PIP_FOCAL = 42.0
 PP = ROOT + "/Parts/"
-PARTS = {k: PP + n for k, n in (("stopper", "Stopper"), ("cryotube", "CryoTube"), ("snaplid", "SnapLid"), ("flask", "Flask"),
+PARTS = {k: PP + n for k, n in (("stopper", "Stopper"), ("shutter", "Shutter"), ("cryotube", "CryoTube"), ("snaplid", "SnapLid"), ("flask", "Flask"),
                                 ("dish", "Dish"), ("platelid", "PlateLid"))}
 SEALABLE = {k: k == "platelid" for k in PARTS}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
 SEAL_J, FROST_J, HINGE_J, LATCH_J, SNUG_J, CLAMP_J, DSEAL_J, DTWIST_J = (
     ROOT + "/Mech/" + n for n in ("Seal", "Frost", "LidHinge", "LidLatch", "Snug", "Clamp", "DishSeal", "DishTwist"))
+KEEPER_J = ROOT + "/Mech/CarrierLeaf"
+SHUTTER_J = ROOT + "/Mech/SocketSpring"
+SHUTTER_RADIUS = 0.023
+LIFT_YIELD_MM, TURN_YIELD_DEG = 3.6, 14.0
+WARNING_FRACTION = 0.55
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -70,6 +74,7 @@ RECESS_R, RECESS_D, BORE_R = 0.062, 0.015, 0.0515                    # the reces
 CAP_R, CAP_H, PLUG_R, PLUG_H, PLUG_TIP = 0.060, 0.015, 0.050, 0.040, (0.040, 0.015)   # cap (flush), plug, its tapered end: radius, tall
 PLATE_T, SLOT, CHAMBER_R, CHAMBER_D = 0.004, (0.012, 0.030), 0.017, 0.009   # the T-slot (across, along), the chamber under it
 STOP_MU, STOP_MASS, SEAL = 0.4, (0.8, 1.1), (10.0, 16.0)              # mass (kg; hidden), the seal on top of it (N; hidden)
+STOPPER_OFF_M = 0.060                         # stage credit, with the same 0.2 mm pose allowance as placement
 SEAL_FREE = 0.020                             # the seal lets go this far up
 RUBBER = (0.160, 0.160, 0.005)                # the rubber mat
 INSERT_Z = 0.145                              # the insert's top above the bench
@@ -85,17 +90,24 @@ TUBE_MASS, SLID_MASS, TUBE_MU = 0.030, 0.005, 0.35
 FROST, POP = (1.5, 4.0), (2.0, 5.0)           # the frost's hold, the latch's pop force at the tab's middle (N; hidden)
 R_TAB = 2 * LID_R + TAB[0] / 2                # the tab's middle from the hinge
 SNUG_N, SNUGS = 20.0, 4                       # the snug fit in the block (N); how many times it can be made
+DECLARED_JOINTS = [SEAL_J, SHUTTER_J, KEEPER_J, FROST_J, HINGE_J, LATCH_J, CLAMP_J, DSEAL_J, DTWIST_J,
+                   *(f"{SNUG_J}{i}" for i in range(SNUGS))]
 # ---- the thaw block
 COLS, ROWS, PX, PY = 4, 5, 0.016, 0.020       # columns along x, rows along y; pitches (gaps between rims: 4 mm and 8 mm)
 BLOCK_H = 0.040
 # ---- the bath and the flasks
 TANK = (0.160, 0.270, 0.250, 0.012, 0.020)    # inside x, y, deep; walls; the base under the floor
 COVER_T, OPENING = 0.004, (0.130, 0.105)      # the cover on the rim; its opening over the middle flask (x, y)
-WATER, FPITCH = 0.050, 0.085                  # the water's depth; the flasks along y
+WATER, FPITCH = 0.050, 0.091                  # the water's depth; the flasks along y
 FB_R, F_CONE, F_NECK_R, F_TOP, F_LIP = 0.040, 0.085, 0.016, 0.126, (0.019, 0.004)
 F_MASS, F_MU = 0.35, 0.30
 HOLD = (6.0, 10.0)                            # the clamp's hold (N; hidden)
 CLAMP_K = 1.0e4                               # the clamp's spring (N/m): it gives 0.6 to 1 mm before it lets go
+LEAF_YIELD_MM = 1.8
+GUIDE_YIELD_N = 18.0
+GLASS_CRACK_N = 18.0
+SHOE_HALF_X, SHOE_HALF_Y, SHOE_H = .025, .028, .0035
+EXIT_CLEARANCE = .0012    # the base clears the keeper just before the far stop
 CORK = (0.060, 0.008)                         # the cork mat: radius, thick
 # ---- the petri dish
 DISH_R, DISH_WALL, DISH_H, DISH_BASE, DISH_MASS = 0.045, 0.0015, 0.014, 0.002, 0.15
@@ -103,6 +115,7 @@ PL_R, PL_SKIRT_T, PL_TOP_T, PL_SKIRT, PL_MASS = 0.0475, 0.001, 0.0015, 0.010, 0.
 SILICONE = (0.150, 0.003)                     # the mat under the dish: side, thick
 PULL, TWIST = (8.0, 14.0), (0.035, 0.055)     # how the lid sticks (N, N m; hidden)
 SLIP = 0.0003                                 # the stuck lid gives this much sideways: a hand that turns it is never quite centred
+CLIP_YIELD_N = 4.5                           # bending load of one moulded channel clip
 TURN_FREE = 2.0                               # turned this far on the dish (deg), the lid has let go
 
 
@@ -125,23 +138,32 @@ def make_spec(seed, variant=None):
     ins = [[dx + RING_R * math.cos(math.radians(ring + 120 * i)), dy + RING_R * math.sin(math.radians(ring + 120 * i))] for i in range(3)]
     wells = [[bx + (c - (COLS - 1) / 2) * PX, by + (r - (ROWS - 1) / 2) * PY] for r in range(ROWS) for c in range(COLS)]
     free = row * COLS + COLS - 1; bottom = NECK_UP - TUBE_L          # a seated tube's bottom, from its well's mouth
+    clocking = j(1.0)
+    # Balance shallow and oblique shoulder settings on both sides of the cross-slot direction.
+    near, far = (24., 52.) if rng.integers(2) else (0., 24.)
+    shoulder = math.copysign(near + (far - near) * abs(clocking), clocking)
+    # The short slide can be installed at any bearing on the bath rack.
+    guide_deg = j(90.) + (180. if rng.integers(2) else 0.)
+    guide_travel = u((.0055, .009))
+    bayonet_hand = -1 if rng.integers(2) else 1
+    release_deg = bayonet_hand * u((20., 55.))
     return {
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": round(rim + COVER_T + 0.02, 5),
         "dewar": {"center_xy": r5([dx, dy]), "top_z": round(top, 5), "insert_top_z": round(mouth, 5)},
-        "stopper": {"yaw_deg": round(slot, 3), "mass": round(mass, 4), "seal_N": round(seal, 3)},
+        "stopper": {"yaw_deg": round(slot, 3), "mass": round(mass, 4), "seal_N": round(seal, 3), "shoulder_deg": round(shoulder, 3)},
         "rubber_mat": {"center_xy": r5([rx, ry]), "size": list(RUBBER), "top_z": round(BT + RUBBER[2], 5)},
         "insert": {"wells_xy": [r5(w) for w in ins], "marked": k, "turns_deg": [round(ring + 120 * i, 2) for i in range(3)]},
         "tube": {"pos": r5([*ins[k], mouth + bottom]), "yaw_deg": round(turn, 3), "frost_N": round(frost, 3), "pop_N": round(pop, 3)},
         "block": {"center_xy": r5([bx, by]), "wells_xy": [r5(w) for w in wells], "free": free, "free_xy": r5(wells[free]), "row": row,
                   "top_z": round(bmouth, 5), "seat_z": round(bmouth + bottom, 5), "size": [round(COLS * PX + 0.012, 4), round(ROWS * PY + 0.012, 4), BLOCK_H]},
         "bath": {"center_xy": r5([wx, wy]), "floor_z": round(floor, 5), "rim_z": round(rim, 5), "cover_top_z": round(rim + COVER_T, 5), "water_z": round(floor + WATER, 5)},
-        "flask": {"pos": r5([wx, wy, floor]), "hold_N": round(hold, 3)}, "others_xy": [r5([wx, wy - FPITCH]), r5([wx, wy + FPITCH])],
+        "flask": {"pos": r5([wx, wy, floor]), "hold_N": round(hold, 3), "guide_deg": round(guide_deg, 3), "travel_m": round(guide_travel, 5)}, "others_xy": [r5([wx, wy - FPITCH]), r5([wx, wy + FPITCH])],
         "cork_mat": {"center_xy": r5([cx, cy]), "r": CORK[0], "top_z": round(BT + CORK[1], 5)},
         "dish": {"center_xy": r5([px, py]), "mat_top_z": round(BT + SILICONE[1], 5)},
-        "platelid": {"pull_N": round(pull, 3), "twist_Nm": round(twist, 5)},
+        "platelid": {"release_deg": round(release_deg, 3), "pull_N": round(pull, 3), "twist_Nm": round(twist, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["stopper.mass (how heavy the dewar's stopper is)", "stopper.seal_N (how hard its seal holds)", "tube.frost_N (how hard the frost holds the marked tube)",
+        "hidden": ["platelid.release_deg (signed travel of the transport collar)", "flask.guide_deg and flask.travel_m (submerged slide and keeper exit)", "stopper.shoulder_deg (orientation of the buried bearing shoulders)", "stopper.mass (how heavy the dewar's stopper is)", "stopper.seal_N (how hard its seal holds)", "tube.frost_N (how hard the frost holds the marked tube)",
                    "tube.pop_N (how hard the tab must be pushed up for the tube's lid to pop)", "flask.hold_N (how hard the clamp holds the flask)",
                    "platelid.pull_N, platelid.twist_Nm (how hard the petri dish's lid sticks, pulled and turned)"],
     }
@@ -211,6 +233,20 @@ def _poly(r, n, phase=0.0):
 
 def _prism(poly, z0, z1, cx=0.0, cy=0.0):
     return [[cx + x, cy + y, z] for x, y in poly for z in (z0, z1)]
+
+
+BAND_RADIUS = .0556
+BAND_BOTTOM, BAND_TOP = .00045, .0013
+EAR_CENTER = (.0498, 0., -.004)
+EAR_SIZE = (.005, .0022, .001)
+DISH_BASE_POINTS = np.array(_poly(DISH_R, 32))
+LID_EDGE_POINTS = np.array(
+    _prism(_poly(PL_R, 32), 0., PL_TOP_T)
+    + _prism(_poly(PL_R, 24), PL_TOP_T - PL_SKIRT, 0.)
+    + _prism(_poly(BAND_RADIUS, 32), BAND_BOTTOM, BAND_TOP)
+    + [[side * EAR_CENTER[0] + i * EAR_SIZE[0]/2, j * EAR_SIZE[1]/2, EAR_CENTER[2] + k * EAR_SIZE[2]/2]
+       for side in (-1, 1) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+)
 
 
 def _cone(prof, n, cx=0.0, cy=0.0):
@@ -310,12 +346,37 @@ def add_dewar(A, spec):
     # the stopper: the plate round the slot (four pieces), the ring round the chamber, the cap's floor, the plug
     s = spec["stopper"]; cap = A.mat("StopperBlue", (.12, .22, .45), .6, .1); ps = A.pmat("stopper_pp", STOP_MU, STOP_MU)
     L = _part(A, "stopper", (dx, dy, BT + DEWAR_TOP), float(s["yaw_deg"]), float(s["mass"]))
-    sx, sy = SLOT[0] / 2, SLOT[1] / 2; ring = _poly(CAP_R, 48); cx_, cy_ = math.sqrt(CAP_R ** 2 - sy ** 2), sy + 0.004
+    # A floating dust shutter occupies the centre of the fixed cap. Its slot looks secure
+    # from above, but only the two peripheral shoulders below it carry the lifting load.
+    M = _part(A, "shutter", (dx, dy, BT + DEWAR_TOP), s["yaw_deg"], .025,
+              com=(0, 0, -.002), inertia=(.000012, .000012, .000018))
+    silver = A.mat("SocketSteel", (.56, .61, .67), .35, .75)
+    amber = A.mat("YieldWarning", (.99, .51, .035), .5)
+    _ring(A, L + "/CapRim", SHUTTER_RADIUS + .0006, CAP_R, -PLATE_T, 0, 40, ps, cap)
+    sx, sy = SLOT[0] / 2, SLOT[1] / 2
+    ring = _poly(SHUTTER_RADIUS, 64)
+    cx_, cy_ = math.sqrt(SHUTTER_RADIUS ** 2 - sy ** 2), sy + 0.001
     for sg, n in ((1, "P"), (-1, "N")):
         end = [[x, sg * abs(y)] for x, y in ring if y >= sy] + [[-cx_, sg * sy], [cx_, sg * sy]]
         side = [[sg * abs(x), y] for x, y in ring if x >= sx and abs(y) <= cy_] + [[sg * sx, -cy_], [sg * sx, cy_]]
         for k, poly in (("End", end), ("Side", side)):
-            h = A.hull(L + f"/Plate{k}{n}", _prism(poly, -PLATE_T, 0.0), cap); A.make_collider(h, ps, .0004)
+            _solid(A, M + f"/Plate{k}{n}", _prism(poly, -PLATE_T, 0), silver, ps, .0002)
+        # The outer ends of the drive head must reach past the dust shutter to bear on steel.
+        ang = math.radians(s["shoulder_deg"]) + (math.pi if sg < 0 else 0)
+        poly = [[r * math.cos(ang + da), r * math.sin(ang + da)]
+                for r in (.0133, .0178) for da in (-.105, .105)]
+        _solid(A, L + "/Shoulder" + n, _prism(poly, -.0062, -.0039), silver, ps, .00015)
+    # The band emerges above the fixed cap as the plate rises. The radial tick has
+    # a fixed pair of amber index marks, readable from above in either direction.
+    stripe_z = -WARNING_FRACTION * LIFT_YIELD_MM / 1000
+    _shell(A, M + "/WitnessBand", [(SHUTTER_RADIUS, SHUTTER_RADIUS + .00012, stripe_z - .001),
+                                   (SHUTTER_RADIUS, SHUTTER_RADIUS + .00012, stripe_z)], 64, look=amber)
+    white = A.mat("SocketIndex", (.99, .99, .99), .5)
+    A.box(M + "/Index", (0, .019, .00012), (.0008, .007, .00024), white, .00005)
+    for sg, n in ((1, "P"), (-1, "N")):
+        ang = math.radians(sg * TURN_YIELD_DEG * WARNING_FRACTION)
+        A.prism(L + "/TurnMark" + n, (.025 * math.sin(ang), .025 * math.cos(ang), .00012),
+                .00065, .00024, amber, 12)
     zc = -PLATE_T - CHAMBER_D
     _shell(A, L + "/ChamberCol", [(CHAMBER_R, CAP_R, zc), (CHAMBER_R, CAP_R, -PLATE_T)], 20, pm=ps, offset=.0004)
     _shell(A, L + "/Chamber", [(CHAMBER_R, CAP_R, zc), (CHAMBER_R, CAP_R, -PLATE_T)], 48, look=cap)
@@ -386,14 +447,107 @@ def add_bath(A, spec):
         Q = ROOT + f"/BathFlasks/F{k}"; fill(Q, x, y, floor)
         for n, pts in flask_pieces():
             _solid(A, Q + "/" + n, [[x + p[0], y + p[1], floor + p[2]] for p in pts], glass, pm)
-    for k, (x, y) in enumerate([b["center_xy"]] + list(spec["others_xy"])):
+    for k, (x, y) in enumerate(spec["others_xy"], start=1):
         _shell(A, P + f"/Clamp{k}", [(FB_R + 0.0005, FB_R + 0.002, floor), (FB_R - 0.004, FB_R - 0.0025, floor + 0.012)], 24, look=clamp, cx=x, cy=y)
+    # A rectangular shoe slides in a shallow keeper. All four mating faces use exact
+    # box colliders. The glass cone begins above the rails, clear of their top edges.
+    travel = spec["flask"]["travel_m"]
+    half, width = SHOE_HALF_X + .00025, SHOE_HALF_Y + .00025
+    slide = P + "/Slide"
+    A.xform(slide, (bx, by, floor), spec["flask"]["guide_deg"])
+    for name, u0, u1, v0, v1 in (
+            ("Back", -half-.002, -half, -.014, .014),
+            ("End", half+travel, half+travel+.002, -.014, .014),
+            ("Left", -.016, travel+.016, width, width+.002),
+            ("Right", -.016, travel+.016, -width-.002, -width)):
+        center = ((u0+u1)/2, (v0+v1)/2, .0012)
+        size = (u1-u0, v1-v0, .0024)
+        A.box(slide + "/" + name, center, size, clamp, .00012)
+        A.collider_box(slide + "/" + name + "Col", center, size, pm, .00012)
+    # Short stamped leaves overlap ears at the back of the sliding foot.
+    for sign, name in ((-1, "Left"), (1, "Right")):
+        stop = -SHOE_HALF_X + travel - EXIT_CLEARANCE
+        start = -SHOE_HALF_X - .006
+        A.box(slide + "/Keeper" + name, ((start+stop)/2, sign*(width-.001), SHOE_H+.00025),
+              (stop-start, .0035, .00035), clamp, .0001)
+    # A scale blade cantilevers from the tank wall, outside the flask's swept volume.
+    sight_z = floor + F_TOP - .002
+    _slab(A, P + "/ScaleBlade", (bx-.027, by+.052, sight_z), (.106,.001,.003), clamp, pm, .0002)
+    A.box(P + "/SightLine", (bx, by+.05145, sight_z), (.052,.0001,.00045),
+          A.mat("SightWhite", (.95,.95,.91), .45), .00003)
     x, y = spec["cork_mat"]["center_xy"]
     _solid(A, ROOT + "/CorkMat/Disc", _prism(_poly(CORK[0], 48), BT, BT + CORK[1], x, y), A.mat("CorkMat", (.62, .45, .28), .9), A.pmat("cork", .7, .6))
     F = _part(A, "flask", spec["flask"]["pos"], 0.0, F_MASS, ang_damp=0.5); fill(F, 0.0, 0.0, 0.0)
+    foot = F + "/CarrierFoot"
+    A.xform(foot, rz=spec["flask"]["guide_deg"])
+    _slab(A, foot + "/Shoe", (0, 0, SHOE_H/2), (2*SHOE_HALF_X, 2*SHOE_HALF_Y, SHOE_H), clamp, pm, .00015)
     for n, pts in flask_pieces():
+        if n == "Cone":
+            pts = _cone([(FB_R, SHOE_H), (F_NECK_R, F_CONE)], 32)
         _solid(A, F + "/" + n, pts, glass, A.pmat("flask_glass", F_MU, F_MU - 0.05))
     A.prism(F + "/Band", (0.0, 0.0, F_TOP - 0.006), F_NECK_R + 0.0006, 0.008, A.mat("FlaskBand", (.95, .45, .05), .5), 24)
+
+
+def add_lid_carrier(A, spec, lid, x, y, z):
+    """Opposed lid ears in blind horizontal bayonet slots. The gap before each
+    far abutment has an open top. All guiding surfaces are contact geometry."""
+    base = ROOT + "/DishCarrier"
+    steel = A.mat("TransportSteel", (.37, .40, .43), .36, .78)
+    band = A.mat("TransportBand", (.08, .20, .28), .45)
+    pm = A.pmat("transport_slide", .15, .10)
+    A.xform(base, (x, y, z))
+    # Locate the skirt inside the socket and screen the slot ends from the side.
+    _ring(A, base + "/Pilot", .04825, .0534, -.009, -.006, 32, pm, steel, offset=.00012)
+    _ring(A, base + "/Wall", .0533, .055, -.009, -.0009, 32, pm, steel, offset=.00012)
+    # The thin annular flange covers the working slots. The existing white patch
+    # on the glass turns with it and provides the moving index.
+    _ring(A, lid + "/Band", .0468, BAND_RADIUS, BAND_BOTTOM, BAND_TOP, 32, pm, band, offset=.00012)
+    _shell(A, lid + "/BandSleeve", [(.0472,.04775,-.005),(.0472,.04775,.0005)], 40, look=band)
+    _slab(A, base + "/Panel", (0.,-.056,-.009), (.061,.009,.009), steel, pm, .001)
+    spring = A.pmat("transport_clip", .15, .10)
+    contact = PhysxSchema.PhysxMaterialAPI(spring.GetPrim())
+    contact.CreateCompliantContactStiffnessAttr(4500.)
+    contact.CreateCompliantContactDampingAttr(12.)
+    clip = A.mat("MouldedClip", (.38,.44,.49), .49)
+    signed = spec["platelid"]["release_deg"]
+    hand = math.copysign(1., signed)
+    for side in range(2):
+        track = base + f"/Track{side}"
+        A.xform(track, rz=180. * side)
+        ear = lid + f"/Ear{side}"
+        A.xform(ear, rz=180. * side)
+        A.box(ear + "/Tip", EAR_CENTER, EAR_SIZE, band, .0001)
+        A.collider_box(ear + "/TipCol", EAR_CENTER, EAR_SIZE, pm, .00010)
+
+        def sector(name, start, end, bottom, top):
+            angles = (math.radians(hand*start), math.radians(hand*end))
+            points = [[r*math.cos(a), r*math.sin(a), h]
+                      for a in angles for r in (.0490, .054) for h in (bottom, top)]
+            _solid(A, track + "/" + name, points, clip, spring, .00010)
+
+        travel = abs(signed)
+        roof_end = travel - 7.0
+        edges = np.linspace(-5., roof_end, 1 + math.ceil((roof_end+5.) / 8.))
+        for i in range(len(edges)-1):
+            sector(f"Roof{i}", edges[i], edges[i+1], -.00285, -.0015)
+        sector("Heel", -6., -1.9, -.0061, -.00285)
+        sector("Toe", travel+1.4, travel+5., -.0061, -.0015)
+    # The centre lamp senses the glass on the rim, including under vacuum.
+    # The two outer lamps sense the separate clip contacts.
+    for label, ix in (("0", -.022), ("Rim", 0.), ("1", .022)):
+        for state, color in (("Ready", (.09,.50,.30)), ("Amber", (.98,.51,.025)), ("Broken", (.90,.065,.035))):
+            path = base + "/Lamp" + label + state
+            if label == "Rim":
+                # Front-facing display stays clear of the overhanging lid. A small
+                # green pilot expands to a bright bar at warning or fracture.
+                width = .004 if state == "Ready" else .015
+                emission = {"Ready": (.02,.28,.06), "Amber": (2.4,.78,.008), "Broken": (2.2,.018,.008)}
+                lens = A.mat("Rim"+state, color, .35, emissive=emission[state])
+                A.box(path, (0.,-.0607,-.009), (width,.001,.006), lens, .0003)
+            else:
+                A.box(path, (ix,-.056,-.004), (.009,.005,.003), A.mat("Track"+state,color,.35), .0004)
+            if state != "Ready":
+                UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
 
 
 def add_dish(A, spec):
@@ -409,6 +563,16 @@ def add_dish(A, spec):
     L = _part(A, "platelid", (dx, dy, z0 + DISH_H), 0.0, PL_MASS)
     _solid(A, L + "/Top", _prism(_poly(PL_R, 32), 0.0, PL_TOP_T), lidglass, pg)
     _ring(A, L + "/Skirt", PL_R - PL_SKIRT_T, PL_R, PL_TOP_T - PL_SKIRT, 0.0, 24, pg, lidglass)
+    add_lid_carrier(A, spec, L, dx, dy, z0 + DISH_H)
+    # A hairline remains visible after the rim-supported glass fractures.
+    for i, (x, y, angle) in enumerate(((.010, .010, 18.), (.022, .014, 25.), (.033, .018, 9.))):
+        path = L + f"/Hairline{i}"
+        angle = math.radians(angle)
+        u = np.array([math.cos(angle), math.sin(angle)]) * .0065
+        v = np.array([-math.sin(angle), math.cos(angle)]) * .00033
+        poly = [np.array([x, y]) + a*u + b*v for a in (-1,1) for b in (-1,1)]
+        prim = _hull(A, path, _prism(poly, PL_TOP_T+.00003, PL_TOP_T+.0001), look=A.mat("Fracture", (.12,.12,.14), .7))
+        UsdGeom.Imageable(prim).MakeInvisible()
     A.box(L + "/WriteOn", (0.030, 0.0, PL_TOP_T + 0.0001), (0.014, 0.012, 0.0002), A.mat("PlateNote", (.97, .97, .95), .6), .0001)
 
 
@@ -448,6 +612,17 @@ def post_build(H, spec):
     k = _joint(st, SEAL_J, "stopper", (*spec["dewar"]["center_xy"], spec["dewar"]["top_z"]), spec["stopper"]["yaw_deg"], locked_r=("rotX", "rotY", "rotZ"))
     dr = UsdPhysics.DriveAPI.Apply(k.GetPrim(), "transZ")
     dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(1.0e4); dr.CreateTargetVelocityAttr(0.0); dr.CreateMaxForceAttr(float(spec["stopper"]["seal_N"]))
+    # One flexure with axial and torsional compliance. The hard travel stops are
+    # beyond first yield. Downward loading seats it against the recessed cap.
+    k = _joint(st, SHUTTER_J, "shutter", (0, 0, 0), body0="stopper",
+               locked_t=("transX", "transY"), locked_r=RXY)
+    for axis, lo, hi, stiffness, damp in (("transZ", 0, .0055, 1650., 4.0),
+                                           ("rotZ", -25., 25., .003, .00012)):
+        lim = UsdPhysics.LimitAPI.Apply(k.GetPrim(), axis)
+        lim.CreateLowAttr(float(lo)); lim.CreateHighAttr(float(hi))
+        drive = UsdPhysics.DriveAPI.Apply(k.GetPrim(), axis)
+        drive.CreateTypeAttr("force"); drive.CreateStiffnessAttr(stiffness)
+        drive.CreateDampingAttr(damp); drive.CreateTargetPositionAttr(0.)
     t = spec["tube"]
     _joint(st, FROST_J, "cryotube", t["pos"], t["yaw_deg"], locked_t=("transZ",), locked_r=RXY, force=t["frost_N"])
     hinge = (LID_R, 0.0, TUBE_L + RIM_T)
@@ -455,11 +630,17 @@ def post_build(H, spec):
     h.CreateAxisAttr("Y"); h.CreateLowerLimitAttr(0.0); h.CreateUpperLimitAttr(OPEN_MAX)
     _joint(st, LATCH_J, "snaplid", hinge, body0="cryotube", pos1=(LID_R, 0.0, 0.0), locked_r=("rotY",))
     f = spec["flask"]
-    # No torque limit: PhysX takes the torque of a joint to the world about the world's origin; hold x 50 mm broke it before the start.
+    # High torque ceiling: PhysX takes the torque of a joint to the world about the world's origin; hold x 50 mm broke it before the start.
     # z is a spring that only a pull up loads: rigid, the joint pushes against the bath's floor or breaks at the first knock.
-    k = _joint(st, CLAMP_J, "flask", f["pos"], locked_t=("transX", "transY"), locked_r=("rotX", "rotY", "rotZ"), force=f["hold_N"], torque=1.0e6)
+    k = _joint(st, CLAMP_J, "flask", f["pos"], locked_r=("rotX", "rotY", "rotZ"), force=f["hold_N"], torque=1.0e6)
     la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(0.0)
     sp = PhysxSchema.PhysxLimitAPI.Apply(k.GetPrim(), "transZ"); sp.CreateStiffnessAttr(CLAMP_K); sp.CreateDampingAttr(30.0)
+    # The submerged keeper is an overhanging leaf. A press goes into the bath floor.
+    k = _joint(st, KEEPER_J, "flask", f["pos"])
+    lim = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ")
+    lim.CreateLowAttr(-.012); lim.CreateHighAttr(0.)
+    leaf = PhysxSchema.PhysxLimitAPI.Apply(k.GetPrim(), "transZ")
+    leaf.CreateStiffnessAttr(1800.); leaf.CreateDampingAttr(5.)
     p = spec["platelid"]; seat = (0.0, 0.0, DISH_H)
     k = _joint(st, DSEAL_J, "platelid", seat, body0="dish", locked_r=RXY, force=PL_MASS * 9.81 + p["pull_N"], collide=True)
     for ax, lo, hi in (("transX", -SLIP, SLIP), ("transY", -SLIP, SLIP), ("transZ", -0.010, 0.0)):                      # only a pull up loads it: the rim carries a press
@@ -479,8 +660,9 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 STATIC = (("/Dewar/", "dewar"), ("/Insert/", "insert"), ("/DewarTubes/", "dewar neighbour"), ("/RubberMat/", "rubber mat"), ("/ThawBlock/", "thaw block"),
-          ("/BlockTubes/", "block neighbour"), ("/Bath/", "bath"), ("/BathFlasks/", "bath neighbour"), ("/CorkMat/", "cork mat"),
-          ("/SiliconeMat/", "silicone mat"), ("/Bench/", "bench"))
+          ("/BlockTubes/", "block neighbour"), ("/Bath/Slide/", "carrier guide"), ("/Bath/", "bath"), ("/BathFlasks/", "bath neighbour"), ("/CorkMat/", "cork mat"),
+          ("/DishCarrier/Track0/", "bayonet A"), ("/DishCarrier/Track1/", "bayonet B"),
+          ("/DishCarrier/", "dish carrier"), ("/SiliconeMat/", "silicone mat"), ("/Bench/", "bench"))
 
 
 def name_of(p):
@@ -518,13 +700,53 @@ def _change(env, st, joint, text):
 
 
 def on_contact_wants(n0, n1):
-    return "snaplid" in (n0, n1) and (n0.startswith("tool:") or n1.startswith("tool:"))
+    robot = any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    return robot and ("snaplid" in (n0, n1) or any(" neighbour " in n for n in (n0, n1)))
+
+
+def _neighbour_contacts(env, st):
+    """Recover the two actual finger bodies from the shape paths. The platform's named
+    tool pair merges them, which cancels a squeeze on a single stationary neighbour."""
+    from pxr import PhysicsSchemaTools
+    tick = env.world.current_time_step_index
+    if st.get("neighbour_tick") == tick:
+        return
+    st["neighbour_tick"] = tick
+    paths = st.setdefault("shape_paths", {})
+    loads = st.setdefault("neighbour_impulses", {})
+    headers, data = env.sim_if.get_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        ids = (h.collider0, h.collider1)
+        for cid in ids:
+            if cid not in paths:
+                path = str(PhysicsSchemaTools.intToSdfPath(cid))
+                paths[cid] = (env.name_of(path), path)
+        pair = [paths[cid] for cid in ids]
+        for i in range(2):
+            name, path = pair[i]
+            other = pair[1-i][0]
+            if " neighbour " not in other or not name.startswith(("tool:", "robot:")):
+                continue
+            body = next((side for side in ("panda_leftfinger", "panda_rightfinger") if side in path), name)
+            vec = loads.setdefault((body, other), np.zeros(3))
+            sign = 1 if i == 0 else -1
+            for j in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                imp = data[j].impulse
+                vec += sign * np.array([imp[0], imp[1], imp[2]])
+            break
 
 
 def on_contact(env, n0, n1, points, friction=()):
     """The latch: the moment about the hinge of a tool's push on the lid's underside (the tab), summed over a physics step;
     above the pop force x its arm for 4 steps running, the latch lets go."""
     st = _state(env)
+    if any(" neighbour " in n for n in (n0, n1)):
+        _neighbour_contacts(env, st)
+        return
+    if not ("snaplid" in (n0, n1) and any(n.startswith("tool:") for n in (n0, n1))):
+        return
     if st["latched"].get("tube_lid_popped"):
         return
     now = float(env.world.current_time); dt = 1.0 / 240.0
@@ -547,6 +769,10 @@ def geometry(env):
     sp = env.spec; g = {}
     p, R = _pose(env, "stopper"); d, m = sp["dewar"], sp["rubber_mat"]; low = p + R @ np.array([0.0, 0.0, -CAP_H - PLUG_H])
     g["stopper"] = {"pos": p, "R": R, "lift": float(p[2] - d["top_z"]), "off": _off(p, d["center_xy"]), "tilt": _tilt(R), "mat_off": _off(p, m["center_xy"]), "above_mat": float(low[2] - m["top_z"])}
+    sh, Rs = _pose(env, "shutter")
+    rel = R.T @ Rs
+    g["shutter"] = {"rise_mm": 1000 * float(np.dot(sh - p, R[:, 2])),
+                    "turn_deg": math.degrees(math.atan2(rel[1, 0], rel[0, 0]))}
     p, R = _pose(env, "cryotube"); b = sp["block"]; pl, Rl = _pose(env, "snaplid"); a = R.T @ Rl @ np.array([-1.0, 0.0, 0.0])
     g["tube"] = {"pos": p, "R": R, "neck": p + R @ np.array([0.0, 0.0, TUBE_L - NECK_UP / 2]), "tilt": _tilt(R), "well_off": _off(p, b["free_xy"]), "above_seat": float(p[2] - b["seat_z"]),
                  "above_dewar": float(p[2] - d["top_z"]), "in_dewar": bool(_off(p, d["center_xy"]) < BORE_R and p[2] < d["top_z"]),
@@ -555,18 +781,114 @@ def geometry(env):
     p, R = _pose(env, "flask"); w, c = sp["bath"], sp["cork_mat"]
     g["flask"] = {"pos": p, "tilt": _tilt(R), "in_bath": bool(abs(p[0] - w["center_xy"][0]) < TANK[0] / 2 and abs(p[1] - w["center_xy"][1]) < TANK[1] / 2 and p[2] < w["rim_z"]),
                   "above_mat": float(p[2] - c["top_z"]), "off": _off(p, c["center_xy"]), "lift": float(p[2] - w["floor_z"])}
-    p, R = _pose(env, "dish"); pl, Rl = _pose(env, "platelid"); ds = sp["dish"]; ring = [np.array([x, y, 0.0]) for x, y in _poly(1.0, 16)]
+    p, R = _pose(env, "dish"); pl, Rl = _pose(env, "platelid"); ds = sp["dish"]
     rel = R.T @ (pl - p) - np.array([0.0, 0.0, DISH_H])
-    g["dish"] = {"pos": p, "lift": min(float((p + R @ (DISH_R * u))[2]) for u in ring) - ds["mat_top_z"], "tilt": _tilt(R), "moved": _off(p, ds["center_xy"])}
-    g["platelid"] = {"pos": pl, "off": _off(pl, p), "above_bench": min(float((pl + Rl @ (PL_R * u + np.array([0.0, 0.0, z])))[2]) for u in ring for z in (PL_TOP_T - PL_SKIRT, PL_TOP_T)) - BT,
+    g["dish"] = {"pos": p, "lift": float(p[2] + np.min(DISH_BASE_POINTS @ R[2, :2]) - ds["mat_top_z"]), "tilt": _tilt(R), "moved": _off(p, ds["center_xy"])}
+    g["platelid"] = {"pos": pl, "off": _off(pl, p), "above_bench": float(pl[2] + np.min(LID_EDGE_POINTS @ Rl[2]) - BT),
                      "left_seat": float(np.linalg.norm(rel)), "turn": math.degrees(math.acos(max(-1.0, min(1.0, (float(np.trace(R.T @ Rl)) - 1) / 2))))}
     return g
+
+
+def _material_loads(env, st, flask):
+    """Sample the lid, guide and clip contacts and the leaf extension once per record."""
+    spec = env.spec["flask"]
+    def push(pair):
+        contact = env.contact_tick.get(pair)
+        return float(env._contact_row(contact)["N"]) if contact else 0.
+
+    theta = math.radians(spec["guide_deg"])
+    delta = flask["pos"][:2] - np.asarray(spec["pos"][:2])
+    travel = float(np.dot(delta, [math.cos(theta), math.sin(theta)]))
+    at_exit = travel >= spec["travel_m"] - EXIT_CLEARANCE
+    flags = st["latched"]
+    if at_exit and not flags.get("guide_damaged") and flask["lift"] > .003:
+        flags["carrier_clear"] = True
+    captive = not ((at_exit and not flags.get("guide_damaged")) or flags.get("carrier_clear") or flags.get("leaf_damaged"))
+    # Measure the strain on the interval just completed, before changing the joint.
+    rise = max(0., flask["lift"] * 1000.) if st.get("captive", True) else 0.
+    values = {"leaf": rise, "guide": push("carrier guide|flask"), "glass": push("dish|platelid")}
+    limits = {"leaf": LEAF_YIELD_MM, "guide": GUIDE_YIELD_N, "glass": GLASS_CRACK_N}
+    for side, pair in enumerate(("bayonet A|platelid", "bayonet B|platelid")):
+        name = f"clip{side}"
+        values[name] = push(pair)
+        limits[name] = CLIP_YIELD_N
+    for name, value in values.items():
+        history = st.setdefault(name + "_history", [])
+        history.append(value)
+        del history[:-3]
+        if len(history) < 3:
+            continue
+        median = sorted(history)[1]
+        if name == "glass" or name.startswith("clip"):
+            if flags.get(name + "_damaged") or median > limits[name]:
+                state = "Broken"
+            elif median > WARNING_FRACTION * limits[name]:
+                state = "Amber"
+            else:
+                state = "Ready"
+            prev = st.get(name+"_lamp", "Ready")
+            if state != prev:
+                lamp = ROOT + "/DishCarrier/Lamp" + ("Rim" if name == "glass" else name[-1])
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(lamp+prev)).MakeInvisible()
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(lamp+state)).MakeVisible()
+                st[name+"_lamp"] = state
+        for suffix, fraction in (("warning", WARNING_FRACTION), ("damaged", 1.)):
+            flag = name + "_" + suffix
+            if median <= fraction*limits[name] or flags.get(flag):
+                continue
+            flags[flag] = True
+            env.event(flag, measured=round(median, 4))
+            if name.startswith("clip") and suffix == "damaged":
+                track = env.stage.GetPrimAtPath(ROOT + "/DishCarrier/Track" + name[-1])
+                for face in track.GetChildren():
+                    if face.HasAPI(UsdPhysics.CollisionAPI):
+                        UsdPhysics.CollisionAPI(face).GetCollisionEnabledAttr().Set(False)
+                UsdGeom.Imageable(track).MakeInvisible()
+            if flag == "glass_damaged":
+                for i in range(3):
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["platelid"] + f"/Hairline{i}")).MakeVisible()
+            if flag == "guide_damaged" and not flags.get("carrier_clear") and not flags.get("leaf_damaged"):
+                captive = True  # The bent guide traps the foot against the keeper.
+            if flag == "leaf_damaged":
+                captive = False
+    if st.get("captive", True) != captive:
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(KEEPER_J)).GetJointEnabledAttr().Set(captive)
+        st["captive"] = captive
+        _change(env, st, KEEPER_J, f"keeper engaged -> {captive} (slide position or permanent yield)")
+    return {**{name + "_load": round(value, 4) for name, value in values.items()},
+            **{name + "_damaged": bool(flags.get(name + "_damaged")) for name in values},
+            "carrier_travel_mm": round(travel*1000., 3), "keeper_engaged": captive}
 
 
 def extra_state(env):
     """30 Hz, for verify.py (mm, deg): where each part is now; latched events; and the runtime changes of the declared
     joints (each once, logged): the stopper's seal, the snug fit in the block, the dish lid's seal."""
     st = _state(env); L = st["latched"]; g = geometry(env); s, t, f, d, p = (g[k] for k in ("stopper", "tube", "flask", "dish", "platelid"))
+    # The recorder calls this after eight physics steps (1/30 s).
+    impulses = st.pop("neighbour_impulses", {})
+    neighbour_N = 30. * sum(float(np.linalg.norm(v)) for v in impulses.values())
+    materials = _material_loads(env, st, f)
+    plate = g["shutter"]
+    for key, value, limit in (("lift", plate["rise_mm"], LIFT_YIELD_MM),
+                              ("turn", abs(plate["turn_deg"]), TURN_YIELD_DEG)):
+        hist = st.setdefault("plate_" + key, [])
+        hist.append(value)
+        del hist[:-3]
+        if len(hist) < 3:
+            continue
+        measured = sorted(hist)[1]
+        st[key + "_peak"] = max(st.get(key + "_peak", 0.), measured)
+        for suffix, fraction in (("warning", WARNING_FRACTION), ("damaged", 1.0)):
+            flag = "shutter_" + key + "_" + suffix
+            if measured > fraction * limit and not L.get(flag):
+                L[flag] = True
+                if suffix == "damaged":
+                    axis = "transZ" if key == "lift" else "rotZ"
+                    rest = .0024 if key == "lift" else math.copysign(9., plate["turn_deg"])
+                    joint = env.stage.GetPrimAtPath(SHUTTER_J)
+                    UsdPhysics.DriveAPI.Get(joint, axis).GetTargetPositionAttr().Set(rest)
+                    _change(env, st, SHUTTER_J, f"{axis} spring takes a permanent set at {rest}")
+                env.event(flag, label="socket shutter " + key + " " + suffix)
     if not L.get("stopper_free") and s["lift"] > SEAL_FREE:
         j = UsdPhysics.Joint(env.stage.GetPrimAtPath(SEAL_J)); j.GetBreakForceAttr().Set(0.01); j.GetBreakTorqueAttr().Set(0.0001)
         _change(env, st, SEAL_J, "breakForce -> 0.01 N, breakTorque -> 1e-4 N m (20 mm up: the seal lets go)")
@@ -575,7 +897,8 @@ def extra_state(env):
         _change(env, st, DSEAL_J, "jointEnabled -> False (turned on the dish, or off its seat: the lid lets go)")
     # the snug fit: seated and still in the free well for 0.3 s; gone when it has broken (the tube 1.5 mm up)
     v = float(np.linalg.norm(t["pos"] - st.get("p_prev", t["pos"]))); st["p_prev"] = t["pos"]
-    seated = t["well_off"] < 0.0012 and abs(t["above_seat"]) < 0.0008 and t["tilt"] < 3.0
+    # Half a pose reporting increment at the boundary of the physical snug fit.
+    seated = t["well_off"] <= 0.001205 and abs(t["above_seat"]) <= 0.000805 and t["tilt"] <= 3.005
     st["still"] = st["still"] + 1 if seated and v < 5e-5 else 0
     if st["snug"] is None and st["still"] >= 9 and st["snugs"] < SNUGS:
         path = f"{SNUG_J}{st['snugs']}"; k = UsdPhysics.Joint(env.stage.GetPrimAtPath(path)); q = env.part_state("cryotube")["quat_wxyz"]
@@ -584,7 +907,7 @@ def extra_state(env):
         env.event("tube_seated", label="the tube sits snugly in the block")
     elif st["snug"] is not None and t["above_seat"] > 0.0015:
         UsdPhysics.Joint(env.stage.GetPrimAtPath(st["snug"])).GetJointEnabledAttr().Set(False); st["snug"] = None
-    for key, on, text in (("stopper_free", s["lift"] > SEAL_FREE, "the dewar's seal lets go"), ("stopper_off", s["lift"] > CAP_H + PLUG_H + 0.005, "the stopper is out of the dewar"),
+    for key, on, text in (("stopper_free", s["lift"] > SEAL_FREE, "the dewar's seal lets go"), ("stopper_off", s["lift"] >= STOPPER_OFF_M - .0002, "the stopper is out of the dewar"),
                           ("tube_free", t["lift"] > 0.001, "the frost lets the tube go"), ("tube_out", t["above_dewar"] > 0.0, "the marked tube is out of the dewar"),
                           ("flask_free", f["lift"] > 0.003, "the clamp lets the flask go"), ("flask_out", f["above_mat"] + CORK[1] + BT > env.spec["bath"]["cover_top_z"], "the flask is out of the bath"),
                           ("dish_lid_freed", p["left_seat"] > 0.0005 or p["turn"] > TURN_FREE, "the dish's lid lets go")):
@@ -592,6 +915,10 @@ def extra_state(env):
             L[key] = True; env.event(key, label=text)
     mm = lambda v: round(1000 * v, 2)   # noqa: E731
     return {**{k: bool(L.get(k)) for k in ("stopper_off", "tube_out", "tube_lid_popped", "flask_out", "dish_lid_freed")},
+            **materials, "neighbour_push_N": round(neighbour_N, 4),
+            "shutter_rise_mm": round(plate["rise_mm"], 4), "shutter_turn_deg": round(plate["turn_deg"], 3),
+            "shutter_lift_peak_mm": round(st.get("lift_peak", 0.), 4), "shutter_turn_peak_deg": round(st.get("turn_peak", 0.), 3),
+            "shutter_lift_damaged": bool(L.get("shutter_lift_damaged")), "shutter_turn_damaged": bool(L.get("shutter_turn_damaged")),
             "stopper_lift_mm": mm(s["lift"]), "stopper_off_mm": mm(s["off"]), "stopper_tilt_deg": round(s["tilt"], 2), "stopper_mat_mm": mm(s["mat_off"]), "stopper_above_mat_mm": mm(s["above_mat"]),
             "tube_well_mm": mm(t["well_off"]), "tube_above_seat_mm": mm(t["above_seat"]), "tube_tilt_deg": round(t["tilt"], 2), "tube_lid_deg": round(t["lid_deg"], 2), "tube_snug": st["snug"] is not None,
             "tab_push_N": round(st["peak"], 2), "flask_above_mat_mm": mm(f["above_mat"]), "flask_off_mm": mm(f["off"]), "flask_tilt_deg": round(f["tilt"], 2),
@@ -618,18 +945,21 @@ def privileged_observation(env):
     objs = {
         "stopper": {**pose("stopper"), "slot_along_xy": L(ax[:2] / max(1e-9, float(np.linalg.norm(ax[:2])))), "slot_m": list(SLOT), "plate_t_m": PLATE_T, "chamber_m": [CHAMBER_R, CHAMBER_D],
                     "cap_m": [CAP_R, CAP_H], "plug_m": [PLUG_R, PLUG_H], "above_dewar_top_m": round(s["lift"], 5), "off_dewar_axis_m": round(s["off"], 5), "underside_above_mat_m": round(s["above_mat"], 5), "tilt_deg": round(s["tilt"], 3),
-                    "note": "pos = the middle of its cap's top; the T-slot (12 x 30 mm) is centred there, slot_along_xy = its long direction; under the 4 mm plate a round chamber 34 mm across, 9 mm deep; "
+                    "note": "pos = the middle of its cap's top; the T-slot (12 x 30 mm) is centred there, slot_along_xy = the fixed index direction of the unloaded intact slot; under the 4 mm plate a round chamber 34 mm across, 9 mm deep; "
                             "how heavy it is and how hard its seal holds are not reported"},
+        "shutter": {**pose("shutter"), "rise_mm": round(g["shutter"]["rise_mm"], 3),
+                    "turn_deg": round(g["shutter"]["turn_deg"], 3),
+                    "note": "Slotted spring plate. Rise and turn are the visible displacement relative to the cap."},
         "cryotube": {**pose("cryotube"), "neck_mid_xyz": L(t["neck"]), "tab_dir_xy": L(tb[:2] / max(1e-9, float(np.linalg.norm(tb[:2])))), "body_r_m": TUBE_R, "length_to_rim_m": TUBE_L, "rim_r_m": RIM_R, "rim_t_m": RIM_T,
                      "mass_kg": TUBE_MASS, "tilt_deg": round(t["tilt"], 2), "above_seat_m": round(t["above_seat"], 5), "off_free_well_m": round(t["well_off"], 5), "in_dewar": t["in_dewar"],
                      "note": "the marked tube; pos = the middle of its bottom; seated in a well its neck stands 10 mm clear of the mouth under a rim 1.5 mm wider all round; held by frost in the dewar (how hard is not reported)"},
         "snaplid": {**pose("snaplid"), "open_deg": round(t["lid_deg"], 2), "tab_mid_underside_xyz": L(t["tab"]), "hinge_xyz": L(t["hinge"]), "r_m": LID_R, "thickness_m": LID_T, "tab_m": list(TAB), "open_max_deg": OPEN_MAX,
                     "note": "the marked tube's red lid; pos = the middle of its underside; it turns about hinge_xyz, opening lifts the tab; how hard its latch holds is not reported"},
         "flask": {**pose("flask"), "tilt_deg": round(f["tilt"], 2), "in_bath": f["in_bath"], "base_r_m": FB_R, "neck_r_m": F_NECK_R, "cone_tall_m": F_CONE, "neck_top_m": F_TOP, "lip": list(F_LIP), "mass_kg": F_MASS, "friction": F_MU,
-                  "note": "pos = the middle of its base; held in its clamp until pulled up harder than the clamp holds (not reported)"},
+                  "note": "pos = the middle of its base; the visible neck moves with the flask. The submerged guide and the clamp hold are hidden"},
         "dish": {**pose("dish"), "r_m": DISH_R, "height_m": DISH_H, "mass_kg": DISH_MASS, "lift_m": round(d["lift"], 5), "note": "pos = the middle of its underside; standing loose on the silicone mat"},
         "platelid": {**pose("platelid"), "r_m": PL_R, "top_t_m": PL_TOP_T, "skirt_m": PL_SKIRT, "mass_kg": PL_MASS, "freed": bool(_state(env)["latched"].get("dish_lid_freed")), "above_bench_m": round(p["above_bench"], 5), "off_dish_m": round(p["off"], 5),
-                     "note": "pos = the middle of the underside of its top (its flat top face 1.5 mm above); its skirt reaches 8.5 mm below; how hard it sticks to the dish, pulled or turned, is not reported"}}
+                     "note": "pos = the middle of the underside of its top (its flat top face 1.5 mm above); its skirt reaches 8.5 mm below; freed describes the condensation seal. The bayonet release angle and the seal strengths are hidden"}}
     b, w = sp["block"], sp["bath"]
     fx = {"dewar": {**sp["dewar"], "radius_m": DEWAR_R, "collar_r_m": COLLAR_R, "recess_m": [RECESS_R, RECESS_D], "bore_r_m": BORE_R, "tubes_xy": sp["insert"]["wells_xy"], "marked": sp["insert"]["marked"]},
           "rubber_mat": sp["rubber_mat"],
@@ -666,9 +996,12 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "dewar_top": ((0.50, 0.07, BT + 0.75), (0.57, 0.07, BT + 0.20), 30.0),        # down onto the stopper, into the open dewar
+        "socket_side": ((0.56, -0.19, BT + .34), (0.57, .07, BT + DEWAR_TOP), 54.0),
         "block_top": ((0.33, -0.17, BT + 0.35), (0.42, -0.17, BT + 0.045), 35.0),
         "block_side": ((0.42, -0.46, BT + 0.12), (0.42, -0.17, BT + 0.045), 40.0),    # low, along the gaps
         "bath_top": ((0.22, 0.40, BT + 0.72), (0.33, 0.47, BT + 0.20), 28.0),         # down through the cover's opening
+        "bath_sight": ((.307, .405, BT+.385), (.33, .476, BT+.144), 48.0),   # moving neck and fixed sight line
         "mats": ((0.72, 0.56, BT + 0.60), (0.43, 0.25, BT + 0.01), 26.0),             # the rubber and the cork mat
+        "dish_carrier": ((.548,-.555,.998),(.55,-.346,.816),43.0),
         "dish": ((0.36, -0.55, BT + 0.40), (0.47, -0.35, BT + 0.01), 26.0),           # the petri dish and the bench beside it
     }

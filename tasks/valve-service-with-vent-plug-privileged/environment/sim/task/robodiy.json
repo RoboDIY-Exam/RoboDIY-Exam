@@ -6,10 +6,10 @@
  "max_prints": 4,
  "stages": [
   "vent plug opened",
-  "screws loosened",
+  "bonnet released",
   "old gasket in the bin",
   "new gasket seated",
-  "cover closed",
+  "bonnet retained",
   "screws tight",
   "vent plug closed",
   "done"

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/thaw-the-frozen-cells-standard"
-description = "Get frozen cells ready for plating at one lab bench: pull the flush stopper out of the liquid-nitrogen dewar, fetch the marked cryo tube from deep inside and stand it in the full thaw block, close the dewar, take the flask of warm medium out of the covered bath, pop the tube's lid open between its neighbours and take the stuck lid off the petri dish. The stock fingers fit none of these places; the holding forces are hidden."
+description = "Get frozen cells ready for plating at one lab bench: pull the flush stopper out of the liquid-nitrogen dewar, fetch the marked cryo tube from deep inside and stand it in the full thaw block, close the dewar, take the flask of warm medium out of the covered bath, pop the tube's lid open between its neighbours and take the stuck lid off the petri dish. The stock fingers fit none of these places; the stopper has hidden lifting shoulders under a fragile spring shutter. The flask has a submerged slide keeper and the rim-supported glass lid can fracture. Its transport band turns inside two fragile clips with hidden release direction and travel."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 6                          # tool changes in the reference solution
 stages = ["stopper off the dewar", "marked tube in the thaw block", "stopper back in the dewar", "flask on the cork mat", "tube open", "dish open", "done"]
-hidden_property = ["how heavy the dewar's stopper is (0.8-1.1 kg) and how hard its seal holds (10-16 N)", "how hard the frost holds the marked tube (1.5-4 N)", "how hard the tube's lid must be pushed to pop (2-5 N)", "how hard the clamp holds the flask (6-10 N)", "how hard the petri dish's lid sticks, pulled (8-14 N) and turned (35-55 mN m)"]
+hidden_property = ["handedness and angular travel of the dish carrier", "direction and release travel of the submerged flask carrier", "bearing direction of the steel shoulders under the stopper shutter", "stopper weight and seal strength", "tube frost strength", "tube lid latch strength", "flask clamp strength", "dish lid seal strength in pull and twist"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1800                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools

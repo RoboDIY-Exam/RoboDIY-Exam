@@ -2,7 +2,7 @@
  "task": "robodiy-exam/pull-bushing-with-two-arms-privileged",
  "mode": "privileged",
  "public_seed": 11,
- "sim_budget_s": 900.0,
+ "sim_budget_s": 245.0,
  "stages": [
   "bushing out of the hub",
   "bushing in the tray",

@@ -1,30 +1,11 @@
-"""Scene module of the RoboDIY Exam task pull-bushing-with-two-arms (Isaac Sim 5.1, two arms).
+"""Two Franka arms extract a flush oil bushing from a loose jacketed hub.
 
-Pull the bronze bushing out of the loose aluminium hub and stand it upright in the parts tray; the hub stays on the bench.
-
-A maintenance bay in a warehouse (concrete floor, block wall, steel shelving). Two Franka arms stand side by side on a
-steel fitter's bench (right arm /World/Franka at y = -0.32, left arm /World/Franka2 at y = +0.32, both facing +x;
-robodiy_sim.bimanual), each with its own tool station. Between them, in front, an aluminium hub (60 mm across, 56 mm
-tall, 0.45 kg) stands loose on the bench. In its top face is a blind bore 22.6 mm across; a bronze bushing (22 mm outside,
-12 mm inside, 16-22 mm long) is pressed into it, its top flush with the hub's face. Nothing sticks out to grip from
-outside, and the 12 mm hole is narrower than the closed stock fingertips (2 x 15 mm thick, 18 mm wide). The press fit
-holds harder than the hub weighs: pulled on its own, the bushing lifts the whole hub. How hard it holds is hidden. A
-blue parts tray stands on the bench to the right.
-
-Coordinates: metres, Z up; bench top z = 0.80, the arms' bases on riser plates at z = 0.812. Everything a part can
-touch is a real PhysX collider (bench, hub: a convex base under the bore and two rings of convex sectors around it, the
-inner one the bore's wall with friction 0.05 (min-combined: the press fit is the declared joint, not friction), tray,
-bushing: a ring of convex sectors); the bay around is visual only. The tray is static; the hub and the bushing are free
-rigid bodies.
-
-Declared mechanism (DECLARED_JOINTS: /World/Cell/Retention/): the press fit is a D6 joint between the hub and the bushing:
-along the hub's axis (transZ) a stiff spring (0.02 mm per newton) toward the pressed-in place, with a hard stop 1.5 mm
-above it; the other axes free: the bore holds it sideways, its floor carries it. The spring's stretch is the pull on the
-fit. extra_state switches the joint off once the pull has stayed above the hidden force (30-45 N; the hub weighs 4.4 N)
-for 0.1 s with the whole underside clear of the bore's floor: a steady pull. A jerk or a blow is much shorter; a bushing
-that is only levered askew keeps an edge on the floor; and a hub that nothing holds comes up long before (PhysX's own
-break force let go at any jerk, with the hub still on the bench).
+The declared D6 press fit is released only by sustained outward axial tension.
+A radial step distinguishes the backed pockets from straight oil drains. The porous liners, oil-port
+lips, gallery cover, rolled seal, hub jacket, sight band and tray insert have overload witnesses.
+See card.md for contact geometry, force measurement and material assumptions.
 """
+from collections import deque
 import math
 
 import numpy as np
@@ -40,7 +21,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 33000
 FOOTER = "Tool change and 3D print = assumed black-box service (per arm) · press fit = declared joint (pull-out force hidden)"
-INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 3 prints for both arms). Hidden: how hard the press fit holds the bushing."
+INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 3 prints for both arms). Hidden: pull-out force, groove depth and backing direction."
 BT = 0.80                                     # bench top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 Q0_LEFT = list(Q0)
@@ -54,7 +35,29 @@ DECLARED_JOINTS = [ROOT + "/Retention/"]
 FIT_K, FIT_STOP, FIT_HOLD = 5.0e4, 0.0015, 0.1  # the press fit: spring (N/m), hard stop above the pressed-in place (m), how long the pull must last (s)
 FIT_J = ROOT + "/Retention/press_fit"
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
+DAMAGE_MARK = {"sight": PARTS["hub"] + "/SightWitness", "hem": PARTS["hub"] + "/HemWitness", "hub": PARTS["hub"] + "/JacketWitness", "bushing": PARTS["bushing"] + "/LinerWitness",
+               "tray": ROOT + "/Tray/LinerWitness", "cover": PARTS["hub"] + "/CoverWitness",
+               "lip": PARTS["bushing"] + "/LipWitness"}
 FAST_CONTACTS = True
+# Unsupported oil-film liner and split aluminium oil jacket are represented by rigid
+# shapes. Plastic set and cracking are irreversible contact-load records.
+WARNING_FRACTION = .54
+# Half a tenth of a newton of allowance at a damage boundary. Mirrored in verify.py.
+LOAD_ALLOWANCE_N = 0.05
+POSE_ALLOWANCE_MM = 0.25
+WARNING_MARK = {k: PARTS[k] + "/StrainFilm" for k in ("hub", "bushing")}
+LOWER_POCKET_HEIGHT = .004
+TRAY_LIMIT_N = 12.0
+COVER_LIMIT_N = 18.0
+LIP_LIMIT_N = 10.0
+HEM_LIMIT_N = 16.0
+SIGHT_LIMIT_N = 36.0
+SIGHT_TOP = .030
+SIGHT_PROJECTION = .00075
+REGISTER_R = .00685
+POCKET_EXTENSION = .0034
+RELIEF_R = 0.0077
+RELIEF_HALF_WIDTH = 0.0020
 
 HUB_R, HUB_H, HUB_MASS = 0.030, 0.056, 0.45   # aluminium hub: 60 mm across, 56 mm tall
 BORE_R = 0.0113                               # the bore (22.6 mm across)
@@ -69,6 +72,11 @@ def _rot(yaw_deg, x, y):
     return c * x - s * y, s * x + c * y
 
 
+def _backed_sector(angle, land_angle):
+    """The three 15-degree segments centred on each backing lug."""
+    return abs((angle - land_angle + 90.) % 180. - 90.) < 22.5
+
+
 def make_spec(seed, variant=None):
     """The scene of a seed: every value below comes from np.random.default_rng(SEED_BASE + seed), drawn in this order."""
     rng = np.random.default_rng(SEED_BASE + int(seed))
@@ -79,21 +87,33 @@ def make_spec(seed, variant=None):
     pull_N = float(rng.uniform(30.0, 45.0))   # hidden
     r5 = lambda v: [round(float(x), 5) for x in v]   # noqa: E731
     top = BT + HUB_H
+    groove_depth = float(rng.uniform(.0038, min(.0134, length - .0105)))
+    land_angle = int(rng.choice((150, 30, 90)))  # opposed backing lugs, in the bushing frame
+    drain_angle = int(rng.choice([a for a in (30, 90, 150) if a != land_angle]))
+    jacket_limit = round(108. * (1.30 - .60*rng.random()), 3)
+    liner_limit = round(30. * (1.30 - .60*rng.random()), 3)
+    lower_shoulder = bool(rng.random() < .5)
     mass = BRONZE * math.pi * (BUSH_RO ** 2 - BUSH_RI ** 2) * length
+    mass -= BRONZE * math.pi * (RELIEF_R ** 2 - BUSH_RI ** 2) * 2 * RELIEF_HALF_WIDTH
+    mass -= BRONZE * math.pi * (RELIEF_R**2 - BUSH_RI**2) * POCKET_EXTENSION * (6/24)
+    mass -= BRONZE * math.pi * (REGISTER_R**2 - BUSH_RI**2) * POCKET_EXTENSION * (6/24)
     spec = {
         "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, -0.32, BT + 0.012],
         "clear_top_z": top + 0.05,
         "arms": {"right": {"base": [0.0, -0.32, BT + 0.012], "station_key": "station"},
                  "left": {"base": [0.0, 0.32, BT + 0.012], "station_key": "station_left"}},
         "hub": {"center_xy": r5([hx, hy]), "yaw_deg": round(hyaw, 3), "r": HUB_R, "height": HUB_H, "top_z": round(top, 5),
-                "mass": HUB_MASS, "mu": 0.4},
+                "mass": HUB_MASS, "mu": 0.4, "jacket_limit_N": jacket_limit},
         "bore": {"radius": BORE_R, "depth": round(length, 5)},
         "bushing": {"r_out": BUSH_RO, "r_in": BUSH_RI, "length": round(length, 5), "mass": round(mass, 5), "mu": 0.5,
-                    "center_xy": r5([hx, hy]), "bottom_z": round(top - length, 5), "pull_out_force_N": round(pull_N, 4)},
+                    "center_xy": r5([hx, hy]), "bottom_z": round(top - length, 5), "pull_out_force_N": round(pull_N, 4),
+                    "liner_limit_N": liner_limit, "lower_shoulder": lower_shoulder,
+                    "land_angle_deg": land_angle, "drain_angle_deg": drain_angle, "groove_depth": groove_depth},
         "tray": {"center_xy": r5([tx, ty]), "yaw_deg": round(tyaw, 3), "size": list(TRAY), "floor_z": round(BT + TRAY_FLOOR, 5)},
         "station": {"center_xy": [-0.05, -0.92], "top_z": BT + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
         "station_left": {"center_xy": [-0.05, 0.92], "top_z": BT + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["bushing.pull_out_force_N (how hard the press fit holds the bushing)"],
+        "hidden": ["hub.jacket_limit_N", "bushing.liner_limit_N", "bushing.lower_shoulder",
+                   "bushing.pull_out_force_N (how hard the press fit holds the bushing)", "bushing.groove_depth (extraction groove)", "bushing.land_angle_deg (backed pickup sectors)", "bushing.drain_angle_deg (straight drain sectors)"],
     }
     return spec
 
@@ -234,25 +254,69 @@ def add_task(A, spec):
     UsdPhysics.MassAPI(prim).CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, HUB_H / 2))
     A.prism(PH + "/Base", (0, 0, zf / 2), HUB_R, zf, steel, 48)
     _tube(A, PH + "/Body", HUB_R, BORE_R, zf, HUB_H, steel, n=48)
-    _tube(A, PH + "/Face", HUB_R - 0.0008, BORE_R, HUB_H, HUB_H + 0.0001, machined, n=48, outer=False, inner=False)
+    _tube(A, PH + "/Face", HUB_R - .003, BORE_R + .003, HUB_H, HUB_H + 0.0001, machined, n=48, outer=False, inner=False)
     A.prism(PH + "/BoreFloor", (0, 0, zf + 0.0001), BORE_R, 0.0002, dark, 32)
     A.box(PH + "/Keyway", (BORE_R + 0.0012, 0, HUB_H - 0.012), (0.0026, 0.005, 0.024), dark, .0002)
     A.prism(PH + "/SetScrew", (HUB_R - 0.0004, 0.0, HUB_H * 0.62), 0.0035, 0.0012, dark, 6, axis="X")
     for k in range(3):                                                      # turned grooves on the body
         _tube(A, PH + f"/Groove{k}", HUB_R + 0.00015, HUB_R - 0.0005, 0.010 + 0.012 * k, 0.0112 + 0.012 * k, dark, n=48, inner=False)
-    _prism_hull(A, PH + "/Col/Base", HUB_R, 24, 0.0, zf, pm_h)
+    _prism_hull(A, PH + "/Col/Foot", HUB_R, 24, 0.0, .004, pm_h)
+    _prism_hull(A, PH + "/Col/Base", HUB_R - .003, 24, .004, zf, pm_h)
     S.ring_colliders(A, PH + "/Col/Bore", (0.0, 0.0), BORE_R, BORE_R + 0.003, zf, HUB_H, pm_b, n=24)
-    S.ring_colliders(A, PH + "/Col/Ring", (0.0, 0.0), BORE_R + 0.003, HUB_R, zf, HUB_H, pm_h, n=24)
+    S.ring_colliders(A, PH + "/Col/Web", (0., 0.), BORE_R + .003, HUB_R - .003, zf, HUB_H, pm_h, n=24)
+    jacket_material = A.pmat("grip_jacket", .95, .85, combine="max")
+    for band, z0, z1 in (("Sight", .004, SIGHT_TOP), ("Ring", SIGHT_TOP, HUB_H - .0008), ("Hem", HUB_H - .0008, HUB_H)):
+        radius = HUB_R + SIGHT_PROJECTION if band == "Sight" else HUB_R
+        S.ring_colliders(A, PH + "/Col/" + band, (0., 0.), HUB_R - .003, radius, z0, z1, jacket_material, n=24)
+    _tube(A, PH + "/RolledHem", HUB_R + .00016, HUB_R - .003, HUB_H - .0008, HUB_H + .00012, steel)
+    rubber = A.mat("GripJacket", (.13, .15, .16), .82)
+    _tube(A, PH + "/GripJacket", HUB_R + .0001, HUB_R, .004, HUB_H, rubber)
+    sight_mat = A.mat("SightGlass", (.12, .52, .48), .17, .2)
+    _tube(A, PH + "/SightBand", HUB_R + SIGHT_PROJECTION, HUB_R, .004, SIGHT_TOP, sight_mat)
+    for k in range(4):
+        a = math.pi * k / 2
+        A.prism(PH + f"/OilGallery{k}", (.021 * math.cos(a), .021 * math.sin(a), HUB_H + .00013),
+                .002, .0001, dark, 16)
     # ---- the bushing: a free bronze tube in the bore, pressed in (post_build), its top flush with the hub's top face
     cx, cy = b["center_xy"]
     I = 1.0e-5                                                              # raised for solver stability
     prim = S.rigid(A, PARTS["bushing"], (cx, cy, b["bottom_z"]), 0.0, b["mass"])
     UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(I, I, I))
     bronze = A.mat("Bronze", (.72, .50, .25), .3, .95)
-    _tube(A, PARTS["bushing"] + "/Tube", BUSH_RO, BUSH_RI, 0.0, L, bronze)
+    groove = L - b["groove_depth"]
+    pm_bronze = A.pmat("bronze", b["mu"], b["mu"] - .1)
+    pocket_floor = groove - RELIEF_HALF_WIDTH - POCKET_EXTENSION
+    liner_top = pocket_floor - LOWER_POCKET_HEIGHT if b["lower_shoulder"] else pocket_floor
+    if b["lower_shoulder"]:
+        # The register is the roof of a second undercut on the backed diameter.
+        _tube(A, PARTS["bushing"] + "/LowerPocket", BUSH_RO, RELIEF_R, liner_top, pocket_floor, bronze)
+        S.ring_colliders(A, PARTS["bushing"] + "/Col/LowerPocket", (0., 0.), RELIEF_R, BUSH_RO,
+                         liner_top, pocket_floor, pm_bronze, n=24)
+        S.ring_colliders(A, PARTS["bushing"] + "/Col/LowerLinerFill", (0., 0.), BUSH_RI, RELIEF_R,
+                         liner_top, pocket_floor, pm_bronze, n=24, visual_mat=bronze,
+                         skip=lambda a: _backed_sector(a, b["land_angle_deg"]))
+    for name, ri, z0, z1 in (("LowerLiner", BUSH_RI, 0., liner_top),
+                             ("PocketFoot", RELIEF_R, pocket_floor, groove - RELIEF_HALF_WIDTH),
+                             ("PickupGroove", RELIEF_R, groove - RELIEF_HALF_WIDTH, groove + RELIEF_HALF_WIDTH),
+                             ("UpperLip", BUSH_RI, groove + RELIEF_HALF_WIDTH, groove + RELIEF_HALF_WIDTH + .0004),
+                             ("UpperLiner", BUSH_RI, groove + RELIEF_HALF_WIDTH + .0004, L)):
+        surface = bronze if name.endswith("Liner") else machined
+        _tube(A, PARTS["bushing"] + "/" + name, BUSH_RO, ri, z0, z1, surface)
+        S.ring_colliders(A, PARTS["bushing"] + "/Col/" + name, (0., 0.), ri, BUSH_RO, z0, z1, pm_bronze, n=24)
+    # Below the common mouth the short ports close, the drains remain wide
+    # and the clamping lands have a smaller concentric register.
+    land, drain = b["land_angle_deg"], b["drain_angle_deg"]
+    S.ring_colliders(A, PARTS["bushing"] + "/Col/PortFloor", (0., 0.), BUSH_RI, RELIEF_R + .0001,
+                     pocket_floor, groove - RELIEF_HALF_WIDTH, pm_bronze, n=24,
+                     skip=lambda a: _backed_sector(a, land) or _backed_sector(a, drain), visual_mat=bronze)
+    S.ring_colliders(A, PARTS["bushing"] + "/Col/Register", (0., 0.), REGISTER_R, RELIEF_R + .0001,
+                     pocket_floor, groove - RELIEF_HALF_WIDTH, pm_bronze, n=24,
+                     skip=lambda a: not _backed_sector(a, land), visual_mat=machined)
+    for i, angle in enumerate(range(30, 360, 60)):
+        dx, dy = _rot(angle, .0085, 0.)
+        A.prism(PARTS["bushing"] + f"/DrillMark{i}", (dx, dy, L + .00032), .00145, .0002, machined, 20)
     _tube(A, PARTS["bushing"] + "/Chamfer", BUSH_RI + 0.0006, BUSH_RI, L - 0.0001, L + 0.00005, A.mat("BronzeBright", (.86, .66, .38), .2, .95),
           outer=False, inner=False)
-    S.ring_colliders(A, PARTS["bushing"] + "/Col", (0.0, 0.0), BUSH_RI, BUSH_RO, 0.0, L, A.pmat("bronze", b["mu"], b["mu"] - .1), n=24)
     # ---- the parts tray (static)
     t = spec["tray"]; tx, ty = t["center_xy"]; TX, TY, TZ = TRAY; w = TRAY_WALL
     blue = A.mat("TrayBlue", (.08, .30, .62), .55)
@@ -265,6 +329,26 @@ def add_task(A, spec):
     for nm_, c, sz in parts:
         A.box(PT + "/" + nm_, c, sz, blue, .0015)
         A.collider_box(PT + "/Col" + nm_, c, sz, pm_t)
+    film = A.mat("InspectionLiner", (.28, .54, .68), .38)
+    A.box(PT + "/FormedLiner", (0., 0., TRAY_FLOOR), (TX - 2*w, TY - 2*w, .0001), film, .00002)
+    dye = A.mat("WitnessRed", (.86, .025, .012), .55)
+    witnesses = (
+        _tube(A, DAMAGE_MARK["hub"], HUB_R + .0003, HUB_R - .0025, HUB_H, HUB_H + .0003, dye),
+        _tube(A, DAMAGE_MARK["bushing"], BUSH_RO+.00010, BUSH_RI, L-.0032, L+.0005, dye),
+        A.box(DAMAGE_MARK["tray"], (0., TY/2 - w - .004, TRAY_FLOOR + .0001),
+              (TX - 2*w, .006, .0002), dye, .00004))
+    cover = _tube(A, DAMAGE_MARK["cover"], .024, .019, HUB_H+.0002, HUB_H+.0004, dye)
+    lip = _tube(A, DAMAGE_MARK["lip"], .008, BUSH_RI, L+.00025, L+.0004, dye)
+    hem = _tube(A, DAMAGE_MARK["hem"], HUB_R + .0004, HUB_R - .001, HUB_H - .001, HUB_H + .0005, dye)
+    sight = _tube(A, DAMAGE_MARK["sight"], HUB_R + SIGHT_PROJECTION + .0003, HUB_R, .018, .022, dye)
+    amber = A.mat("JacketStrainAmber", (.98, .21, .005), .55, emissive=(.8, .12, .002))
+    violet = A.mat("LinerStrainViolet", (.66, .005, .95), .55, emissive=(.55, .002, .8))
+    jacket_film = _tube(A, WARNING_MARK["hub"], HUB_R+.00024, HUB_R-.002,
+                        HUB_H-.008, HUB_H+.00018, amber)
+    liner_film = _tube(A, WARNING_MARK["bushing"], BUSH_RO+.00004, BUSH_RI+.0006,
+                       L-.003, L+.00024, violet)
+    for witness in (*witnesses, cover, lip, hem, sight, jacket_film, liner_film):
+        UsdGeom.Imageable(witness).MakeInvisible()
     return {"hub": PH, "bushing": PARTS["bushing"], "tray": PT}
 
 
@@ -276,6 +360,9 @@ def post_build(H, spec):
     from robodiy_sim import bimanual as BIM
     info = dict(BIM.add_second_arm(H, spec, None))
     stage = H["stage"]; b = spec["bushing"]; yaw = math.radians(spec["hub"]["yaw_deg"])
+    # Keep the CPU contact solver's ordering stable across repeated episodes.
+    physics_scene = stage.GetPrimAtPath(H["info"]["physics_scene"])
+    PhysxSchema.PhysxSceneAPI(physics_scene).CreateEnableEnhancedDeterminismAttr(True)
     UsdGeom.Scope.Define(stage, ROOT + "/Retention")
     j = UsdPhysics.Joint.Define(stage, FIT_J)
     j.GetBody0Rel().SetTargets([Sdf.Path(PARTS["hub"])]); j.GetBody1Rel().SetTargets([Sdf.Path(PARTS["bushing"])])
@@ -327,6 +414,121 @@ def _lift_mm(env):
     return 1000.0 * (float(env.part_state("hub")["pos"][2]) - BT)
 
 
+def on_contact_wants(n0, n1):
+    return n0 in ("hub", "bushing") and n1.startswith(("robot:", "tool:"))
+
+
+def _load_pair(env, header):
+    # The standard logger groups both fingers under one tool name. Preserve the
+    # actual rigid link and orient every impulse ON the part before summing it.
+    from pxr import PhysicsSchemaTools
+    paths = [str(PhysicsSchemaTools.intToSdfPath(i)) for i in (header.collider0, header.collider1)]
+    for i, path in enumerate(paths):
+        body = env.name_of(paths[1-i])
+        if not body.startswith(("robot:", "tool:")):
+            continue
+        part = env.name_of(path)
+        if part not in PARTS:
+            continue
+        link = paths[1-i].split("/")[3]
+        vulnerable = (part == "hub" and ("/Col/Ring/" in path or "/Col/Hem/" in path or "/Col/Sight/" in path) or
+                      part == "bushing" and ("/Col/UpperLiner/" in path or "/Col/LowerLiner/" in path or "/Col/LowerLinerFill/" in path or "/Col/PortFloor/" in path))
+        directional = None
+        if part == "hub" and "/Col/Hem/" in path:
+            directional = "hem"
+        if part == "hub" and "/Col/Web/" in path:
+            directional = "cover"
+        if part == "bushing" and "/Col/UpperLip/" in path:
+            sector = int(path.rsplit("Seg", 1)[1]) * 15
+            angle = env.spec["bushing"]["land_angle_deg"]
+            if env.spec["bushing"]["lower_shoulder"] or not _backed_sector(sector, angle):
+                directional = "lip"
+        return (part, body, link), vulnerable, "/Col/Sight/" in path, directional, 1. if i == 0 else -1.
+    return None
+
+
+def on_contact(env, n0, n1, points):
+    # Read the native headers once per physics step that includes hand contact.
+    # The hook's named points alone do not distinguish the two opposing fingers.
+    st = getattr(env, "_loads", None)
+    if st is None:
+        return
+    tick = env.world.current_time_step_index
+    if st["tick"] == tick:
+        return
+    st["tick"] = tick
+    headers, data = env.sim_if.get_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        ids = (h.collider0, h.collider1)
+        if ids not in st["pairs"]:
+            st["pairs"][ids] = _load_pair(env, h)
+        pair = st["pairs"][ids]
+        if pair is None:
+            continue
+        key, vulnerable, sight, directional, sign = pair
+        impulse = np.zeros(3)
+        for k in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+            v = data[k].impulse
+            impulse += (v[0], v[1], v[2])
+        impulse *= sign
+        if sight:
+            totals = st["sight"]
+            totals[key] = totals.get(key, 0.) + impulse
+        if directional:
+            totals = st["directional"][directional]
+            totals[key] = totals.get(key, 0.) + impulse
+        for table in (("all", "fragile") if vulnerable else ("all",)):
+            sums = st[table]
+            if key not in sums:
+                sums[key] = np.zeros(3)
+            sums[key] += impulse
+
+
+def _loads(env):
+    st = getattr(env, "_loads", None)
+    if st is None:
+        st = env._loads = {"windows": {k: deque(maxlen=3) for k in ("hub", "bushing", "tray", "cover", "lip", "hem", "sight")},
+                           "all": {}, "fragile": {}, "sight": {}, "directional": {"cover": {}, "lip": {}, "hem": {}}, "damage": {}, "warnings": {}, "tick": -1, "pairs": {}}
+    samples = {"hub": 0., "bushing": 0., "tray": 0.}
+    touch = {"hub": 0., "bushing": 0.}
+    for table, forces in (("all", touch), ("fragile", samples)):
+        for (part, body, link), impulse in st[table].items():
+            forces[part] += 30. * float(np.linalg.norm(impulse))
+        st[table].clear()
+    samples["sight"] = sum(30. * float(np.linalg.norm(v)) for v in st["sight"].values())
+    st["sight"].clear()
+    tray = env.contact_tick.get("bushing|tray")
+    if tray:
+        samples["tray"] = float(env._contact_row(tray)["N"])
+    # Only the component that bends the feature counts. Seated compression
+    # cannot tear the lip and an unloading hand cannot pull the cover inwards.
+    for name, part, sign in (("cover", "hub", -1.), ("hem", "hub", -1.), ("lip", "bushing", 1.)):
+        totals = st["directional"][name]
+        samples[name] = 0.
+        if totals:
+            w, x, y, z = env.part_state(part)["quat_wxyz"]
+            axis = np.array([2*(x*z+w*y), 2*(y*z-w*x), 1-2*(x*x+y*y)])
+            samples[name] = sum(max(0., sign * 30. * float(i @ axis)) for i in totals.values())
+            totals.clear()
+    med = {}
+    for k, limit in (("hub", env.spec["hub"]["jacket_limit_N"]), ("bushing", env.spec["bushing"]["liner_limit_N"]), ("tray", TRAY_LIMIT_N),
+                     ("cover", COVER_LIMIT_N), ("lip", LIP_LIMIT_N), ("hem", HEM_LIMIT_N), ("sight", SIGHT_LIMIT_N)):
+        window = st["windows"][k]
+        window.append(samples[k])
+        med[k] = sorted(window)[1] if len(window) == 3 else 0.
+        if k in WARNING_MARK and k not in st["warnings"] and med[k] >= WARNING_FRACTION * limit:
+            st["warnings"][k] = round(float(env.world.current_time), 5)
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(WARNING_MARK[k])).MakeVisible()
+            env.event("strain_film_changed", surface=k, load_N=round(med[k], 3))
+        if med[k] > limit + LOAD_ALLOWANCE_N and k not in st["damage"]:
+            st["damage"][k] = round(float(env.world.current_time), 5)
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(DAMAGE_MARK[k])).MakeVisible()
+            env.event("permanent_damage", surface=k, load_N=round(med[k], 3), limit_N=limit)
+    return {"load_median_N": med, "damage": st["damage"].copy(), "strain_films": st["warnings"].copy(), "robot_part_N": touch}
+
+
 def extra_state(env):
     """30 Hz: how far the bushing has come up out of its seat in the hub (bushing_up_mm); the pull on the
     declared press fit (its spring's stretch): above the hidden force for FIT_HOLD, clear of the bore's floor, it lets go
@@ -339,15 +541,15 @@ def extra_state(env):
         t = float(env.world.current_time); pull = FIT_K * up / 1000.0
         if pull <= env.spec["bushing"]["pull_out_force_N"] or _low_mm(env, up) < 0.02: st["since"] = None
         elif st["since"] is None: st["since"] = t
-        st["freed"] = st["since"] is not None and t - st["since"] >= FIT_HOLD - 0.001
+        st["freed"] = st["since"] is not None and round(t - st["since"], 5) >= FIT_HOLD
     if st["freed"] and st["since"] is not None:
         st["since"] = None
         UsdPhysics.Joint(env.stage.GetPrimAtPath(FIT_J)).GetJointEnabledAttr().Set(False)
         env.event("press_fit_released", up_mm=round(up, 2), label="declared: the press fit let go of the bushing")
-    if not st["lifted"] and lift > 3.0:
+    if not st["lifted"] and lift > 3.0 + POSE_ALLOWANCE_MM:
         st["lifted"] = True
         env.event("hub_lifted", lift_mm=round(lift, 2), label="the hub came up off the bench")
-    return {"bushing_up_mm": round(up, 2), "bushing_freed": bool(st["freed"]), "hub_lift_mm": round(lift, 2)}
+    return {**_loads(env), "bushing_up_mm": round(up, 2), "bushing_freed": bool(st["freed"]), "hub_lift_mm": round(lift, 2)}
 
 
 def hud(env):
@@ -375,8 +577,14 @@ def privileged_observation(env):
                                 "bore with its top flush with the hub's top face"},
             "hub": {"pos": np.round(hs["pos"], 5).tolist(), "quat_wxyz": np.round(hs["quat_wxyz"], 5).tolist(),
                     "diameter_m": 2 * HUB_R, "height_m": HUB_H, "mass_kg": h["mass"],
-                    "note": "pos = the centre of the hub's underside (its axis vertical); turned aluminium (mu 0.4); it stands loose "
+                    "note": "pos = the centre of the hub's underside (its axis vertical); rubber-faced aluminium oil jacket over a solid foot; it stands loose "
                             "on the bench and weighs less than the press fit holds"}}
+    # Optical appearance of the two exposed films, also visible in standard RGB.
+    # Renderless development episodes report this alongside the workpiece geometry.
+    for name, path in WARNING_MARK.items():
+        visible = UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).ComputeVisibility() != UsdGeom.Tokens.invisible
+        objs[name]["strain_film_color"] = ({"hub": "amber", "bushing": "violet"}[name]
+                                           if visible else "unchanged")
     fx = {"bore": {"diameter_m": 2 * BORE_R, "note": "a blind bore in the middle of the hub's top face, as deep as the bushing is long"},
           "press_fit": {"note": "the bushing is pressed into the hub's bore: pulled straight out it lets go once a steady pull (0.1 s) exceeds a force that is "
                                 "not reported, more than the hub's weight; the bore holds it sideways"},

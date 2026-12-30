@@ -6,93 +6,27 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Repair the server node: unplug its blue network cable, take the cover off, replace the failed memory stick (red mark) by
-the new one (green mark) and put the failed one into the red bin, move the jumper from pins 1-2 to pins 2-3, then put the
-cover back, screw it down and plug the blue cable in again.
+Repair the server node on the ESD bench. The node, fixtures and parts can be in different places. Complete these jobs in order.
 
-The robot stands on an ESD service bench in a warehouse bay (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+1. **Unplug the blue cable.** The four ports face −y. Only the straight part of each cable is solid. While the latch on top of the blue plug is pressed down with at least 3 N, only the jack’s grip resists withdrawal. Its strength is hidden and can be felt at the wrist. Bring the plug at least 16 mm out along the port axis.
+2. **Remove the cover.** It comes free when the plug is clear and both captive screws are at least one full turn (360°) out. Each crossed screw head has two pairs of slots. Either can feel seated. The working pair, thread hand and friction are hidden. Wrist torque, the spindle index and movement of the bezel show what takes the load. The index can spring back at its seat. The paper label changes position between benches and is visible on camera. Move the cover’s centre at least 100 mm sideways from its seat.
+3. **Release the failed memory stick.** Find the red mark. Both white levers on its slot must open together. Their spring resistance and release angle are hidden. You can feel the resistance and see the tabs move. The stick pops up when it is free. The ejectors then swing out onto their open stops. The lengthwise position of the keyed contact carrier inside the rails is hidden and varies between nodes. The seated red stick shows its registration in the memory camera. Removing the stick exposes the pale indexing web.
+4. **Bin the failed stick.** Leave its centre inside the red bin and below its rim.
+5. **Latch the replacement.** The green-marked stick starts in the blue stand. It fits either way round when the notch in its lower edge clears the indexing web. For the catches to engage, centre the notch within 1.1 mm of the web along the slot. A stick resting on the web stands proud. Further pressure raises the wrist load while the levers stay open. The slot’s resistance is hidden and can be felt at the wrist. Both levers snap shut when the stick sits squarely home. Leave the midpoint of its lower edge within 1 mm of seated height and the stick within 3° of upright.
+6. **Move the yellow jumper from pins 1–2 to pins 2–3.** Pin 1 is nearest the ports. The cap’s grip is hidden. You can feel it release. Lift the lower face at least 6.5 mm above the header base. Either end face can rest on the base. Leave its centre within 0.5 mm of the midpoint between the target pins horizontally and within 0.5 mm of the base in height. Align the long axis within 10° of the pin row, with at most 5° of tilt.
+7. **Secure the cover.** Leave its centre within 2 mm horizontally and 0.8 mm vertically of its original seat. It may face either way, within 2° of that alignment and 1° of level. Both screws must be back within 30° of their seats along the threads and the cover must be held again.
+8. **Reconnect the blue cable.** The latch clicks when the plug is squarely home with the latch free. Leave it latched in its original port within 1.5 mm of its starting position along the port axis.
 
-- The server node, a flat steel box, lies on the bench in front of the robot and does not move. Its cover, a flat
-  light sheet, lies in a shallow recess of the box's rim, about 1 mm deep, with sloped sides and a little more than 1 mm of
-  play; the rest of its thickness, not quite 2 mm, stands above the rim. It is far wider than the jaws open and lies flat all
-  round: there is nothing to grip, and the heads of its two screws keep it from being pushed off sideways. A paper label is
-  stuck on it; a vacuum cup does not seal where its lip lies on paper. Yellow tape on the bench marks a free place for the cover.
-- In the node's side wall facing -y is a row of four network ports, each with a patch cable that runs straight out and then
-  bends down onto the bench. A cable is solid only up to 50 mm behind the end of its plug's boot, which is its straight part;
-  the bend after that is only drawn, and a tool goes through it. One cable is blue (never at an end of the row). Its plug sits
-  in its jack behind a tapered boot; the plug's latch is a springy pad on top of the boot, next to the wall. The jack holds the plug until the latch
-  is pushed down with at least 3 N, and only while it is; then the plug comes out when it is pulled harder than the jack
-  grips it. Pushed all the way in again with nothing pressing on its latch, the plug latches with a click. The boots are
-  slippery, the cables are not. Fingers have 8 mm between two cables. A grey cable rest on the bench is a place to lay
-  the plug down: on it the plug lies at the height of the ports.
-- Two slotted captive screws hold the cover, one at the middle of each long side, in open notches of the cover. Each is
-  either right-hand (it loosens counter-clockwise seen from above) or left-hand (clockwise), and nothing visible tells
-  which. Both are at their seat: turned the tightening way, a screw does not move at all; turned the loosening way, it
-  turns against a friction torque. The screws stay in the node.
-- An interlock behind the blue cable's port holds the cover too. The cover is free only when the blue plug is out of its
-  jack and both screws have been loosened by at least one full turn (360°). It is held again once it is back in its recess and
-  both screws are back at their seat.
-- Under the cover, four memory sticks stand side by side in their slots, 10 mm apart. The failed one has a red mark along
-  its top edge (never an outer one). At each end of its slot is a white lever with a tab that reaches outward: pushed
-  down, the tab turns the lever outward against a spring. The stick is let go only while both levers are open far
-  enough at the same time; then it pops up a few millimetres, the levers stay open and it can be drawn straight up.
-- The new stick, with a green mark, stands in a blue stand on the bench. It goes into the emptied slot either way round.
-  Over its last few millimetres the slot's contacts push back; pressed all the way down, upright (within 2°) and with its
-  ends inside the slot's, both levers snap shut and hold it.
-- In a narrow lane between a heatsink and a row of capacitors stands a header of three pins in a row along y; pin 1 is the
-  one nearest the ports. A yellow jumper cap sits on pins 1 and 2 and grips them.
-- A red bin stands on the bench. A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The
-  robot starts with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or
-  has one of your designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening
-  (250 x 150 mm; `./robot spec` says how far it may reach to each side).
+**Protect the parts.** Damage uses the median of three successive readings at 30 Hz (0.1 s). Force readings use the net contact load averaged over each sample. Damage limits allow 0.05 N or 0.05° for measurement precision. Crossing any of them permanently fails the repair.
 
-Success is judged on the episode:
+- Each screw has two strain windows in its close-up camera. The window toward −x shows twist in the bezel tabs. The other shows twist in the insert. Each turns amber at 6.6° in either direction and clears when unloaded. Above 12°, the tabs tear or the insert strips and its window stays red. An off-centre straight press can twist the bezel even at fixed wrist yaw.
+- The plug can pivot on the jack edge. Load on the jack floor, including the wall just below the ports, can exceed the wrist reading. The lamp in the ports camera remembers the highest warning. It turns amber at 27.5 N. A guarded hand move stops on that live jack load even if its hand-force setting is higher. The reply names a jack stop and gives its load. A quick impact can overshoot before the arm unloads. Above 50 N the jack fails and the lamp stays red.
+- The tool load limit on either memory lever is 40 N throughout. At or beyond 30° open, a sustained tool load above 8 N fractures its moulded stop. Pressure from both jaws on one lever adds. The stick popping up signals release even if the tool can still travel.
+- A sustained load above 7 N from the replacement on the indexing web crushes it. Three windows beside the memory bank show strain. From +y to −y they monitor the +y ejector stop, the −y stop and the web. They turn amber at 4.4 N on an open stop or 3.85 N on the web, clear when unloaded and stay red after failure. A broken stop folds past its normal travel and prevents latching. A crushed web can let the stick drop. Even a later snap leaves that socket unserviceable.
 
-- **Cable unplugged and plugged in again:** at some time the blue plug is at least 16 mm out of its jack; at the end it is
-  latched in it, at most 1.5 mm from its first position. The latch clicks only within 1.0 mm of that position: a plug that
-  rests between 1.0 and 1.5 mm is not latched.
-- **Cover taken off and closed:** at some time the cover's centre is at least 100 mm to the side of its seated position; at the end it
-  is seated: its centre within 2 mm, its height within 0.8 mm, tilted at most 1°, turned at most 2° (modulo 180°).
-- **Screws tight:** at the end both are within 30° of their seat and the cover is held again, after having been free.
-- **Failed stick in the red bin:** its middle inside the bin's inner footprint, below the bin's rim.
-- **New stick latched:** held in the failed stick's slot, its lower edge within 1 mm of a seated stick's height, tilted at
-  most 3°.
-- **Jumper on pins 2-3:** at some time the cap was lifted at least 6.5 mm above the header's base; at the end its middle is within
-  0.5 mm of the point between pins 2 and 3, its bottom within 0.5 mm of the base, turned at most 10° from the header's
-  line, tilted at most 5°.
-- **Nothing forced:** the robot and its tool never press on either lever of the failed stick's slot with more than 40 N, and
-  the blue plug never presses on the floor of its jack with more than 50 N (each the push on it, averaged over 1/30 s, as the
-  median over any 0.1 s). The plug tips over the jack's edge like a lever, so the floor carries more than you press from above:
-  about 1.5 times a push on the latch, about 5 times a push on the cable 60 mm from the wall. The wall just below the ports
-  belongs to the floor: pushing the plug against it counts too.
-- **Nothing dropped:** no part ever touches the floor of the bay.
-- **Released and still:** for at least the last 1 s of the episode all the conditions on the end hold, nothing of the robot
-  or its tool touches a part, no vacuum is on, and every part is still (speed below 1 cm/s, angular speed below 0.2
-  rad/s).
+**Leave the bench safe.** Keep the plug, cover, both service sticks, both levers and the jumper off the bay floor throughout. For the last 1 s, keep all seven in their finished states, released and clear of the arm and tool, with the vacuum off. Each part must move at most 1 cm/s and turn at most 0.2 rad/s. A floor touch at any time or a hand/tool touch during the final hold counts above 0.4 N on the plug, 0.5 N on the cover, 0.3 N on either stick, 0.2 N on either lever and 0.02 N on the jumper. Keep gravity, dynamic bodies and the supplied fixture joints in use.
 
-A touch counts from 0.5 N, or from the part's own weight if that is less.
-
-What differs from scene to scene: where the node, the cable rest, the stand and the bin are and how the stand is turned,
-which port holds the blue cable, the other cables' colours, which stick has failed, where the header stands, how the
-screws' slots are turned, the spot of the paper label, each screw's thread hand, the screws' friction torque, how hard the
-jack grips the plug, how far the levers must open and how stiff they are, how hard the slot pushes back, and how hard the
-jumper cap grips its pins. The label's spot, the thread hands, the torque, the opening angle and the forces are hidden:
-they are not reported in either mode.
-
-Conventions:
-
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.788), on a riser plate on the bench
-  top (z = 0.78). Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
-  `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x
-  axis points along world (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide
-  and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they open to 80 mm.
+Distances use metres unless marked otherwise. World z is up. The bench top is at z = 0.78 and the arm base is at (0, 0, 0.788). Quaternions use (w, x, y, z). The tool centre point (TCP) lies between the stock finger pads or at your design’s `tcp_mm`. At zero tilt the tool points down. The jaws close along world y at yaw 0° and along world x at yaw 90°. A flange tool turns with the wrist. A yaw request takes the shorter path unless a wrist stop intervenes. The reply reports a change of path or a refused move. The stock pads open to 80 mm. Each tip is 18 mm wide and 15 mm thick. A printed tool must fit through the station’s 250 × 150 mm opening. `./robot spec` gives the clearance on each side.
 
 ## How you control the robot
 

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/press-bearing-into-covered-housing-privileged"
-description = "Service a covered bearing housing on an assembly bench. Open the housing, seat its new bearing and refit the cover without damaging the bearing, seals or screw threads."
+description = "Service a covered bearing housing on an assembly bench. Open the housing, seat its new bearing and refit the cover without damaging the bearing, seals or captive screw heads and threads."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 4
 tool_changes = 6
 stages = ["screws loosened", "bearing in the bore", "bearing seated", "cover closed", "screws tight", "done"]
-hidden_property = ["deep scallop orientation", "bore sleeve backing orientation", "oil tube position", "screw thread hands and running torque", "label position", "press force", "shoulder depth"]
+hidden_property = ["deep scallop orientation", "bore sleeve backing orientation", "oil tube position", "screw thread hands and running torque", "individual drive slot depths", "label position", "press force", "shoulder depth"]
 public_seed = 15                          # the task's scene in this repository
 sim_budget_s = 1000                        # simulated seconds per episode
 max_prints = 4

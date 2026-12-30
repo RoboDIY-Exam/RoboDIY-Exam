@@ -6,95 +6,44 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Get the frozen cells ready for plating: move the red-lidded cryo tube from the dewar into the thaw block and open its lid
-there, close the dewar again, stand the middle flask of warm medium on the cork mat, and lay the petri dish's lid beside
-the dish.
+Move the red-lidded tube from the dewar to the empty well in the thaw block. Open the tube in that well. Return the stopper to the dewar. Stand the middle flask from the water bath on the cork mat. Lay the glass lid beside the petri dish. You can do the jobs in any order the parts allow.
 
-The robot stands on a riser plate on a laboratory bench (Isaac Sim 5.1, PhysX: real contacts, gravity on). On the bench
-round it:
+### At the bench
 
-- **The dewar:** a round aluminium vessel with a dark collar; it does not move. A heavy blue stopper sits flush in the
-  collar, wider than the stock fingers open. In the middle of its top is a T-slot, 12 x 30 mm (a white mark shows one
-  end of its long direction): under the 4 mm top plate it widens to a round chamber, 34 mm across and 9 mm deep. A seal
-  holds the stopper until it has been pulled 20 mm up; put back, it lies loose in the collar. Beside the dewar lies a
-  black rubber mat, a place for the stopper. How heavy the stopper is and how hard its seal holds are not reported.
-- **The cryo tubes:** deep in the dewar, about 100 mm below its rim, three small snap-lid tubes stand in the wells of a
-  metal insert. Two have blue lids and do not move; the one with the **red lid** is yours. A tube is 9 mm across, its rim
-  and its lid 12 mm; standing in a well, its neck is clear of the metal for 10 mm under the rim. Frost holds the red-lidded
-  tube until it is pulled up harder than the frost holds (not reported).
-- **The thaw block:** a metal block with tubes in rows of four, white lids, all but one of its wells full; those tubes do
-  not move. Along a row (world x) 4 mm are free between the rims, between the rows (world y) 8 mm. The free well is in the
-  column farthest from the robot. A tube that stands in it, seated and still, sits snugly: it comes out again only when
-  it is pulled up with about 20 N.
-- **The tube's lid:** closed on the rim, hinged on one side; on the other side a thin tab (5 mm wide, 3 mm long,
-  0.8 mm thick) sticks out. The lids of the block's tubes have their tabs toward the robot (-x). The latch lets go when the
-  tab is pushed up hard enough (not reported), once and for good; then the lid swings on its hinge to a stop at 110°, and
-  past upright it stays open.
-- **The water bath:** a covered steel tank; it does not move. Under the cover stand three flasks of red medium in spring
-  clamps, side by side, on the tank's floor. The water is 50 mm deep and drawn opaque: it hides the lower ends of the
-  flasks. The cover has one rectangular opening, over the middle flask. The middle flask's clamp holds it
-  until it is pulled up harder than the clamp holds (not reported); the other two do not move. Beside the bath lies a round
-  cork mat.
-- **The petri dish:** a glass dish with agar, loose on a blue silicone mat. Its flat glass lid is wider than the stock
-  fingers open, and condensation sticks it to the dish: pulled straight up it holds on harder than the dish weighs; turned
-  on the dish by about 2°, or slid on it by half a millimetre, it lets go; a light press does not free it, a hard one can slide it. How hard it sticks,
-  pulled or turned, is not reported.
-- **The tool station:** a cabinet with brush seals, striped in orange, beside the bench. The robot starts with its stock
-  fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
-  printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150 mm). A design
-  can be a suction cup (see the printer's documentation): of all the parts only the petri dish's lid is smooth enough for
-  a cup to seal on; the stopper is rough, the tubes are frosted, the flask is wet and round.
+**Dewar.** A heavy blue stopper sits flush in the collar. Its silver dust shutter covers two steel shoulders that carry the stopper. Their direction, the stopper's weight and the seal strength are hidden. Wrist load and movement of the blue cap show when the shoulders bear weight. The shutter can catch while the cap stays put. Once the seal releases, the stopper sits loose. For removal credit, its top must rise at least **60 mm** above the collar. Returning it after removal earns the closing stage.
 
-Success is judged on the episode. At the end:
+The shutter springs back until it yields. Above **3.6 mm** of rise its spring bends permanently. Above **14°** of twist in either direction its locating tang kinks. Both limits are relative to the blue cap. Near half the rise limit, an amber band appears in the side view. Near half the twist limit, the white index reaches an amber dot in the top view.
 
-- **Dewar closed:** the stopper's top is within 2 mm of the collar's top, its middle within 4 mm of the dewar's axis,
-  tilted at most 2°.
-- **Tube in the thaw block:** the red-lidded tube's axis is within 2 mm of the free well's, its bottom within 2 mm of the
-  height at which it stands on the well's floor, tilted at most 5°.
-- **Tube open:** its latch let go while the tube stood in the free well (as above), and its lid is open more than 90°.
-- **Flask on the cork mat:** its base is within 1 mm of the mat's top and its middle within 25 mm of the mat's middle,
-  tilted at most 3°.
-- **Dish open:** the petri dish's lid lies on the bench beside the dish: its middle at least 95 mm from the dish's middle,
-  its lowest point at most 3 mm above the bench. The dish is within 15 mm of where it stood, tilted at most 5°.
+**Tube and thaw block.** Frost holds the red-lidded tube among the blue lids. The free well is among the white lids in the thaw block. The tube settles snugly into the well. Its red lid has a hinge and a latch tab. The frost and latch strengths are hidden. Release shows in the wrist load and in the movement of the tube or lid. The latch opens only once.
 
-And over the whole episode:
+**Water bath.** The cover exposes the middle flask's neck. Opaque water hides the guide and keeper on its foot. The direction and distance to the guide exit vary. The neck moves with the foot and stops when the guide blocks it. The foot can be caught again while it is still in the guide. A separate clamp resists lift even at the exit. The wrist feels the hidden clamp strength as the flask comes free.
 
-- **Dish stays down:** the dish never comes more than 2 mm off its mat.
-- **Flask never tipped:** the middle flask never tilts more than 20°.
-- **Neighbours left alone:** the robot and its tools never push on the tubes and flasks that stay with more than 15 N (the
-  push on each of them, averaged over 1/30 s, all added up, as the median over any 0.1 s). Jaws opened against tubes on both
-  sides push on both: the two pushes add up here, but cancel in the wrist sensor.
-- **Nothing dropped:** the stopper, the red-lidded tube, the flask and the dish never touch the bench or the floor; the
-  dish's lid never touches the floor. Here and below a touch counts from 0.5 N, on the light tube with its lid from 0.3 N, on
-  the dish's lid from 0.2 N.
-- **Released and still:** for at least the last 1 s of the episode all the parts are in their places, nothing of the robot
-  or its tool touches any of them, and each moves at most 1 mm.
+The keeper bends permanently if the captured foot rises more than **1.8 mm** above the bath floor. The wrist feels a downward pull, and the orange neck band rises against a fixed white line in the `bath_sight` view. A sideways push above **18 N** between the flask and guide bends the guide and can jam the foot. The band movement and side load at the wrist give warning near half the respective limits. Keep the flask within **20°** of upright throughout.
 
-You may do the jobs in any order the scene allows.
+**Petri dish.** Condensation holds the glass lid on the dish rim. Two clips retain the ears on its transport band. Seal strength, slot direction and distance to the openings are hidden. A white patch on the glass shows lid movement. The seal can release while either clip still holds. The dish is loose on its silicone mat. Keep the lowest edge of its base within **2 mm** of the mat throughout.
 
-What differs from scene to scene: where everything stands on the bench (by a centimetre or so), which way the stopper's
-slot points, how the three tubes stand round in the dewar, which of them has the red lid and which way its tab points,
-which well of the thaw block is free. Hidden, not reported in either mode: the stopper's weight and seal, how hard the
-frost, the tube lid's latch and the flask's clamp hold, how hard the petri dish's lid sticks.
+A push above **18 N** between the glass and dish cracks the lid. This can happen even after the seal releases. Each clip snaps if the lid loads it above **4.5 N**. In the `dish_carrier` view, the centre lamp on the front of the panel shows rim pressure. Its small green light becomes a wide amber bar under load. The outer lamps each show one clip's load. The lamps work even when the wrist feels little force. Each goes amber just above half its damage limit and returns to green when the load eases. Red means permanent damage. Cracked glass shows a hairline. A broken clip falls clear.
 
-Conventions:
+**Nearby parts.** Leave the fixed tubes and outer flasks in place. Keep the total push from the robot and its tool on these neighbours within **15 N**. Both jaws count even when they squeeze the same neighbour and their forces cancel at the wrist. Overload limits apply to strain or pressure sustained over about **0.1 s**.
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the bench
-  top (z = 0.80). Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The
-  tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
-  `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's
-  width), point along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is
-  fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
-  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed
-  on something wider than the commanded opening they push with a force that grows with the difference (about 3 N on each
-  side per millimetre), up to the tool's force limit; stopped by something while opening, they push outward the same way.
+**Bench and floor.** Only the glass lid may touch the bare bench. No part may touch the floor. Even a brief touch counts. The same touch limits apply when the robot and tool must be clear at the end. A touch starts at a combined push of **0.5 N** on the stopper and shutter together, on the flask, or on the dish. It starts at **0.3 N** on the tube and snap lid together, and at **0.2 N** on the glass lid.
+
+### Before finishing
+
+- Seat the stopper within **4 mm** of the dewar axis. Its top must be within **2 mm** of collar height and its tilt at most **2°**.
+- Seat the tube within **2 mm** of the empty well's axis and within **2 mm** of seated height, with at most **5°** of tilt. It must also be in that position when the latch releases. Leave the lid open past **90°**.
+- Stand the flask within **25 mm** of the cork mat's centre. Its base must be within **1 mm** of the mat top and its tilt at most **3°**.
+- Lay the glass lid on the bench with its centre at least **95 mm** from the dish centre and its lowest point at most **3 mm** above the bench. Leave the dish within **15 mm** of its starting position on the mat, tilted at most **5°**.
+- Hold these positions for the final **1 s**. Keep the robot and tool clear of the parts and release all attachments, including suction. Each part must stay within **1 mm** of where it began the hold.
+- All seven moving parts, including the shutter and both lids, must stay present and intact throughout. At the end they must respond freely to gravity with only the fixture's own mechanisms connected.
+
+The striped tool cabinet is fixed. The other stations, the slot and tab directions, the tube positions and the empty well can vary.
+
+### Robot coordinates
+
+Distances in robot commands are in metres and angles are in degrees. World z points up. The bench top is at z = 0.80 and the robot base is at (0, 0, 0.812). Quaternions use (w, x, y, z).
+
+`move_hand` moves the working point of the mounted tool. For stock fingers this is the centre between the pads. For a print it is the design's `tcp_mm`. The tool points down by default. At zero yaw the jaws close along world y and the tool's x axis points along world x. Yaw rotates those axes about world z. Tilt turns about the jaw axis. The hand normally takes the shorter turn to a requested yaw. The reply reports a wrist stop or a change of route. A jaw blocked while opening or closing exerts force. The observed opening tells you where it stopped. The stock hand's dimensions are in the tool inventory. The station opening is 250 × 150 mm.
 
 ## How you control the robot
 

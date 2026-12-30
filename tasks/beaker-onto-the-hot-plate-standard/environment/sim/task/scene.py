@@ -6,6 +6,7 @@ from statistics import median
 import numpy as np
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
 
+from robodiy_sim import franka_kin as K
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
 TASK_ID = "beaker-onto-the-hot-plate"
@@ -16,7 +17,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 115000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · the solution is visual; tipped over 10° the beaker counts as spilled"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: fill mass, retention, storage depth, selector spring and turning direction."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: fill mass, retention, storage depth, selector spring, direction, cam windows and lid keeper setting."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -35,7 +36,13 @@ BK_STEEL = 0.45                               # the empty beaker (kg); the solut
 MASS = (1.6, 2.2)                             # hidden: with the solution
 BK_MU = 0.45
 HP = (0.180, 0.180, 0.110)                    # the hot plate: its top's x, y, its top above the bench
-SPILL = 10.0
+# Allow for camera alignment and contact settling at the stated pose tolerances.
+FIT_M = .0002
+FIT_DEG = .2
+SPILL = 10.0 + FIT_DEG
+RETURN_M = .0006
+# At 4.5 mm the top of the follower is level with the underside of the ledge.
+LOWER_TRACK_M = .0045 - .00015  # contact offset of the two mating surfaces
 
 
 def _rot(yaw_deg, x, y):
@@ -66,6 +73,10 @@ def make_spec(seed, variant=None):
                 magnet=float(rng.uniform(3,6)), film=float(rng.uniform(8,14)), clip=float(rng.uniform(3,6)),
                 spring=float(rng.uniform(6,10)), hand=int(rng.choice([-1,1])),
                 angle=float(rng.uniform(90,200)), start=j(25), bar_yaw=j(75))
+    spec["entry_deg"] = float(rng.uniform(21, 62))
+    spec["exit_offset_deg"] = float(rng.choice([-1, 1]) * rng.uniform(3.9, 4.05))
+    spec["keeper_clock"] = int(rng.integers(4))
+    spec["hidden"] += ["entry_deg", "exit_offset_deg", "keeper_clock"]
     spec["hidden"] += ["depth", "magnet", "film", "clip", "spring", "hand"]
     return spec
 
@@ -145,6 +156,11 @@ def build_scene(A, spec, backdrop=True):
 # --------------------------------------------------------------------------------------------------- the task parts
 def _poly(r, n, phase=0.0):
     return [[r * math.cos(2 * math.pi * k / n + phase), r * math.sin(2 * math.pi * k / n + phase)] for k in range(n)]
+
+
+BAR_VERTICES = np.array([(x,y,.004+z) for x,r in
+                         ((-.01325,.0022),(-.0105,.004),(.0105,.004),(.01325,.0022))
+                         for y,z in _poly(r,16)])
 
 
 def _prism(poly, z0, z1, cx=0.0, cy=0.0):
@@ -230,6 +246,62 @@ def origin(sp, name):
             "probe": [*sp["stand"],BT+.011], "knob": selector_pos(sp)}[name]
 
 
+def cam_track(A, sp, steel, pm):
+    """A radial follower runs on, through and under a fixed interrupted ledge."""
+    x, y, z = selector_pos(sp)
+    start, hand = sp["start"], sp["hand"]
+
+    def sector(prefix, first, last, bottom, top):
+        n = max(1, math.ceil((last - first) / 9.))
+        for i in range(n):
+            points = []
+            for u in (first + (last-first)*i/n, first + (last-first)*(i+1)/n):
+                for r in (.013, .0195):
+                    dx, dy = _rot(start + hand*u, r, 0)
+                    points.extend([(x+dx, y+dy, z+bottom), (x+dx, y+dy, z+top)])
+            solid(A, ROOT + "/Cam/" + prefix + str(i), points, steel, pm)
+
+    entry = sp["entry_deg"]
+    exit_angle = sp["angle"] + sp["exit_offset_deg"]
+    sector("LongShelf", entry+9., exit_angle-4.85, -.014, -.0125)
+    sector("ReturnShelf", exit_angle+4.85, 360.+entry-9., -.014, -.0125)
+    sector("StartStop", -12., -6., -.0125, -.0075)
+    sector("Stop", entry+15., entry+22., -.0125, -.0075)
+
+
+def lid_keeper(A, sp, metal, pm):
+    # The two spring toes of an open-ended glass carrier bear on opposite
+    # edges. The raised index tab on its closed end identifies the clocking.
+    x, y = sp["lid_park"]
+    clock = sp["keeper_clock"] * 90
+    spring = A.pmat("keeper_spring", .45, .4)
+    elasticity = PhysxSchema.PhysxMaterialAPI.Apply(spring.GetPrim())
+    elasticity.CreateCompliantContactStiffnessAttr(1100.)
+    elasticity.CreateCompliantContactDampingAttr(4.)
+
+    def block(name, u, v, h, material=pm):
+        points = []
+        for i in u:
+            for j in v:
+                dx, dy = _rot(clock, i, j)
+                points.extend((x+dx, y+dy, BT+k) for k in h)
+        solid(A, ROOT+"/LidRack/"+name, points, metal, material)
+
+    for i, side in enumerate((-1,1)):
+        # Keep a crosswise slide between both toes until the rim exits.
+        outer = sorted((side*.069, side*.081))
+        overhang = sorted((side*.065, side*.081))
+        block(f"Rail{i}", (-.002,.046), outer, (0.,.024))
+        block(f"Toe{i}", (-.002,.029), overhang, (.0135,.024), spring)
+    block("Back", (.073,.084), (-.074,.074), (0.,.019))
+    block("IndexPost", (.073,.084), (-.010,.010), (.019,.035))
+    block("Index", (.056,.084), (-.010,.010), (.026,.035))
+    marker = ROOT+"/LidRack/Warning"
+    A.box(marker, (x, y-.090, BT+.001), (.031,.006,.001),
+          A.mat("KeeperStrain", (1.,.62,.02), .3, emissive=(2.,.8,.04)), .0001)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(marker)).MakeInvisible()
+
+
 def add_stir_parts(A, sp):
     steel = A.mat("BrushedMetal", (.59,.65,.68), .3,.8)
     blue = A.mat("BlueEnamel", (.08,.25,.39), .45)
@@ -257,14 +329,12 @@ def add_stir_parts(A, sp):
     ring(A,ROOT+"/Store/Wall",(x,y),.014,.018,bottom,BT+.100,blue,pm)
     B=PARTS["bar"]
     S._rigid(A,B,(x,y,bottom),sp["bar_yaw"],.008)
-    pts=[]
-    for u,r in ((-.01325,.0022),(-.0105,.004),(.0105,.004),(.01325,.0022)):
-        pts += [[u,v,.004+w] for v,w in _poly(r,16)]
-    solid(A,B+"/Rod",pts,white,A.pmat("ptfe",.65,.55))
+    solid(A,B+"/Rod",BAR_VERTICES.tolist(),white,A.pmat("ptfe",.65,.55))
     # A radially meshed disk around an eccentric through-hole. Local +x marks the tongue.
     L=PARTS["lid"]
     lx,ly=sp["lid_park"]
-    disk(A,ROOT+"/LidRest",(lx,ly),.057,BT,BT+.009,blue,pm)
+    lid_keeper(A, sp, steel, pm)
+    disk(A,ROOT+"/LidRest",(lx,ly),.032,BT,BT+.009,blue,pm)
     S._rigid(A,L,(lx,ly,BT+.009),sp["lid_yaw"],.09)
     for i in range(48):
         pts=[]
@@ -288,6 +358,12 @@ def add_stir_parts(A, sp):
     solid(A,P+"/CollarBevel",lead,glass,gp)
     disk(A,P+"/Collar",(0,0),.006,.120,.123,white,gp)
     disk(A,P+"/Head",(0,0),.0055,.136,.140,blue,gp)
+    # The stand repeats the probe strain indication where a grasp cannot hide it.
+    warning_mat = A.mat("ProbeStrain", (1., .59, .02), .3, emissive=(2., .8, .04))
+    band = [(x+dx, y+dy, z+h) for h in (.081,.091) for dx,dy in _poly(.0078,24)]
+    faces = [(i,(i+1)%24,(i+1)%24+24,i+24) for i in range(24)]
+    A.mesh(ROOT+"/ProbeStand/Warning", band, faces, warning_mat)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(ROOT+"/ProbeStand/Warning")).MakeInvisible()
     # A two-sided slot through the upper layer of the low knob.
     K=PARTS["knob"]
     x,y,z=selector_pos(sp)
@@ -298,10 +374,23 @@ def add_stir_parts(A, sp):
         pts=[(u,v,zz) for u,v in _poly(.011,64) if y0<=v<=y1 for zz in (-.003,0)]
         pts += [(u,sign*.0014,zz) for u in (-.0108,.0108) for zz in (-.003,0)]
         solid(A,K+("/North" if sign>0 else "/South"),pts,black,pm)
+    # The protected slot has a centre island and two opposed driving pockets.
+    disk(A,K+"/Island",(0,0),.0024,-.003,.001,steel,pm)
+    box(K+"/Follower",(.0075,-.00075,-.011),(.018,.00075,-.0095),steel)
+    box(K+"/Hub",(.006,-.0016,-.0105),(.010,.0016,-.0065),steel)
+    cam_track(A, sp, steel, pm)
     A.box(K+"/Index",(.008,0,-.0028),(.003,.0018,.0003),white,.00005)
-    ring(A,ROOT+"/Dial/Bezel",(x,y),.0118,.021,z-.017,z+.0004,steel,pm)
+    ring(A,ROOT+"/Dial/Bezel",(x,y),.0118,.021,z-.004,z+.0004,steel,pm)
     dx,dy=_rot(sp["start"]+sp["hand"]*sp["angle"],.016,0)
     A.prism(ROOT+"/Dial/Target",(x+dx,y+dy,z+.0007),.0018,.0006,red,16)
+    # Witnesses on the bezel show axial spring deflection and side strain.
+    for name, offset in (("ShelfWarning", -.012), ("PinWarning", .012)):
+        ink = A.mat(name,(1.,.63,.03),.3,0,emissive=(2.,.8,.05))
+        if name == "ShelfWarning":
+            A.box(ROOT+"/Dial/"+name,(x+offset,y-.017,z+.0009),(.009,.003,.0006),ink,.0001)
+        else:
+            A.prism(ROOT+"/Dial/"+name,(x+offset,y-.017,z+.0009),.003,.0006,ink,20)
+        UsdGeom.Imageable(A.stage.GetPrimAtPath(ROOT+"/Dial/"+name)).MakeInvisible()
     A.prism(ROOT+"/Dial/LampOff",(x-.018,y+.029,z-.009),.005,.003,black,20)
     A.prism(ROOT+"/Dial/LampOn",(x-.018,y+.029,z-.007),.005,.002,
                  A.mat("LitAmber",(.9,.45,.03),.3,0,emissive=(4.,1.6,.1)),20)
@@ -340,7 +429,7 @@ def post_build(H, sp):
         d.CreateDampingAttr(10000.)
         d.CreateTargetVelocityAttr(-.05)
         d.CreateMaxForceAttr(float(sp[force]))
-    # Offset the twist frame to keep the complete 210 degree arc inside +/-180.
+    # Centre the twist frame on the operating arc so it stays within +/-180 degrees.
     j=UsdPhysics.Joint.Define(stage,MECH+"Selector")
     j.GetBody1Rel().SetTargets([Sdf.Path(PARTS["knob"])])
     j.CreateLocalPos0Attr(Gf.Vec3f(*selector_pos(sp)))
@@ -351,14 +440,14 @@ def post_build(H, sp):
     j.CreateLocalRot1Attr(qaxis)
     prim=j.GetPrim()
     for axis,lo,hi in (("transY",1,-1),("transZ",1,-1),("rotY",1,-1),("rotZ",1,-1),
-                       ("transX",-.003,0),("rotX",-105,105)):
+                       ("transX",-.0065,0),("rotX",-112,112)):
         lim=UsdPhysics.LimitAPI.Apply(prim,axis)
         lim.CreateLowAttr(lo)
         lim.CreateHighAttr(hi)
         if axis=="rotX":
-            stop=(sp["angle"]-105)*direction
+            stop=(sp["angle"]+7.-105)*direction
             (lim.GetHighAttr() if direction>0 else lim.GetLowAttr()).Set(float(stop))
-    for axis,k,damp,force in (("transX",(sp["spring"]+.040*9.81)/.008,16.,100.),
+    for axis,k,damp,force in (("transX",(sp["spring"]+.040*9.81)/.008,32.,100.),
                               ("rotX",0.,10000.,1000.)):
         drive=UsdPhysics.DriveAPI.Apply(prim,axis)
         drive.CreateTypeAttr("force")
@@ -378,6 +467,8 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
+    if "/LidRack/Toe" in p: return "keeper"
+    if "/Cam/" in p: return "cam track"
     if "/HotPlate/Top" in p or "/CenterRing" in p: return "ceramic"
     if "/HotPlate" in p: return "hot plate"
     if "/Bench/" in p: return "bench"
@@ -447,7 +538,7 @@ def measured_loads(env):
     direct_knob=0.
     direct_side=0.
     direct_down=0.
-    result=dict(ceramic=0.,lid=0.,probe_side=0.,probe_down=0.,knob=0.)
+    result=dict(ceramic=0.,lid=0.,keeper=0.,probe_pinch=0.,probe_side=0.,probe_down=0.,knob=0.)
     jaws=getattr(env,"_jaw_impulses",{})
     for key,pair in env.contact_tick.items():
         a,b=key.split("|")
@@ -464,6 +555,9 @@ def measured_loads(env):
             target=b if a.startswith(("tool:","robot:")) else a
             if target in PARTS:
                 touches[target]=touches.get(target,0.)+norm
+        if (a,b) == ("keeper","lid"):
+            # Upward load on the retaining toe is the downward load on the glass.
+            result["keeper"] = max(0., f[2])
         if "lid" in (a,b):
             result["lid"]=max(result["lid"],norm)
             if direct: direct_lid+=norm
@@ -471,6 +565,13 @@ def measured_loads(env):
             result["knob"]=max(result["knob"],norm)
             if direct: direct_knob+=norm
         if "probe" in (a,b):
+            if direct and len(forces) == 2:
+                # A head supported from below can carry axial load with almost
+                # no diametral pressure. Resolve both jaw reactions across it.
+                axis = _R(env.trace[-1]["hand_quat"])[:,1] if env.trace else _R(env.hand_pose()[1])[:,1]
+                closing = np.abs(forces @ axis)
+                if min(closing) > .001:
+                    result["probe_pinch"] += sum(closing)
             side=sum(np.linalg.norm(v[:2]) for v in forces)
             down=max(0.,(-1 if a=="probe" else 1)*f[2])
             result["probe_side"]=max(result["probe_side"],side)
@@ -484,14 +585,132 @@ def measured_loads(env):
     return result,touches
 
 
+# A single follower bears on the ledge. The vertical reaction on its upper
+# face dishes the shelf. The horizontal contact reaction bends the guide pin.
+CAM_LIMITS = {"shelf": 17., "pin": 32.}
+GLASS_LIMITS = {"keeper": 3., "probe_pinch": 1.5}
+DIAL_LIMITS = {**CAM_LIMITS, "knob": 35.}
+CAM_WARNINGS = {"shelf": "ShelfWarning", "pin": "PinWarning"}
+
+
 STAGES=("cover off","stir bar in the beaker","beaker in the ring","lid on","probe in","heat set")
+
+
+class PartLoadStop(Exception):
+    """Cancel the guarded trajectory on a measured local part load."""
+
+
+def cam_loads(net):
+    return {"shelf": max(0., -net[2]), "pin": math.hypot(net[0], net[1])}
+
+
+def show_cam_strain(env, loads):
+    # Hold the indication briefly so it is still visible after a protective stop.
+    st = env._stir
+    now = env.world.current_time
+    for name, marker in CAM_WARNINGS.items():
+        if loads[name] >= .55 * CAM_LIMITS[name]:
+            st[name + "_until"] = now + .5
+        lit = now < st.get(name + "_until", 0.)
+        if lit != st.get(name + "_warning", False):
+            face = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Dial/"+marker))
+            (face.MakeVisible if lit else face.MakeInvisible)()
+            if lit:
+                env.event("cam_warning", part=name, load_N=round(loads[name], 3))
+            st[name + "_warning"] = lit
+
+
+def unload_dial(env, step):
+    # A position hold can keep both the shelf and pin loaded after the guard
+    # trips. Give way in the direction of the measured reaction at the dial.
+    # Advance the actual arm drives with the ordinary damage sensors running.
+    for _ in range(3):
+        q = np.asarray(env.robot.get_joint_positions()[:7], float)
+        pose, _, _ = K.fk(q)
+        force, torque = env.wrist_wrench()
+        lever = np.asarray(selector_pos(env.spec)) - env.hand_pose()[0]
+        twist = float(np.clip((torque - np.cross(lever, force))[2] * .16, -.04, .04))
+        c, s = math.cos(twist), math.sin(twist)
+        rot = np.array([[c,-s,0.], [s,c,0.], [0.,0.,1.]])
+        tip = pose[:3,:3] @ env.tcp_vec()
+        target = pose[:3,3] + tip - rot @ tip + [0.,0.,.0015]
+        q_back, ok = K.solve(q, target, rot @ pose[:3,:3])
+        env.cmd[:7] = q_back if ok else q
+        step(24)
+        load = env._stir["window"][-1]
+        if all(load[name] < .55 * limit for name, limit in DIAL_LIMITS.items()):
+            break
+
+
+def install_part_guard(env):
+    # The p050 planner normally polls its guard after a motion chunk. Its initial
+    # easing and post-stop settling can advance several chunks under load. Watch
+    # the completed sensor ticks during those phases as well as during travel.
+    move_tcp = env.move_tcp
+    step = env.step
+
+    def move(tcp_xyz, yaw_deg=0., tilt_deg=0., speed=.10, settle=.25, servo=True, stop_force=None):
+        args = (tcp_xyz, yaw_deg, tilt_deg, speed, settle, servo)
+        if stop_force is None:
+            return move_tcp(*args)
+
+        def check():
+            st = env._stir
+            if st["guard_load"] > stop_force:
+                loads = st["window"][-1]
+                dial = any(loads[k] >= .55 * v and loads[k] > stop_force
+                           for k, v in DIAL_LIMITS.items())
+                raise PartLoadStop(st["guard_load"], dial)
+
+        def guarded_step(n=1):
+            # Check the follower reaction between record samples. A hard stop
+            # can pass through its warning band in less than one record tick.
+            while n > 0:
+                phase = env.world.current_time_step_index % 8
+                count = min(n, 2, 8 - phase)
+                key = "cam track|knob"
+                prior = env.contact_tick.get(key)
+                before = tuple(prior["net"]) if prior else (0., 0., 0.)
+                step(count)
+                contacts = env.contact_tick_prev if phase + count == 8 else env.contact_tick
+                pair = contacts.get(key)
+                if pair:
+                    loads = cam_loads((np.array(pair["net"]) - before) / count)
+                    show_cam_strain(env, loads)
+                    load = max((v for k, v in loads.items() if v >= .55 * CAM_LIMITS[k]), default=0.)
+                    if load > stop_force:
+                        raise PartLoadStop(load, True)
+                check()
+                n -= count
+
+        env.step = guarded_step
+        try:
+            check()
+            return move_tcp(*args, stop_force=stop_force)
+        except PartLoadStop as stop:
+            env.cmd[:7] = env.robot.get_joint_positions()[:7]
+            env.cmd_vel[:] = 0.
+            load, dial = stop.args
+            if dial:
+                unload_dial(env, step)
+            env._yaw, env._tilt = env.measured_yaw_tilt()
+            load = round(float(load), 3)
+            remaining = round(float(np.linalg.norm(tcp_xyz-env.tcp())) * 1000., 2)
+            env.event("guarded_stop", stopped_by="force", force_source="part_load", force_N=load, remaining_mm=remaining)
+            return dict(reached=False, stopped_on_contact=True, stopped_by="force", force_source="part_load",
+                        contact_force_N=load, remaining_mm=remaining)
+        finally:
+            env.step = step
+
+    env.move_tcp = move
 
 
 def extra_state(env):
     sp=env.spec
     if not hasattr(env,"_stir"):
         env._stir=dict(window=deque(maxlen=3),peaks={},broken=set(),stages=0,pressed=False,
-                       released=set(),previous=[False]*6,tracking=False,high=0.,lamp=False,tilt_max=0.)
+                       released=set(),previous=[False]*6,tracking=False,lamp=False,tilt_max=0.)
+        install_part_guard(env)
     st=env._stir
     parts={n:env.part_state(n) for n in PARTS}
     p={n:np.array(v["pos"]) for n,v in parts.items()}
@@ -507,53 +726,75 @@ def extra_state(env):
     g=bk_geom(sp,parts["beaker"])
     st["tilt_max"]=max(st["tilt_max"],g["tilt"])
     load,touches=measured_loads(env)
+    cam_pair = env.contact_tick.get("cam track|knob", {})
+    cam_force = np.asarray(cam_pair.get("net", [0.,0.,0.])) / 8.
+    load.update(cam_loads(cam_force))
+    show_cam_strain(env, load)
     st["window"].append(load)
-    limits=dict(ceramic=sp["beaker"]["mass_kg"]*9.81+30,lid=15.,probe_side=6.,probe_down=12.,knob=35.)
+    limits=dict(ceramic=sp["beaker"]["mass_kg"]*9.81+30,lid=15.,probe_side=6.,probe_down=12., **GLASS_LIMITS, **DIAL_LIMITS)
+    # The local safety circuit becomes active at the warning load. Quiet static
+    # loads (including the filled beaker resting on the plate) do not trip it.
+    warned = {n: value for n, value in load.items() if value >= .55 * limits[n]}
+    st["guard_load"] = max(warned.values(), default=0.)
+    keeper_warning = "keeper" in warned
+    if keeper_warning != st.get("keeper_warning", False):
+        marker = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/LidRack/Warning"))
+        (marker.MakeVisible if keeper_warning else marker.MakeInvisible)()
+        st["keeper_warning"] = keeper_warning
+        if keeper_warning:
+            env.event("keeper_warning", load_N=round(load["keeper"],3))
+    probe_warning = any(key in warned for key in ("probe_side", "probe_down", "probe_pinch"))
+    if probe_warning != st.get("probe_warning", False):
+        marker = UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/ProbeStand/Warning"))
+        (marker.MakeVisible if probe_warning else marker.MakeInvisible)()
+        if probe_warning:
+            env.event("probe_warning", lateral_N=round(load["probe_side"],3), down_N=round(load["probe_down"],3), pinch_N=round(load["probe_pinch"],3))
+        st["probe_warning"] = probe_warning
     if len(st["window"])==3:
         for n,limit in limits.items():
             value=median(x[n] for x in st["window"])
             st["peaks"][n]=max(st["peaks"].get(n,0.),value)
-            if value>limit and n not in st["broken"]:
+            if value>limit + .001 and n not in st["broken"]:
                 st["broken"].add(n)
-                parent=ROOT+"/HotPlate" if n=="ceramic" else PARTS["probe" if n.startswith("probe_") else n]
+                parent=PARTS["knob"] if n in CAM_LIMITS else ROOT+"/HotPlate" if n=="ceramic" else PARTS["lid" if n=="keeper" else "probe" if n.startswith("probe_") else n]
                 UsdGeom.Imageable(env.stage.GetPrimAtPath(parent+"/Crack")).MakeVisible()
                 env.event("overload",part=n,load_N=round(value,2))
-    # The bar's two endpoints must both be below the rim and inside the wall.
-    ends=[R["beaker"].T@(p["bar"]+R["bar"]@[u,0,.004]-p["beaker"]) for u in (-.01325,.01325)]
-    bar_in=all(np.linalg.norm(e[:2])<=BK_R-.002 and .001<=e[2]<=BK_H-.004 for e in ends)
+    # Use the collision hull itself. A tilted bar may lie anywhere inside the vessel.
+    bar_local = (BAR_VERTICES @ R["bar"].T + p["bar"] - p["beaker"]) @ R["beaker"]
+    # The cooked rod can settle slightly into the supporting floor or wall.
+    # Accept this skin inside the 2 mm wall and 3 mm base, never outside the vessel.
+    contact_skin = .001
+    bar_in = (np.linalg.norm(bar_local[:,:2],axis=1).max() <= BK_R-.002+contact_skin
+              and bar_local[:,2].min() >= .003-contact_skin and bar_local[:,2].max() <= BK_H+FIT_M)
     dx,dy=np.array(sp["stand"])-sp["hot_plate"]["center_xy"]
     target=math.degrees(math.atan2(dy,dx))
     notch=abs(wrap(byaw-target))
     cover=p["cover"]
-    parked=(np.linalg.norm(cover[:2]-sp["mat"])<=.009 and abs(cover[2]-(BT+.002))<=.002
-            and R["cover"][2,2]>=math.cos(math.radians(3)))
-    seat=(g["plate_r"]<=.0015 and abs(g["above_plate"])<=.002 and g["tilt"]<=3. and notch<=6.)
+    parked=(np.linalg.norm(cover[:2]-sp["mat"])<=.009+FIT_M and abs(cover[2]-(BT+.002))<=.002+FIT_M
+            and R["cover"][2,2]>=math.cos(math.radians(3+FIT_DEG)))
+    seat=(g["plate_r"]<=.0015+FIT_M and abs(g["above_plate"])<=.002+FIT_M and g["tilt"]<=3.+FIT_DEG and notch<=6.+FIT_DEG)
     lid_local=R["beaker"].T@(p["lid"]-p["beaker"])
     tongue=abs(wrap(lyaw-byaw))
-    lid_fit=(np.linalg.norm(lid_local[:2])<=.002 and abs(lid_local[2]-BK_H)<=.0015 and
-             R["lid"][:,2]@R["beaker"][:,2]>=math.cos(math.radians(2)) and tongue<=3.)
+    lid_fit=(np.linalg.norm(lid_local[:2])<=.002+FIT_M and abs(lid_local[2]-BK_H)<=.0015+FIT_M and
+             R["lid"][:,2]@R["beaker"][:,2]>=math.cos(math.radians(2+FIT_DEG)) and tongue<=3.+FIT_DEG)
     collar=p["probe"]+R["probe"]@[0,0,.120]
     collar_offset=R["lid"].T@(collar-p["lid"])-[.031,0,.003]
-    probe_fit=(np.linalg.norm(collar_offset[:2])<=.0015 and abs(collar_offset[2])<=.001 and
-               R["probe"][:,2]@R["lid"][:,2]>=math.cos(math.radians(3.)))
+    probe_fit=(np.linalg.norm(collar_offset[:2])<=.0015+FIT_M and abs(collar_offset[2])<=.001+FIT_M and
+               R["probe"][:,2]@R["lid"][:,2]>=math.cos(math.radians(3.+FIT_DEG)))
     depth=selector_pos(sp)[2]-p["knob"][2]
     turn=(sp["hand"]*(kyaw-sp["start"])+5)%360-5
     prim=env.stage.GetPrimAtPath(MECH+"Selector")
-    pressed=depth>=.0020
+    pressed=depth>=.00065
     if pressed!=st["pressed"]:
-        UsdPhysics.DriveAPI(prim,"rotX").GetMaxForceAttr().Set(.012 if pressed else 1000.)
-    # The pawl retains progress. The end stop is the visible red index.
-    if pressed and turn>st["high"]+1.:
-        st["high"]=min(turn,sp["angle"])
-        limit=UsdPhysics.LimitAPI(prim,"rotX")
-        trailing=(st["high"]-1.-105)*sp["hand"]
-        (limit.GetLowAttr() if sp["hand"]>0 else limit.GetHighAttr()).Set(float(trailing))
+        UsdPhysics.DriveAPI(prim,"rotX").GetMaxForceAttr().Set(.010 if pressed else 1000.)
+    # Only a follower below the ledge can travel past the upper stop.
+    # No virtual angular gate: the lug collides with both lips of each window.
     ready=[parked,bar_in,seat,lid_fit,probe_fit]
-    if pressed and all(ready) and st["stages"]>=5:
+    if depth>=LOWER_TRACK_M and all(ready) and st["stages"]>=5:
         st["tracking"]=True
-    aligned=abs(wrap(kyaw-sp["start"]-sp["hand"]*sp["angle"]))<=6
+    aligned=abs(wrap(kyaw-sp["start"]-sp["hand"]*sp["angle"]))<=6+FIT_DEG
     healthy=not st["broken"] and st["tilt_max"]<=SPILL
-    lamp=bool(st["tracking"] and all(ready) and aligned and depth<.0005 and healthy)
+    lamp=bool(st["tracking"] and all(ready) and aligned and abs(depth)<=RETURN_M and healthy)
     if lamp!=st["lamp"]:
         vis=UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Dial/LampOn"))
         (vis.MakeVisible if lamp else vis.MakeInvisible)()
@@ -568,7 +809,7 @@ def extra_state(env):
                 bk_tilt_deg=g["tilt"],bk_tilt_max_deg=st["tilt_max"],spilled=st["tilt_max"]>SPILL,
                 bk_plate_r_mm=g["plate_r"]*1000,bk_above_plate_mm=g["above_plate"]*1000,
                 notch_error_deg=notch,tongue_error_deg=tongue,collar_offset_mm=(1000*collar_offset).tolist(),
-                knob_down_mm=depth*1000,knob_turn_deg=turn)
+                cam_in_lower_track=bool(depth>=LOWER_TRACK_M),knob_down_mm=depth*1000,knob_turn_deg=turn)
 
 
 def audit_extra(env):

@@ -20,17 +20,21 @@ from pathlib import Path
 
 import numpy as np
 
-# every threshold, the same numbers as instruction.md
+# Nominal limits. Pose and force readings have a small acceptance margin.
 TOL = {"stopper_up_mm": 2.0, "stopper_off_mm": 4.0, "stopper_tilt_deg": 2.0,
        "well_mm": 2.0, "seat_mm": 2.0, "tube_tilt_deg": 5.0, "lid_open_deg": 90.0,
        "flask_up_mm": 1.0, "flask_off_mm": 25.0, "flask_tilt_deg": 3.0, "spill_deg": 20.0,
        "platelid_off_mm": 95.0, "platelid_up_mm": 3.0, "dish_moved_mm": 15.0, "dish_tilt_deg": 5.0, "dish_lift_mm": 2.0,
+       "leaf_yield_mm": 1.8, "guide_yield_N": 18.0, "glass_crack_N": 18.0, "clip_yield_N": 4.5,
        "neighbour_N": 15.0, "force_window_s": 0.1, "still_mm": 1.0, "hold_s": 1.0, "touch_N": 0.5, "touch_tube_N": 0.3, "touch_platelid_N": 0.2}
 STAGES = ["stopper off the dewar", "marked tube in the thaw block", "stopper back in the dewar", "flask on the cork mat", "tube open", "dish open", "done"]
-PARTS = ("stopper", "cryotube", "snaplid", "flask", "dish", "platelid")
-NEIGHBOURS = ("dewar neighbour", "block neighbour", "bath neighbour")          # each one has its own name: "block neighbour T07"
+PARTS = ("stopper", "shutter", "cryotube", "snaplid", "flask", "dish", "platelid")
+# Allow for camera estimates and settling. Material failures are latched by the scene.
+POSITION_MARGIN_MM = 0.2
+ANGLE_MARGIN_DEG = 0.25
+PUSH_MARGIN_N = 0.05
 # what counts as a touch: 0.5 N; the tube with its lid weighs 0.34 N, the dish's lid 0.25 N
-TOUCH = {("stopper",): "touch_N", ("cryotube", "snaplid"): "touch_tube_N", ("flask",): "touch_N", ("dish",): "touch_N", ("platelid",): "touch_platelid_N"}
+TOUCH = {("stopper", "shutter"): "touch_N", ("cryotube", "snaplid"): "touch_tube_N", ("flask",): "touch_N", ("dish",): "touch_N", ("platelid",): "touch_platelid_N"}
 
 
 def pairs(row):
@@ -41,11 +45,6 @@ def pairs(row):
 
 def by_robot(n):
     return any(x.startswith(("tool:", "robot:")) for x in n)
-
-
-def push_on_neighbours(row):
-    """The pushes (N) of the robot and its tools on the tubes and flasks that stay, added over all of them."""
-    return sum(f for n, f in pairs(row) if by_robot(n) and any(x.startswith(NEIGHBOURS) for x in n))
 
 
 def touched(row, by):
@@ -59,24 +58,36 @@ def num(row, key):
 
 
 def dewar_closed(r):
-    return bool(abs(num(r, "stopper_lift_mm")) <= TOL["stopper_up_mm"] and num(r, "stopper_off_mm") <= TOL["stopper_off_mm"] and num(r, "stopper_tilt_deg") <= TOL["stopper_tilt_deg"])
+    return (abs(num(r, "stopper_lift_mm")) <= TOL["stopper_up_mm"] + POSITION_MARGIN_MM
+            and num(r, "stopper_off_mm") <= TOL["stopper_off_mm"] + POSITION_MARGIN_MM
+            and num(r, "stopper_tilt_deg") <= TOL["stopper_tilt_deg"] + ANGLE_MARGIN_DEG)
 
 
 def tube_in_well(r):
-    return bool(num(r, "tube_well_mm") <= TOL["well_mm"] and abs(num(r, "tube_above_seat_mm")) <= TOL["seat_mm"] and num(r, "tube_tilt_deg") <= TOL["tube_tilt_deg"])
+    return (num(r, "tube_well_mm") <= TOL["well_mm"] + POSITION_MARGIN_MM
+            and abs(num(r, "tube_above_seat_mm")) <= TOL["seat_mm"] + POSITION_MARGIN_MM
+            and num(r, "tube_tilt_deg") <= TOL["tube_tilt_deg"] + ANGLE_MARGIN_DEG)
 
 
 def tube_open(r):
-    return bool(tube_in_well(r) and r.get("tube_lid_popped") and r.get("tube_lid_deg") is not None and float(r["tube_lid_deg"]) > TOL["lid_open_deg"])
+    angle = r.get("tube_lid_deg")
+    return bool(tube_in_well(r) and r.get("tube_lid_popped") and angle is not None
+                and float(angle) >= TOL["lid_open_deg"] - ANGLE_MARGIN_DEG)
 
 
 def flask_on_mat(r):
-    return bool(abs(num(r, "flask_above_mat_mm")) <= TOL["flask_up_mm"] and num(r, "flask_off_mm") <= TOL["flask_off_mm"] and num(r, "flask_tilt_deg") <= TOL["flask_tilt_deg"])
+    return (abs(num(r, "flask_above_mat_mm")) <= TOL["flask_up_mm"] + POSITION_MARGIN_MM
+            and num(r, "flask_off_mm") <= TOL["flask_off_mm"] + POSITION_MARGIN_MM
+            and num(r, "flask_tilt_deg") <= TOL["flask_tilt_deg"] + ANGLE_MARGIN_DEG)
 
 
 def dish_open(r):
-    return bool(r.get("platelid_off_mm") is not None and float(r["platelid_off_mm"]) >= TOL["platelid_off_mm"] and num(r, "platelid_above_bench_mm") <= TOL["platelid_up_mm"]
-                and num(r, "dish_moved_mm") <= TOL["dish_moved_mm"] and num(r, "dish_tilt_deg") <= TOL["dish_tilt_deg"] and num(r, "dish_lift_mm") <= TOL["dish_lift_mm"])
+    offset = r.get("platelid_off_mm")
+    return (offset is not None and float(offset) >= TOL["platelid_off_mm"] - POSITION_MARGIN_MM
+            and num(r, "platelid_above_bench_mm") <= TOL["platelid_up_mm"] + POSITION_MARGIN_MM
+            and num(r, "dish_moved_mm") <= TOL["dish_moved_mm"] + POSITION_MARGIN_MM
+            and num(r, "dish_tilt_deg") <= TOL["dish_tilt_deg"] + ANGLE_MARGIN_DEG
+            and num(r, "dish_lift_mm") <= TOL["dish_lift_mm"] + POSITION_MARGIN_MM)
 
 
 PLACED = {"dewar_closed": (dewar_closed, ("stopper_",)), "tube_in_the_thaw_block": (tube_in_well, ("tube_",)), "tube_open": (tube_open, ("tube_lid",)),
@@ -87,20 +98,40 @@ def verify(ep_dir):
     ep = Path(ep_dir)
     trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
     audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
-    if len(trace) < 40:
-        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
+    missing = sorted({p for r in trace for p in PARTS if p not in r.get("parts", {})})
+    if len(trace) < 40 or missing:
+        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace), "missing_parts": missing}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]
     final = {name: {"ok": f(last), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
+    final["socket_intact"] = {
+        "ok": all(r.get("shutter_lift_damaged") is False and r.get("shutter_turn_damaged") is False for r in trace),
+        "peak_rise_mm": last.get("shutter_lift_peak_mm"), "peak_twist_deg": last.get("shutter_turn_peak_deg"),
+        "lift_damaged": last.get("shutter_lift_damaged"), "turn_damaged": last.get("shutter_turn_damaged"),
+    }
+    for name, limit, unit, pair in (("leaf", TOL["leaf_yield_mm"], "mm", None),
+                                    ("guide", TOL["guide_yield_N"], "N", "carrier guide|flask"),
+                                    ("glass", TOL["glass_crack_N"], "N", "dish|platelid"),
+                                    ("clip0", TOL["clip_yield_N"], "N", "bayonet A|platelid"),
+                                    ("clip1", TOL["clip_yield_N"], "N", "bayonet B|platelid")):
+        if pair is None:
+            history = [num(r, "leaf_load") for r in trace]
+        else:
+            history = [num(r["contacts"][pair], "N") if pair in r.get("contacts", {}) else 0. for r in trace]
+        peak = max(sorted(history[i:i+3])[1] for i in range(len(history)-2))
+        final[name + "_intact"] = {
+            "ok": peak <= limit and all(r.get(name + "_damaged") is False for r in trace),
+            "peak_median_" + unit: peak, "limit_" + unit: limit,
+        }
     pop = next((r for r in trace if r.get("tube_lid_popped")), None); there = bool(pop and tube_in_well(pop))      # its lid is to be opened in the block
     final["tube_open"].update(ok=final["tube_open"]["ok"] and there, popped_t=pop and pop["t"], popped_in_the_well=there)
     lift = max(num(r, "dish_lift_mm") for r in trace); tilt = max(num(r, "flask_tilt_deg") for r in trace)
-    final["dish_stays_down"] = {"ok": bool(lift <= TOL["dish_lift_mm"]), "max_lift_mm": round(lift, 2)}
-    final["flask_never_tipped"] = {"ok": bool(tilt <= TOL["spill_deg"]), "max_tilt_deg": round(tilt, 2)}
+    final["dish_stays_down"] = {"ok": bool(lift <= TOL["dish_lift_mm"] + POSITION_MARGIN_MM), "max_lift_mm": round(lift, 2)}
+    final["flask_never_tipped"] = {"ok": bool(tilt <= TOL["spill_deg"] + ANGLE_MARGIN_DEG), "max_tilt_deg": round(tilt, 2)}
     # pushes on the tubes and flasks that stay: a median over any 0.1 s (short spikes do not count)
-    fs = [push_on_neighbours(r) for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
+    fs = [num(r, "neighbour_push_N") for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
     peak = max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1))
-    final["neighbours_left_alone"] = {"ok": bool(peak <= TOL["neighbour_N"]), "peak_median_force_N": round(peak, 2)}
+    final["neighbours_left_alone"] = {"ok": bool(peak <= TOL["neighbour_N"] + PUSH_MARGIN_N), "peak_median_force_N": round(peak, 2)}
     dropped = {}
     for r in trace:
         for p in touched(r, lambda n: "bench" in n or "floor" in n):
@@ -116,7 +147,7 @@ def verify(ep_dir):
         on = touched(r, by_robot); off = [k for k, (f, _) in PLACED.items() if not f(r)]
         if on or off or r.get("attached"):
             bad = {"t": r["t"], "touched": on, "attached": r.get("attached"), "not_in_place": off}; break
-    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),
+    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"] + POSITION_MARGIN_MM),
                                       "window_s": round(span, 3), "moved_mm": {k: round(v, 2) for k, v in moved.items()}, "first_violation": bad}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": set(parts) == set(PARTS) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

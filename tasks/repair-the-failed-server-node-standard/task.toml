@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/repair-the-failed-server-node-standard"
-description = "Repair a server node under a flat, screwed-down cover: unplug its latched network cable, take the cover off, swap the failed memory stick between its neighbours, move the clear-CMOS jumper in its narrow lane, then put the cover back, screw it down and plug the cable in again. The stock fingers fit none of the gaps, slots and pads; thread hands, latch angle and forces are hidden."
+description = "Repair a server node under a cover with two spring-coupled captive fasteners: unplug its latched network cable, take the cover off, swap the failed memory stick between its neighbours, move the clear-CMOS jumper in its narrow lane, then put the cover back, screw it down and plug the cable in again. The carrier registration, working recesses, thread hands, lever release angle and forces are hidden. The socket web and open ejector stops can fracture."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,10 +20,10 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 9                          # tool changes in the reference solution
 stages = ["cable unplugged", "cover off", "failed stick released", "failed stick in the bin", "new stick latched", "jumper on pins 2-3", "cover screwed down", "cable plugged in", "done"]
-hidden_property = ["each cover screw's thread hand (right or left) and their friction torque (0.35-0.60 N m)", "the paper label's spot on the cover", "how hard the jack grips the plug once its latch is pressed (12-22 N)", "how far both memory levers must open (12-20 deg)", "how hard the memory slot pushes back (12-24 N)", "how hard the jumper cap grips the pins (1.0-2.5 N)"]
+hidden_property = ["the opposed pair that reaches each screw’s steel drive beneath its crossed bezel", "each cover screw's thread hand (right or left) and their friction torque", "the paper label's spot on the cover", "how hard the jack grips the plug once its latch is pressed", "the contact carrier registration along the socket rails", "how far both memory levers must open", "how hard the memory slot pushes back", "how hard the jumper cap grips the pins"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1800                       # simulated seconds per episode (the reference uses about 900 s with its five prints)
-max_prints = 5                            # the reference prints five tools
+sim_budget_s = 1800
+max_prints = 5
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]

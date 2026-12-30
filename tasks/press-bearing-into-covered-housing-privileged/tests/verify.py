@@ -131,7 +131,9 @@ def verify(ep_dir):
     peaks = final.get("service_peaks", [])
     for i, (name, limit, units) in enumerate((("carrier", 360.0, "deg"), ("oil_quill", 30.0, "N"), ("cover_lip", 3.0, "deg"),
                                                ("bore_sleeve", 6.0, "N"), ("thrust_shim", 75.0, "N"),
-                                               ("thread_0", 2.4, "N·m"), ("thread_1", 2.4, "N·m"))):
+                                               ("thread_0", 2.4, "N·m"), ("thread_1", 2.4, "N·m"),
+                                               ("drive_cap_0", .30, "N·m"), ("drive_cap_1", .30, "N·m"),
+                                               ("slot_floor_0", 22., "N"), ("slot_floor_1", 22., "N"))):
         measured = all(len(row.get("service_peaks", [])) > i and "service_damage" in row for row in trace)
         first = next((row["t"] for row in trace if name in row.get("service_damage", [])), None)
         preds[name + "_intact"] = {"ok": bool(measured and first is None and peaks[i] <= limit),

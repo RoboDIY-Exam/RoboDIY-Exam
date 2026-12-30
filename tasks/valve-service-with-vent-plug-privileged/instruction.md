@@ -6,77 +6,47 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Service the valve: open the vent plug at the bottom of the vent pocket, replace the gasket under the valve cover (old
-gasket into the scrap bin, new one into its groove), put the cover back and screw it down, then close the vent plug
-again.
+Replace the gasket in the blue vacuum-line valve. Open the vent, release the bonnet, put the black gasket in the red scrap bin and seat the green replacement. Refit and latch the bonnet, tighten its screws, then close the vent. These stages count in order. The valve, tray and bin can be in different places on the bench.
 
-The robot stands on a valve maintenance bench (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+### Vent
 
-- A blue valve body is bolted to the bench. Its round steel cover lies flush in a recess of the valve top, with very
-  little side play: it has no edge to grip, and lifted or lowered tilted it binds on the recess wall. A paper label is
-  stuck on its top; a vacuum cup does not seal where its lip lies on paper.
-- A boss cast onto the valve body beside the cover has a narrow, deep vent pocket. At its bottom sits the vent plug, a
-  hex bolt head on a washer; a narrow inspection slot in the boss wall shows it. The valve is on a vacuum line: while
-  the vent plug is closed, the line vacuum holds the cover down. The vent plug is either right-hand (it loosens
-  counter-clockwise seen from above) or left-hand (it loosens clockwise), and nothing visible tells which. It starts
-  at its seat: turned the tightening way it does not move at all; turned the loosening way it turns against a friction
-  torque. Loosened by at least one full turn (360°), it vents the valve.
-- Two slotted cheese-head screws hold the cover down. Their heads sit just below the cover top, in two open slots at
-  the cover's edge; each has a screwdriver slot across it. Each screw is either right-hand (it loosens counter-clockwise
-  seen from above) or left-hand (it loosens clockwise), and nothing visible tells them apart. Both are screwed down to
-  their seat: turned the tightening way, a screw does not move at all; turned the loosening way, it turns against a
-  friction torque. The cover is free to lift only while the vent plug is open (one full turn or more) and both screws
-  have been loosened by at least two full turns (720°); it is held again when it is back on its seat and both screws have been turned back the tightening way to
-  their seat. The screws stay in the valve (they are not taken out).
-- Under the cover, the old gasket (a black flat rubber ring) lies in a groove in the cover's seat face, its top a
-  little below the seat face. At one point a removal notch cuts through the groove's outer wall and runs deeper than
-  the groove. The old gasket is not stuck: hooked under its outer edge at the notch and lifted, it comes out.
-- The new gasket (green, the same size) lies on three pins in a grey parts tray. A red scrap bin stands on the bench.
-- A grey tool-station cabinet with a black box on top (green rim stripes) stands next to the bench. The robot starts
-  with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one
-  of your designs printed and mounted (`request_tool D:<name>`).
+A hex plug sits on a washer in a narrow pocket. The inspection slot gives a view of the head. The vent opens at 360° from its original seat. The plug and each bonnet screw have a hidden thread hand. The head marks show rotation. At the seat the wrist feels resistance to further tightening. Fastener friction varies, as do the pocket and groove depths. The wrist feels the turning load, and depth images show the surfaces.
 
-Success is judged on the episode:
+A bronze collar beneath the plug takes downward thrust. **Lifting a tool that is still wedged against the head can push the plug down and dish the collar.** Twisting or pulling while jammed can also damage the pocket. Side load at the wrist and a hand that falls short of its target are signs of binding. The rim, slot and pocket wall together can take 150 N of direct push from the robot and tool. The washer and pocket floor are separate bearing surfaces.
 
-- **Old gasket in the scrap bin:** its centre inside the bin's inner footprint, below the bin's rim.
-- **New gasket seated:** in the groove, its axis within 0.4 mm of the groove axis, lying on the groove floor (within
-  0.4 mm), tilted less than 1.5°.
-- **Cover closed:** on its seat (within 0.4 mm), its axis within 1 mm of the valve's, tilted less than 1°, its slots
-  over the screws (its yaw within 5° of the valve's, modulo 180°).
-- **Screws tight:** both turned back to within 30° of their seat after having been loosened (the cover held again).
-- **Vent plug opened and closed:** at some time it was loosened by at least one full turn (360°), and at the end it is
-  back within 30° of its seat.
-- **Vent pocket undamaged:** the robot and its tool never press on the vent boss (rim, pocket wall, slot) with more than
-  150 N (the push on it, averaged over 1/30 s, as the median over any 0.1 s). The pocket floor and the washer do not count.
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches a part or the vent plug, the vacuum is off, and the cover and the new gasket are still (speed below 1 cm/s, angular
-  speed below 0.1 rad/s).
-- **Nothing dropped:** no part ever touches the floor.
+The collar and the aluminium gasket seat each have their own hidden rating between 16.8 and 31.2 N. Above its rating the collar dishes or the seat dents. The seat takes direct pressure from the robot or tool anywhere on its surface. Each part has a round indicator that rises with pressure. At 55% of the installed rating its cap jumps and exposes an orange band. It holds the peak for 8 s. The vent rim light shows whether the collar is under warning load now. Other contacts can mask a part's load at the wrist. All material damage in this job is permanent.
 
-A touch counts from 0.5 N, on a gasket from 0.05 N (about its weight).
+### Bonnet
 
-At the start the cover is closed, the vent pocket is undamaged and nothing has been dropped; the other conditions do not hold.
+The steel bonnet sits flush in a recess and can bind if tilted. The vacuum and screw clamp releases with the vent open and both captive screws at least 720° loose. The first 300° of travel on each screw unloads a spring. If the two sides differ by more than the spring's rating during that travel, its retainer kinks. The installed rating is between 73.5° and 136.5°.
 
-What differs from scene to scene: where the valve, the tray and the bin stand and how the valve is turned, the
-orientation of the screw slots and of the vent plug's head, the depth of the vent pocket, the friction torques, the
-depth of the gasket groove, the spot of the paper label on the cover, and the thread hand of the vent plug and of each
-screw. The friction torques and the thread hands are hidden: they are not reported in either mode. The label spot is not
-reported either, but the label can be seen.
+When the bonnet is back within 5 mm of its seat in both height and radius, the flange can take load again. Each screw draws down from two turns loose to its seat. The flange bends if the difference in take-up exceeds its rating. Its rating is between 115.5° and 214.5°. The two ratings are hidden. Each has a separate indicator whose cap rises and exposes a white band at 55% of its rating.
 
-Conventions:
+Two bronze bolts also retain the rim. Each has a spring-centred slide under a hood. The working direction and the opening and return strokes vary. The nose shows whether the bolt latched. A short stroke can spring back. A missed latch can be tried again. With the clamp released, both bolts must latch fully open together. On reassembly both must latch home and the slides must centre. Allow 1 mm of play at the required stops and centres.
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on the bench top.
-  Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
-  `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
-  (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
-  below the flange; they open to 80 mm.
+Pushing against a slide stop loads the catch leaf. A retreat can also load it if the tool is still caught under the hood. The wrist feels resistance while the slide barely moves. Each leaf bends above its own hidden rating between 15 and 25 N. Its amber flag rises at 55% of that load and stays up for 8 s after the load subsides.
+
+Two visible rivets mark the ends of a backing strap under the bonnet facing. A loaded lift more than 7 mm from the strap centre peels the facing. The strap position varies. The paper label prevents a vacuum seal on the paper.
+
+### Gaskets and final fit
+
+The black gasket lies below the seat face. Its centre must finish inside the scrap bin and below the rim. The seat has a removal cut and blind cuts. Their positions vary. Their floors are visible or can be felt with the bonnet off.
+
+The green gasket sits on pins in the grey tray. Its hollow band creases above 16 N of squeeze from both jaws combined. The jaw opening shows when the band takes load. Seat the ring within 0.4 mm of the groove axis and floor, tilted no more than 1.5° from flat. Either face can be up.
+
+The ring has a pale moulded tab. Of three similar keyways, only one clears it fully. The tab and keyway positions vary independently. At the final hold the tab must point within 8° of that keyway's centreline. Outside this angle, a tab trapped between bonnet and seat is cut above 2 N of bonnet pressure. The ring can be repositioned before it is trapped.
+
+Refit the bonnet within 0.4 mm of seat height and 1 mm of the valve axis. Allow 1° of tilt and 5° of rotation from slot alignment. A half turn also aligns the slots. Both screws and the vent plug must finish within 30° of their original seats, with the clamp engaged.
+
+For the final 1 s, keep the completed repair in place with the bonnet and replacement gasket still. Release attachments, switch off vacuum and keep the hand and tool clear of both gaskets, the bonnet, the vent plug, the slides and the bolts. The bonnet and both gaskets must stay off the floor throughout service. Keep them under gravity and use only the provided mechanisms and normal tool attachments.
+
+### Coordinates and tools
+
+Distances are in metres, time in seconds and angles in degrees. World z points up. The robot base is at (0, 0, 0.812), 12 mm above the bench. Quaternions are (w, x, y, z).
+
+`move_hand` moves the working point. For the stock fingers this is between the pads. A printed design sets it with `tcp_mm`. The tool points down unless tilted. At zero yaw the jaws close along world y. At yaw ψ a flange tool's x axis points along (cos ψ, sin ψ, 0). The tool turns with the wrist. The hand takes the shorter turn if it can. The reply reports a change of direction or a wrist stop.
+
+The hand is about 200 mm along the jaw axis and 63 mm wide. Its lower face is 66 mm below the flange. The stock fingers reach 112 mm below the flange and open to 80 mm. Each tip is 18 mm wide and 15 mm thick, increasing to 21 mm and 24 mm farther up.
 
 ## How you control the robot
 

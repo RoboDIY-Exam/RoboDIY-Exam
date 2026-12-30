@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Open the grey bearing housing, press the new 6204 bearing into its bore and refit the steel cover. The housing is bolted to the bench. The cover sits almost flush with the rim. An uneven gap shows where its lip may catch. The paper label on the cover can interrupt a vacuum seal.
 
-Two captive slotted screws hold the cover. Both start at their seats. Each thread has a hidden hand and running torque. The camera shows whether the head turns. There is play in the slot and a little movement even at the seat. The wrist can read almost zero before a turn that strips the insert. Wrist torque is available between moves. The contact guard responds to force.
+Two captive slotted screws hold the cover. Both start at their seats. A thin stamped cap surrounds each slot mouth. Below it, narrower steel flanks transmit torque. A thin closure seals the bottom of the hollow screw. The working depth varies independently on the two heads. Depth images show the step into the drive, and a light axial touch locates its floor. Each thread has a hidden hand and running torque. The camera shows whether the head turns. There is play in the slot and a little movement even at the seat. The wrist can read almost zero before a turn that strips the insert. Wrist torque is available between moves. The contact guard responds to force.
 
 The bearing lies just below the rim of the blue tray. Its shields and open bore prevent a vacuum seal. Either face can lead into the housing. Two pairs of scallops on the outer ring look alike from above but have different depths. The brass oil tube stands above the shoulder and can catch the ring where a scallop is too shallow. A thin sleeve lines the bearing bore. Recessed bronze lands mark its backed spans. The tube, the deep scallops and the backing each have their own hidden direction. Colour, depth and steps felt at contact distinguish them.
 
@@ -20,10 +20,11 @@ Damage is permanent. A missed engagement or a caught edge can be retried while t
 
 - The **seal carrier** buckles if one screw leads the other by more than 360° during removal or refitting. Only travel between the seat and the release point counts.
 - A **brass insert** strips above 2.4 N·m of turning torque from the robot about that screw's axis, in either direction.
-- The **cover lip** cuts if the free cover tilts past 3° while the housing pushes up on it with more than 12 N and the robot holds it by vacuum or pushes down on it.
+- On either screw, the **stamped cap** rolls over above 0.30 N·m of torque applied to the cap about the screw axis. The **slot floor** dishes above 22 N of downward push from the robot on that closure.
+- The **cover lip** cuts if the free cover tilts past 3° while the housing pushes up on it with more than 12 N and the robot holds it by vacuum or pushes down on it with more than 0.5 N.
 - The **oil tube** crushes above 30 N of downward load, including load through the bearing.
 - The **bore sleeve** creases above 6 N of combined radial load on the unsupported spans of its straight wall.
-- The **bearing races** dent above 40 N along the bearing axis at radii under 16 mm. This includes friction in the bore and load through a cover held or pushed by the robot.
+- The **bearing races** dent above 40 N along the bearing axis at radii under 16 mm. This includes friction in the bore and load through a cover held by vacuum or touched by the robot at 0.5 N or more.
 - The **wave washer** flattens above 75 N of downward load on the washer itself.
 
 A floor load above 0.5 N on either part counts as a drop. At all times keep the bearing centre strictly above the level 20 mm below the bench top.
@@ -38,7 +39,7 @@ The following stages must occur in order.
 4. Refit the cover with its underside within 0.4 mm of its seat and its centre within 1 mm of the housing axis. Keep its tilt within 1° and its slots within 5.5° of the screws. Either half-turn alignment fits.
 5. Return both screws to within 30° of their seats so the clamp holds again.
 
-Leave both parts assembled and still for the final 1 s, with suction released and the hand and tool clear. Both parts must stay free to move under gravity, subject only to the assembly joints and the robot's vacuum attachment.
+Assembly distances and angles are judged to the nearest 0.1 mm or 0.1°. Leave both parts assembled for the final 1 s, moving below 0.01 m/s and rotating below 0.10 rad/s. Release suction and keep each hand or tool contact on either part below 0.5 N throughout that second. Both parts must stay free to move under gravity, subject only to the assembly joints and the robot's vacuum attachment.
 
 ### Robot and frames
 

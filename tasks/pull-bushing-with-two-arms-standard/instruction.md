@@ -6,71 +6,61 @@ that arm. Everything you do happens in the scene that is graded: there are no re
 
 ## The task
 
-Pull the bronze bushing out of the loose aluminium hub and stand it upright in the parts tray; the hub stays on the bench.
+Pull the bronze bushing from the loose aluminium hub. Stand the bushing upright in the blue tray and leave the hub on the bench.
 
-Two robot arms stand side by side on a steel fitter's bench in a maintenance bay (Isaac Sim 5.1, PhysX: real contacts,
-gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
-`use_arm left` selects the arm that the following requests drive (the right arm at the start); the other arm keeps its
-last pose and keeps squeezing whatever its jaws hold. The two arms are real bodies: keep them out of each other's way.
+The hub is 60 mm across, 56 mm tall and weighs 0.45 kg. The bushing sits flush in its 22.6 mm blind bore.
+The bushing is 22 mm across outside, 12 mm inside and 16 to 22 mm long. The tray is 140 × 100 mm outside and 25 mm high, with 4 mm walls. The bushing length and the poses of the hub and tray vary.
 
-- In front of the arms, between them, a turned aluminium hub (60 mm across, 56 mm tall, 0.45 kg) stands loose on the
-  bench, its axis vertical. In the middle of its top face is a blind bore 22.6 mm across.
-- A bronze bushing (a tube 22 mm across outside and 12 mm inside, 16 to 22 mm long) is pressed into the bore down to
-  its floor, its top flush with the hub's face. Pulled straight out it comes free only once a steady pull (0.1 s)
-  exceeds a certain force, which is not reported; jerks, blows and levering do not loosen it, and the bore holds it
-  sideways. That force is always more than the hub weighs: pulled on its own, the bushing lifts the whole hub off the
-  bench.
-- A blue parts tray (140 × 100 mm, walls 25 mm high) stands on the bench to the right of the hub.
-- Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the bench. Both
-  arms start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or
-  has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The
-  prints of both arms count toward one limit; a design used on both arms is printed twice. No object here can be held
-  by a vacuum cup.
+The press fit holds harder than the hub weighs. It releases when the whole lower rim lifts clear of its seat under a steady outward pull along the bore for 0.1 s. The release force is hidden. The wrist feels the pull. Depth images show the bushing moving relative to the hub and the hub rocking against the bench.
 
-Success is judged on the episode:
+### Fragile surfaces
 
-- **Out of the hub:** at some time the bushing has come all the way out (its underside at least 1 mm above the hub's
-  top face).
-- **In the tray:** it stands upright in the parts tray, either way up: its axis within 15° of vertical, its centre inside
-  the tray's walls, its lower end within 3 mm of the tray's floor.
-- **Hub on the bench:** the hub's underside never comes more than 3 mm above the bench top, and at the end the hub
-  stands upright (tilted less than 5°).
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of either arm or its
-  tool touches the bushing or the hub (a touch counts from 0.5 N, on the bushing from its own weight, about 0.4 N),
-  and both are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** neither the bushing nor the hub ever touches the floor.
+The dark jacket around the hub can take a permanent dent. Squeezing its sides or pressing down on its rim loads it. The porous bronze liner can crack under pressure inside the bushing or on its ends. Each has its own hidden strength. A film on the jacket rim turns amber before it dents. A film on the bronze rim turns violet before the liner cracks. Both colours are visible on camera and stay after unloading. **The violet film can appear and the liner can crack in the same jaw stroke, before you can look again.** The jacket can also fail in one stroke.
 
-At the start the bushing is neither out of the hub nor in the tray.
+Six identical silver marks surround the bushing bore. Inside are oil passages with thin lips and a shoulder with solid backing. The pocket depth, passage directions, and the direction and height of the backing are hidden. They vary between castings. Changes in bore width can be felt in the measured jaw opening.
 
-What differs from scene to scene: where the hub stands, the bushing's length, where the tray stands and how it is
-turned, and the force it takes to pull the bushing out. That force is hidden: it is not reported in either mode.
+| Surface | What causes permanent damage |
+|---|---|
+| Green sight band on the lower jacket | More than **36 N** on the window cracks it. The load also counts against the jacket. |
+| Bright rolled seal at the jacket rim | More than **16 N** toward the hub foot flattens the seal. The contact also loads the jacket. |
+| Silver cover over the oil galleries | More than **18 N** toward the hub foot buckles the cover. |
+| Unsupported lips inside the bushing | More than **10 N** outward along the bore tears a lip. |
+| Tray insert | More than **12 N** between the bushing and tray creases the insert. |
 
-Conventions:
+Loads from both jaws and other touching hand or tool bodies add up on each surface. Opposing pushes can cancel at the wrist. Limits apply to sustained load over 0.1 s. Each overload leaves a permanent red mark. You can retry a missed grip while the parts are intact.
 
-- Units: metres, seconds, degrees. World frame: z up; the bench top is at z = 0.80; the right arm's base is at
-  (0, −0.32, 0.812) and the left arm's at (0, +0.32, 0.812), each on a riser plate. Quaternions are (w, x, y, z).
-- `observe` reports the active arm in its usual fields (joints, TCP, hand pose, jaw opening, tool, wrist force/torque)
-  and both arms under `arms` (`right`, `left`); `arm` names the active one. In the contact names, the left arm's links
-  and tools are `robot:L.<link>` and `tool:L.<tool>`. Each hand carries a wrist camera: `wrist` (right) and
-  `wrist_left`.
-- `move_hand` moves the working point (TCP) of the active arm's mounted tool: for the stock fingers the centre between
-  the pads, for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's
-  axis). The tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; at
-  `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
-  yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
-  leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
-  112 mm below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
-- A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A design too wide
-  for that opening (`max_reach_mm` in `./robot spec`) is not printed; a tool that reaches more than about 240 mm below
-  the wrist flange touches the box.
+### What counts as success
+
+- Keep both parts and the tray intact. The hub's underside centre must stay within **3 mm** of bench height at the end and must never rise farther than that, even when the hub rocks. Leave the hub within **5°** of upright. Neither part may press on the room floor with more than **0.5 N**.
+- Release the fit. During extraction, the centre of the bushing's originally seated end must clear the hub face by at least **1 mm** along the hub axis.
+- For the **final 1 s**, the bushing must stand in the tray, either end up, within **15°** of vertical. Its centre must be inside the tray walls. The centre of its lower end must be within **3 mm** of the tray floor.
+- Throughout that hold, leave both parts still and both hands and tools clear. Each part must move at most **1 cm/s** and turn at most **0.1 rad/s**. A touch counts at **0.5 N** on either part, or at the bushing's own weight on the bushing if that is lower. Release any suction attachment.
+
+### The two arms
+
+The right arm starts active. Select an arm with `use_arm right` or `use_arm left`. The other arm holds its last pose and jaw setting. Both face +x and they can collide. Both start with stock fingers (T00). Each has its own tool station beyond its end of the bench. A design used on both arms counts as two prints. Print charges advance only the episode clock. Neither workpiece takes a vacuum seal.
+
+### Conventions
+
+- Use metres, seconds and degrees. World z points up. The bench top is at z = 0.80.
+  The right base is at (0, −0.32, 0.812) and the left at (0, +0.32, 0.812). Quaternions use (w, x, y, z).
+- In `observe`, `arm` names the active arm and `arms` lists both. The main fields describe the active arm.
+  Left links and tools appear in contacts as `robot:L.<link>` and `tool:L.<tool>`.
+  The wrist cameras are `wrist` on the right and `wrist_left` on the left.
+- `move_hand` moves the active tool's working point (TCP). For stock fingers it lies between the pads.
+  A printed tool uses its design's `tcp_mm`. For a finger pair this sets the height on the hand axis.
+  The tool points down at zero tilt. At zero yaw the jaws close along world y.
+  At yaw ψ they close along (−sin ψ, cos ψ, 0). Either arm accepts yaw within 170° of zero.
+  Tilt is at most 75° about the jaw axis. Positive tilt leans the lower end toward (cos ψ, sin ψ, 0).
+- The hand normally takes the shorter turn to the requested yaw. A larger rotation takes several requests.
+  If the wrist stop blocks the turn, the reply reports the alternate turn or explains why the hand stopped.
+- The hand body is about 200 mm along the jaw axis and 63 mm wide. Its lower face is 66 mm below the wrist flange.
+  Stock fingers reach 112 mm below the flange and open to 80 mm. Each is 18 mm wide and 15 mm thick at the tip,
+  widening to 21 mm by 24 mm. With `set_jaws`, force grows when contact blocks the commanded travel, up to
+  the tool's force limit. This applies when opening and closing.
+- The station opening is 250 mm along x, 150 mm along y and 270 mm deep. The hand enters from above with open
+  jaws and its long axis along x. The printer's width limit is given by `max_reach_mm` in `./robot spec`.
+  A tool extending more than about 240 mm below the wrist flange touches the box.
 
 ## How you control the robot
 
@@ -96,7 +86,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
+- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 245 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

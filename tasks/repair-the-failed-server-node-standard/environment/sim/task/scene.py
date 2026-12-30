@@ -19,7 +19,9 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
     pull-out; its break force is the hidden grip while the latch is pressed (>= 3 N), 1e4 N otherwise. When the plug is
     pushed home again (within 1 mm) with its latch free, the latch clicks: a new such joint;
   * Screw0/1: links of fixed-base articulations, a revolute joint with Coulomb friction (hidden torque, hidden hand) and
-    a one-sided stop at the seat (valve-service-with-vent-plug);
+    a one-sided stop at the seat. CarrierSpring couples the working faces to the spindle; BezelSpring couples the shallow
+    crossed bezel to the carrier. Both respond to real tool contact. Their witness changes at 55% of the yield twist;
+    excessive twist over a rolling median of three rows permanently releases the corresponding spring;
   * CoverClamp*: a fixed joint world -> cover, released only while the plug is out and both screws are loosened a full
     turn; made again when the cover is seated and both screws are back within 30 deg of their seat;
   * LeverAHinge/LeverBHinge, StickLock, StickEject: the memory slot (ram-stick-out-of-slot): two sprung end levers; the
@@ -47,7 +49,7 @@ ROOT = S.ROOT                                 # every task prim lives under /Wor
 SEED_BASE = 152000
 FOOTER = ("Tool change and 3D print = assumed black-box service (print time charged) · jack hold, cover interlock, screws, memory "
           "latches and jumper grip = declared joints (their forces, angles and thread hands hidden)")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: jack grip, each screw's thread hand and torque, label spot, latch angle, insertion force, jumper grip."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: jack grip, each screw's working recess, thread hand and torque, label spot, latch angle, insertion force, jumper grip."
 BT = 0.78                                     # worktop (ESD mat) top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.28, -0.86, 1.52), (0.36, 0.02, 0.80), 27.0)
@@ -81,6 +83,19 @@ NOTCH_X, NOTCH_Y = 0.107, 0.0085              # the cover's open notches round t
 HEAD_R, HEAD_H = 0.0050, 0.005                # slotted cheese head
 HEAD_TOP = COVER[2] - RECESS - 0.0005         # its top above the rim: 0.5 mm below the cover's top (it also stops the cover from being slid off)
 SLOT_W, SLOT_D, SLOT_CH = 0.0020, 0.0025, 0.0003
+# Elastic twist of the keyed bezel and captive insert in the two-piece panel fastener.
+# Stiffness in N m per degree. The inspection lacquer changes colour at 55% of yield.
+FLEX = {"bezel": (0.0008, 12.0), "insert": (0.13, 12.0)}
+ALERT_FRACTION = 0.55
+# Allow a small measurement margin at the published service limits.
+POSE_MARGIN_MM = 0.10
+ANGLE_MARGIN_DEG = 0.10
+YIELD_MARGIN_DEG = 0.05
+FORCE_MARGIN_N = 0.05
+THREAD_STIFFNESS = 0.8  # pre-slip thread stiffness, N m/deg
+THREAD_DAMPING = 0.003
+SEAT_STIFFNESS = 0.060  # N m/deg of tightening travel past the seated index
+LEDGE_Z = -0.00105
 SCREW_MASS, SCREW_INERTIA = 0.05, 5e-6
 LOOSE_DEG, TIGHT_DEG = 360.0, 30.0
 SEAT_TOL = {"xy_mm": 2.0, "z_mm": 0.8, "tilt_deg": 1.0, "yaw_deg": 2.0}
@@ -101,6 +116,8 @@ PRESS_N, LOOSE_OUT, CLICK_OUT, CLEAR_OUT = 3.0, 0.0015, 0.0010, 0.016
 LOCK_N = 1.0e4
 GRIP = (12.0, 22.0)                           # hidden
 JACK_LIMIT_N = 50.0
+JACK_WARNING_N = round(ALERT_FRACTION * JACK_LIMIT_N, 2)
+JACK_LAMP = ROOT + "/Node/Jack/Load"
 DROOP = [(-0.0745, 0.0), (-0.0900, -0.0050), (-0.1020, -0.0140), (-0.1180, -0.0185), (-0.1700, -0.0187)]
 REST = (0.036, 0.030, 0.0175)                 # the cable rest: along the plug, across it, tall (the plug on it lies at the ports' height)
 COLOURS = [("CableGrey", (.55, .56, .57)), ("CableYellow", (.85, .70, .12)), ("CableGreen", (.15, .50, .22)), ("CableWhite", (.86, .86, .84))]
@@ -116,6 +133,11 @@ POP, FREE_AT = 0.004, 0.006
 LEV = (0.006, 0.0075, 0.012)                  # lever: along the slot, across, tall
 TAB_OUT, TAB_T, TAB_RODS, LEV_GAP = 0.018, 0.003, 4, 0.0005
 LEV_MAX, LEV_OPEN = 35.0, 30.0
+# The removable contact carrier indexes along the rails. Both service cards have
+# the same central relief. The web stands just above the spring-contact field.
+KEY_WIDTH, NOTCH_WIDTH, KEY_HEIGHT, NOTCH_HEIGHT = .0011, .0033, .0049, .0065
+MEMORY_LIMITS = {"stop_a": 8.0, "stop_b": 8.0, "key": 7.0}
+STOP_BEARING_DEG = 30.0
 INSERT_UP = 0.0045                            # the contacts push back over this last stretch
 # the new stick snaps in wherever its ends are inside the slot's: the slot is open at its ends, so nothing would tell of a miss
 SNAP = {"up_mm": 0.6, "tilt_deg": 2.0, "along_mm": 500 * (SLOT[0] - STICK[0]), "across_mm": 0.8, "yaw_deg": 1.0}
@@ -196,7 +218,7 @@ def make_spec(seed, variant=None):
         "cover": {"size": list(COVER), "mass": COVER_MASS, "seat_xyz": r5([nx, ny, rim - RECESS + COVER[2] / 2]), "rest_xy": list(REST_AREA),
                   "label": {"local_xy": r5(label), "size": list(LABEL)}},
         "screws": {"xy": [r5([nx + s * SCREW_X, ny]) for s in (-1, 1)], "head_top_z": round(rim + HEAD_TOP, 5), "slot_yaw_deg": [round(v, 3) for v in slot_yaw],
-                   "friction_torque_Nm": round(torque, 4), "thread_hand": hands, "loosen_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG},
+                   "drive_quarters": [int(v) for v in rng.integers(0, 2, 2)], "friction_torque_Nm": round(torque, 4), "thread_hand": hands, "loosen_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG},
         "ports": {"face_y": round(face_y, 5), "xs": r5(ports_x), "z": round(BT + ZP, 5), "pitch": PITCH, "blue": port,
                   "others": [k for k in range(N_PORTS) if k != port], "colours": [COLOURS[i][0] for i in order[:N_PORTS - 1]]},
         "plug": {"seat_xyz": r5([ports_x[port], face_y, BT + ZP - (POCKET[2] - PLUG[2])]), "yaw_deg": 90.0, "mass": PLUG_MASS, "grip_N": round(grip, 3)},
@@ -205,6 +227,7 @@ def make_spec(seed, variant=None):
                   "seat_z": round(zs - STICK_IN, 5), "yaw_deg": 90.0},
         "levers": {"pivot_local_x": round(pivot_x(), 5), "pivot_z": round(zs - 0.006, 5), "max_deg": LEV_MAX, "release_deg": round(release, 4),
                    "torque_at_release_Nm": round(ltorque, 5)},
+        "carrier_offset_m": round(float(rng.choice((0, 1, -1)) * rng.uniform(.0026, .0040)), 5),
         "insert": {"force_N": round(insert, 3), "over_m": INSERT_UP},
         "stand": {"center_xy": r5(stand), "yaw_deg": round(stand_yaw, 3), "stick_bottom_z": round(BT + STAND[2] - STAND[3], 5)},
         "bin": {"center_xy": r5(bin_xy), "inner": list(BIN_IN), "floor_z": round(BT + BIN_FLOOR, 5), "rim_z": round(BT + BIN_H, 5)},
@@ -212,9 +235,9 @@ def make_spec(seed, variant=None):
                    "lane_x": r5([hx - LANE / 2, hx + LANE / 2]), "lane_top_z": round(zb + SINK[2], 5), "target_xy": r5([hx, hy + JPITCH / 2])},
         "jumper": {"pos": r5([hx, hy - JPITCH / 2, zbase]), "grip_N": round(jgrip, 3)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["cover.label.local_xy (the paper label's spot; not sealable)", "screws.thread_hand", "screws.friction_torque_Nm",
+        "hidden": ["cover.label.local_xy (the paper label's spot; not sealable)", "screws.thread_hand", "screws.drive_quarters", "screws.friction_torque_Nm",
                    "plug.grip_N (how hard the jack grips the plug once its latch is pressed)", "levers.release_deg (how far both levers must open)",
-                   "levers.torque_at_release_Nm", "insert.force_N (how hard the slot pushes back)", "jumper.grip_N"],
+                   "carrier_offset_m (registration along the socket rails)", "levers.torque_at_release_Nm", "insert.force_N (how hard the slot pushes back)", "jumper.grip_N"],
     }
 
 
@@ -434,6 +457,13 @@ def add_ports(A, spec):
         _vis(A, P + f"/PocketBack{k}", (pd - 0.001, y - pw, -ph), (pd, y + pw, ph), black, .0001)
         for n, dy, col, em in (("G", -0.004, (.1, .6, .2), (.4, 2.4, .6)), ("A", 0.004, (.7, .5, .1), (2.2, 1.4, .2))):
             _vis(A, P + f"/LED{n}{k}", (-0.0004, y + dy - 0.0012, ph + 0.0032), (0.0, y + dy + 0.0012, ph + 0.0050), A.mat("LED" + n, col, .3, 0, emissive=em), .0001)
+    # A peak-hold strain lamp on the front panel, beside the row and above the cables.
+    for state, color in (("Clear", (.12, .20, .16)), ("Amber", (1., .52, .01)), ("Red", (.97, .025, .01))):
+        path = JACK_LAMP + state
+        _vis(A, path, (-.0009, hw + .003, ph + .003), (-.0002, hw + .016, ph + .010),
+             A.mat("JackLoad" + state, color, .4, emissive=color), .0003)
+        if state != "Clear":
+            UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
     clear = A.mat("PlugClear", (.80, .84, .87), .15); gold = A.mat("ContactGold", (.90, .72, .25), .3, .9)
     pm_latch = A.pmat("latch_tab", MU_BOOT, MU_BOOT - 0.03, combine="min"); lx = PhysxSchema.PhysxMaterialAPI(pm_latch.GetPrim())
     lx.CreateCompliantContactStiffnessAttr(LATCH_K[0]); lx.CreateCompliantContactDampingAttr(LATCH_K[1])
@@ -457,11 +487,19 @@ def add_ports(A, spec):
 def _stick_looks(A, P, mark):
     """A memory stick's looks in its own frame (origin = the middle of its lower edge, x along it); mark = its colour mark."""
     L, T, H = STICK
-    _vis(A, P + "/PCB", (-L / 2, -0.0006, 0), (L / 2, 0.0006, H), A.mat("StickPCB", (.04, .22, .10), .45, .1))
+    pcb = A.mat("StickPCB", (.04, .22, .10), .45, .1)
+    gold = A.mat("StickGold", (.85, .68, .25), .25, .95)
+    bottom = NOTCH_HEIGHT if mark is not None else 0.0
+    _vis(A, P + "/PCB", (-L / 2, -.0006, bottom), (L / 2, .0006, H), pcb)
+    spans = ((-L/2, -NOTCH_WIDTH/2), (NOTCH_WIDTH/2, L/2)) if mark is not None else ((-L/2, L/2),)
+    for i, (lo, hi) in enumerate(spans):
+        if bottom:
+            _vis(A, P + f"/Edge{i}", (lo, -.0006, 0), (hi, .0006, bottom), pcb, .0001)
+        _vis(A, P + f"/Contacts{i}", (max(lo, -L/2+.002), -.00065, .0005),
+             (min(hi, L/2-.002), .00065, .0035), gold, .0001)
     for k in range(8):
         for s in (-1, 1):
             A.box(P + f"/Chip{k}{'A' if s > 0 else 'B'}", (-0.056 + 0.016 * k, s * 0.0009, 0.014), (0.011, 0.0007, 0.010), A.mat("StickChip", (.05, .05, .06), .4), .0002)
-    _vis(A, P + "/Contacts", (-L / 2 + 0.002, -0.00065, 0.0005), (L / 2 - 0.002, 0.00065, 0.0035), A.mat("StickGold", (.85, .68, .25), .25, .95), .0001)
     _vis(A, P + "/Frame", (-L / 2, -T / 2, H - 0.007), (L / 2, T / 2, H), A.mat("StickFrame", (.16, .17, .19), .45, .4))
     if mark is not None:
         look = A.mat("Mark%d%d%d" % tuple(int(99 * v) for v in mark), mark, .5)
@@ -501,16 +539,35 @@ def add_slots(A, spec):
             A.make_collider(A.chamfered_bar(P + "/" + n, lo, hi, 1, sg, SLOT_LEAD, True, black), pm, .0003)
         _solid(A, P + "/Floor", (-STICK[0] / 2 - LEV_GAP, -g / 2, 0), (STICK[0] / 2 + LEV_GAP, g / 2, H - STICK_IN), black, pm, .0002, .0003)
         if k == sl["failed"]:
+            off = spec["carrier_offset_m"]
+            # A thin moulded tongue cantilevers from one wall, with relief beneath it.
+            crest = H - STICK_IN + KEY_HEIGHT
+            _solid(A, P + "/IndexWeb", (off-KEY_WIDTH/2, -g/2, crest-.00115),
+                   (off+KEY_WIDTH/2, g/2-.00035, crest),
+                   A.mat("IndexWeb", (.87, .73, .47), .5), pm, .0001, .0001)
+            # Three optical strain windows in the open board area beside the bank.
+            for i, element in enumerate(MEMORY_LIMITS):
+                for state, color in (("Clear", (.12,.24,.16)), ("Amber", (1.,.52,.01)), ("Red", (.97,.025,.01))):
+                    path = P + "/" + element + state
+                    _vis(A, path, ((1-i)*.014-.004, -.038, .0003), ((1-i)*.014+.004, -.032, .0016),
+                         A.mat("Memory"+state, color, .4, emissive=color))
+                    if state != "Clear":
+                        UsdGeom.Imageable(st.GetPrimAtPath(path)).MakeInvisible()
             cols = [P + "/WallA", P + "/WallB", P + "/FloorCol"]
             continue
         N = P + "/Stick"; A.xform(N, (0, 0, H - STICK_IN)); _stick_looks(A, N, None)
         A.collider_box(N + "/Col", (0, 0, STICK[2] / 2), STICK, pmst, .0002)
         for key, side in (("A", 1), ("B", -1)):
             V = P + "/Lever" + key; A.xform(V, (side * pivot_x(), 0, H - 0.006), 0.0 if side > 0 else 180.0); _lever_looks(A, V, white)
-    cx, cy = sl["center_xy"]; sd = spec["stand"]
+    cx, cy = sl["center_xy"]; cy += spec["carrier_offset_m"]; sd = spec["stand"]
     for part, xyz, yaw, mark in (("old_stick", (cx, cy, sl["seat_z"]), 90.0, (.80, .05, .04)), ("new_stick", (*sd["center_xy"], sd["stick_bottom_z"]), sd["yaw_deg"], (.10, .75, .20))):
         S.rigid(A, PARTS[part], xyz, yaw, STICK_MASS); _stick_looks(A, PARTS[part], mark)
-        A.collider_box(PARTS[part] + "/Col", (0, 0, STICK[2] / 2), STICK, pmst, .0002)
+        L, T, Hs = STICK
+        A.collider_box(PARTS[part] + "/BodyCol", (0, 0, (Hs+NOTCH_HEIGHT)/2),
+                       (L, T, Hs-NOTCH_HEIGHT), pmst, .0002)
+        for side in (-1, 1):
+            A.collider_box(PARTS[part] + f"/EdgeCol{side+1}", (side*(L+NOTCH_WIDTH)/4, 0, NOTCH_HEIGHT/2),
+                           ((L-NOTCH_WIDTH)/2, T, NOTCH_HEIGHT), pmst, .0002)
     lv = spec["levers"]; k_deg = lv["torque_at_release_Nm"] / lv["release_deg"]                  # N m per deg, from closed
     for key, side in (("a", 1), ("b", -1)):
         PL = PARTS["lever_" + key]; lyaw = 90.0 if side > 0 else -90.0; p = (cx, cy + side * pivot_x(), lv["pivot_z"])
@@ -568,6 +625,64 @@ def add_bench_parts(A, spec):
         A.box(ROOT + "/TapeArea/" + n, (*c, BT + 0.0003), (*s, 0.0006), tape, .0001)
 
 
+def _elastic_link(A, root, name, parent, pos, yaw, spring):
+    path = root + "/" + name
+    body = S.rigid(A, path, pos, yaw, 0.012)
+    UsdPhysics.MassAPI(body).CreateDiagonalInertiaAttr(Gf.Vec3f(5e-6, 5e-6, 5e-6))
+    joint = UsdPhysics.RevoluteJoint.Define(A.stage, path + "Spring")
+    joint.CreateAxisAttr("Z")
+    joint.CreateBody0Rel().SetTargets([parent])
+    joint.CreateBody1Rel().SetTargets([path])
+    joint.CreateCollisionEnabledAttr(False)
+    drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "angular")
+    drive.CreateTypeAttr("force")
+    drive.CreateStiffnessAttr(spring)
+    drive.CreateDampingAttr(0.0004)
+    drive.CreateTargetPositionAttr(0.0)
+    return path
+
+
+def _drive_face(A, root, shaft, k, sc, steel, pm):
+    xy = sc["xy"][k]
+    pos = (*xy, sc["head_top_z"])
+    yaw = sc["slot_yaw_deg"][k]
+    # The shaft index can be tracked against the fixed rim while the head winds up.
+    _vis(A, shaft + "/Index", (.0046, -.0007, -.0011), (.0066, .0007, -.0007),
+         A.mat("SpindleIndex", (.93, .83, .45), .55), .00008)
+    carrier = _elastic_link(A, root, "Carrier", shaft, pos, yaw, FLEX["insert"][0])
+    bezel = _elastic_link(A, root, "Bezel", carrier, pos, yaw, FLEX["bezel"][0])
+    # The sight cross has two identical mouths. The steel beneath one axis is solid.
+    turn = sc["drive_quarters"][k]
+    def in_slot_frame(x, y, z):
+        return (-y, x, z) if turn else (x, y, z)
+    radius = HEAD_R
+    for i, side in enumerate((-1, 1)):
+        points = []
+        for z, hw in ((-HEAD_H, SLOT_W / 2), (LEDGE_Z - SLOT_CH, SLOT_W / 2), (LEDGE_Z, SLOT_W / 2 + SLOT_CH)):
+            a = math.acos(hw / radius)
+            for t in np.linspace(-a, a, 17):
+                points.append(in_slot_frame(side * radius * math.cos(t), radius * math.sin(t), z))
+        _hull(A, carrier + f"/Flank{i}", points, steel, pm)
+    dark = A.mat("Recess", (.085, .09, .10), .62)
+    _hull(A, carrier + "/Floor", [[x, y, z] for x, y in _poly(radius, 24) for z in (-HEAD_H, -SLOT_D)], dark, pm)
+    _hull(A, bezel + "/CentrePin", [[x, y, z] for x, y in _poly(.00065, 12) for z in (-SLOT_D, -.00060)], steel, pm, .0001)
+    trim = A.mat("FastenerTrim", (.19, .21, .23), .48)
+    half = .00155
+    a = math.asin(half / radius)
+    for i, (sx, sy) in enumerate(((1,1), (-1,1), (-1,-1), (1,-1))):
+        arc = [(half, half)] + [(radius * math.cos(t), radius * math.sin(t)) for t in np.linspace(a, math.pi/2-a, 10)]
+        _hull(A, bezel + f"/Lip{i}", [[sx*x, sy*y, z] for x, y in arc for z in (LEDGE_Z, 0.0)], trim, pm, .00015)
+    # Optical strain witnesses on the fixed rim, visible with the tool in the recess.
+    for j, kind in enumerate(FLEX):
+        x, y = xy[0] + (2*j-1)*.003, xy[1] - .0066
+        z = pos[2] + .00005
+        for state, color in (("Clear", (.27,.37,.30)), ("Amber", (1.0,.55,.015)), ("Red", (.93,.055,.025))):
+            path = root + "/" + kind + state
+            _vis(A, path, (x-.002,y-.0015,z), (x+.002,y+.0015,z+.00025), A.mat("Witness"+state,color,.6))
+            if state != "Clear":
+                UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
+
+
 def add_screws(A, spec):
     """Two slotted captive screws, each the link of a fixed-base articulation: a revolute joint (z) whose drive (stiffness 0,
     damping, capped torque) is the thread's Coulomb friction, with a one-sided stop at the seat."""
@@ -584,21 +699,14 @@ def add_screws(A, spec):
         fj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); fj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
         hp = S.rigid(A, PL, (sx, sy, zt), hy, SCREW_MASS)                       # the head's yaw = its slot's (slot along local y)
         UsdPhysics.MassAPI(hp).CreateDiagonalInertiaAttr(Gf.Vec3f(SCREW_INERTIA, SCREW_INERTIA, SCREW_INERTIA))
-        w2, wc = SLOT_W / 2, SLOT_W / 2 + SLOT_CH
-        for side in (-1, 1):                                                    # two half cheeses beside the slot, chamfered at its mouth
-            arc = [[side * abs(HEAD_R * math.cos(a)), HEAD_R * math.sin(a)] for a in np.linspace(-math.pi / 2, math.pi / 2, 13)]
-            lo = [[side * w2, s * math.sqrt(HEAD_R ** 2 - w2 ** 2)] for s in (-1, 1)] + [p for p in arc if abs(p[0]) >= w2]
-            hi = [[side * wc, s * math.sqrt(HEAD_R ** 2 - wc ** 2)] for s in (-1, 1)] + [p for p in arc if abs(p[0]) >= wc]
-            _hull(A, PL + f"/Half{side + 1}", [[x, y, z] for x, y in lo for z in (-HEAD_H, -SLOT_CH)] + [[x, y, 0.0] for x, y in hi], steel, pm)
-        _hull(A, PL + "/SlotFloor", [[x, y, z] for x, y in _poly(HEAD_R, 24) for z in (-HEAD_H, -SLOT_D)], A.mat("SlotDark", (.02, .02, .02), .7), pm)
-        PhysxSchema.PhysxRigidBodyAPI.Apply(st.GetPrimAtPath(PL)).CreateEnableSpeculativeCCDAttr(True)
+        _drive_face(A, PM, PL, k, sc, steel, pm)
         jt = UsdPhysics.RevoluteJoint.Define(st, PM + "/Thread"); jt.CreateBody0Rel().SetTargets([PM + "/Base"]); jt.CreateBody1Rel().SetTargets([PL])
         jt.CreateAxisAttr("Z"); jt.CreateCollisionEnabledAttr(False)
         jt.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, HEAD_H + 0.004)); jt.CreateLocalRot0Attr().Set(_qz(hy))
         jt.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); jt.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
-        lo, hi = (-0.3, 7200.0) if sc["thread_hand"][k] == "right" else (-7200.0, 0.3)
-        jt.CreateLowerLimitAttr(lo); jt.CreateUpperLimitAttr(hi)                # seated: no turning the tightening way
-        dr = UsdPhysics.DriveAPI.Apply(jt.GetPrim(), "angular"); dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(20.0)
+        lo, hi = (-35.0, 7200.0) if sc["thread_hand"][k] == "right" else (-7200.0, 35.0)
+        jt.CreateLowerLimitAttr(lo); jt.CreateUpperLimitAttr(hi)                # backup stop beyond the elastic and yield ranges
+        dr = UsdPhysics.DriveAPI.Apply(jt.GetPrim(), "angular"); dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(THREAD_STIFFNESS); dr.CreateDampingAttr(THREAD_DAMPING); dr.CreateTargetPositionAttr(0.0)
         dr.CreateMaxForceAttr(float(sc["friction_torque_Nm"])); dr.CreateTargetVelocityAttr(0.0)
         PhysxSchema.PhysxJointAPI.Apply(jt.GetPrim()).CreateMaxJointVelocityAttr(720.0)
 
@@ -656,7 +764,7 @@ def post_build(H, spec):
     stage = H["stage"]
     _jack_hold(stage, HOLD_J, spec["plug"]["seat_xyz"], _qz(90.0))
     _fixed(stage, CLAMP_J, PARTS["cover"], spec["cover"]["seat_xyz"], _qz(0.0))
-    sl = spec["slots"]; seat = (*sl["center_xy"], sl["seat_z"]); rots = ("rotX", "rotY", "rotZ")
+    sl = spec["slots"]; seat = (sl["center_xy"][0], sl["y"] + spec["carrier_offset_m"], sl["seat_z"]); rots = ("rotX", "rotY", "rotZ")
     _joint(stage, LOCK_J, PARTS["old_stick"], seat, _qz(90.0), locked=("transX", "transY", "transZ") + rots, collide=False)
     _spring(_joint(stage, EJECT_J, PARTS["old_stick"], seat, _qz(90.0), locked=("transX", "transY") + rots, enabled=False, collide=False), 400.0, 4.0, POP + 0.0005)
     _spring(_joint(stage, INSERT_J, PARTS["new_stick"], seat, _qz(90.0), enabled=False), spec["insert"]["force_N"] / INSERT_UP, 20.0, INSERT_UP)
@@ -674,7 +782,7 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
-NAMES = [("/Jack/JackFloor", "jack floor"), ("/Node/", "node"), ("/Slots/", "other sticks"), ("/Header/", "header"), ("/Cables/", "other cables"),
+NAMES = [("/IndexWeb", "index web"), ("/Jack/JackFloor", "jack floor"), ("/Node/", "node"), ("/Slots/", "other sticks"), ("/Header/", "header"), ("/Cables/", "other cables"),
          ("/CableRest/", "cable rest"), ("/StickStand/", "stand"), ("/RedBin/", "red bin"), ("/Bench/", "bench")]
 
 
@@ -705,8 +813,9 @@ def cap_geom(spec, st):
     """The jumper cap: its turn from the header's line, its tilt, its bottom above the header's base, its middle's distance
     from pins 2-3's middle. It looks the same upside down, and counts so."""
     c = np.asarray(st["pos"], float); R = _R(st["quat_wxyz"]); h = spec["header"]; t = h["target_xy"]; tilt = _tilt(R)
-    return {"c": c, "R": R, "turn": math.degrees(math.atan2(abs(R[0, 1]), abs(R[1, 1]))), "tilt": min(tilt, 180.0 - tilt), "up": float(c[2] + min(0.0, R[2, 2]) * JCAP[2] - h["base_top_z"]),
-            "to_target": float(math.hypot(c[0] - t[0], c[1] - t[1]))}
+    lower_face = c + R[:, 2] * JCAP[2] if R[2, 2] < 0 else c
+    return {"c": c, "R": R, "turn": math.degrees(math.atan2(abs(R[0, 1]), abs(R[1, 1]))), "tilt": min(tilt, 180.0 - tilt),
+            "up": float(lower_face[2] - h["base_top_z"]), "to_target": float(np.linalg.norm(lower_face[:2] - t))}
 
 
 def cover_geom(spec, st):
@@ -716,7 +825,8 @@ def cover_geom(spec, st):
 
 
 def cover_seated(g):
-    return all(abs(g[k]) <= SEAT_TOL[k] for k in SEAT_TOL)
+    return all(abs(g[k]) <= limit + (POSE_MARGIN_MM if k.endswith("_mm") else ANGLE_MARGIN_DEG)
+               for k, limit in SEAT_TOL.items())
 
 
 def lever_deg(env, key):
@@ -735,12 +845,24 @@ def _st(env):
         heads = []
         for k in range(2):
             h = SingleRigidPrim(prim_path=MECH + f"/Screw{k}/Head", name=f"node_screw{k}"); h.initialize(); heads.append(h)
-        st = env._node = {"heads": heads, "prev": [_yaw(h.get_world_pose()[1]) for h in heads], "acc": [0.0, 0.0], "max": [0.0, 0.0],
-                          "pressed": False, "loose": False, "out": False, "latched": True, "hold": HOLD_J, "n_hold": 0, "jack_max": 0.0,
-                          "pose": None, "step": None, "sum": 0.0, "tick": 0.0, "f": 0.0, "jf": 0.0,
+        flex = []
+        for k in range(2):
+            views = {}
+            for kind, link in (("insert", "Carrier"), ("bezel", "Bezel")):
+                view = SingleRigidPrim(prim_path=MECH + f"/Screw{k}/{link}", name=f"node_{kind}{k}")
+                view.initialize()
+                views[kind] = view
+            flex.append(views)
+        st = env._node = {"heads": heads, "flex": flex, "history": [{kind: [] for kind in FLEX} for _ in heads],
+                          "witness": [{kind: "Clear" for kind in FLEX} for _ in heads], "prev": [_yaw(h.get_world_pose()[1]) for h in heads], "acc": [0.0, 0.0], "max": [0.0, 0.0],
+                          "friction_anchor": [0.0, 0.0], "seat_loaded": [False, False], "pressed": False, "loose": False, "out": False, "latched": True, "hold": HOLD_J, "n_hold": 0, "jack_max": 0.0,
+                          "jack_history": [], "jack_lamp": "Clear", "pose": None, "step": None, "sum": 0.0, "tick": 0.0, "f": 0.0, "jf": 0.0,
                           "clamp": CLAMP_J, "clamped": True, "opened": False, "n_clamp": 0,
                           "released": False, "free": False, "old_out": False, "insert": False, "home": False,
+                          "memory_witness": {key: "Clear" for key in MEMORY_LIMITS},
+                          "memory_window": {key: [] for key in MEMORY_LIMITS},
                           "cap_free": False, "cap_off": False, "changes": []}
+        _connect_jack_guard(env, st)
     return st
 
 
@@ -758,7 +880,52 @@ def _levers_to(env, st, deg, why):
 
 
 def on_contact_wants(n0, n1):
-    return "plug" in (n0, n1) and any(n.startswith("tool:") or n.startswith("robot:") for n in (n0, n1))
+    names = (n0, n1)
+    return (("plug" in names or "lever_a" in names or "lever_b" in names)
+            and any(n.startswith(("tool:", "robot:")) for n in names))
+
+
+def _finger_loads(env, st):
+    """The platform groups both fingers under one tool name. Resolve their net impulses separately."""
+    from pxr import PhysicsSchemaTools
+    step = int(env.world.current_time_step_index)
+    if st.get("finger_step") == step:
+        return
+    st["finger_step"] = step
+    headers, points = env.sim_if.get_contact_report()
+    impulses = st.setdefault("finger_impulses", {})
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        paths = [str(PhysicsSchemaTools.intToSdfPath(c)) for c in (h.collider0, h.collider1)]
+        names = [env.name_of(p) for p in paths]
+        for side, lever in enumerate(names):
+            if lever not in ("lever_a", "lever_b"):
+                continue
+            link = paths[1-side]
+            finger = next((f for f in ("leftfinger", "rightfinger") if "/panda_" + f + "/" in link or link.endswith("/panda_" + f)), None)
+            if finger is None:
+                continue
+            key = (lever, finger)
+            vector = impulses.setdefault(key, np.zeros(3))
+            sign = 1 if side == 0 else -1
+            for i in range(h.contact_data_offset, h.contact_data_offset+h.num_contact_data):
+                vector += sign * np.asarray(tuple(points[i].impulse), float)
+
+
+def _lever_push(env, st):
+    from robodiy_sim.env import DT, LOG_EVERY
+    impulses = st.pop("finger_impulses", {})
+    loads = {}
+    for lever in ("lever_a", "lever_b"):
+        split = [v for (part, _), v in impulses.items() if part == lever]
+        total = sum(float(np.linalg.norm(v)) for v in split) / (DT * LOG_EVERY)
+        for pair, value in env.contact_tick.items():
+            names = pair.split("|")
+            if lever in names and any(n.startswith("robot:") or (n.startswith("tool:") and not split) for n in names):
+                total += float(np.linalg.norm(value["net"])) / LOG_EVERY
+        loads[lever] = round(total, 4)
+    return loads
 
 
 def on_contact(env, n0, n1, pts, friction=None):
@@ -766,6 +933,11 @@ def on_contact(env, n0, n1, pts, friction=None):
     top, summed per physics step; the largest step of each 1/30 s."""
     from robodiy_sim.env import DT
     st = _st(env)
+    if "plug" not in (n0, n1):
+        from robodiy_sim.env import TOOL_KIND
+        if TOOL_KIND[env.tool] == "fingers":
+            _finger_loads(env, st)
+        return
     if st["pose"] is None:
         return
     k = int(env.world.current_time_step_index)
@@ -778,12 +950,94 @@ def on_contact(env, n0, n1, pts, friction=None):
             st["sum"] += abs(float((R.T @ np.asarray(imp, float))[2])) / DT
 
 
+def _connect_jack_guard(env, st):
+    """Wire the jack's live warning to guarded hand motions on this bench."""
+    from weakref import proxy
+    from robodiy_sim.env import DT, LOG_EVERY
+
+    class JackStop(Exception):
+        pass
+
+    # The episode owns the sensor, including its native PhysX views.
+    # A bound move saved on the environment would keep the episode alive.
+    move = type(env).move_tcp
+    env = proxy(env)
+
+    def move_tcp(tcp_xyz, yaw_deg=0.0, tilt_deg=0.0, speed=0.10, settle=0.25, servo=True, stop_force=None):
+        args = (tcp_xyz, yaw_deg, tilt_deg, speed, settle, servo, stop_force)
+        if stop_force is None:
+            return move(env, *args)
+
+        # Poll only after a complete contact row, including during preloading,
+        # settling and the final position correction. Keep the native force guard.
+        step = env.step
+        def guarded_step(n=1):
+            while n > 0:
+                until_sample = LOG_EVERY - env.world.current_time_step_index % LOG_EVERY
+                count = min(n, until_sample)
+                step(count)
+                if count == until_sample and st["jf"] >= JACK_WARNING_N:
+                    raise JackStop
+                n -= count
+
+        env.step = guarded_step
+        try:
+            return move(env, *args)
+        except JackStop:
+            load = st["jf"]
+            trip_time = env.trace[-1]["t"]
+        finally:
+            del env.step
+
+        # Unload along the incoming path. Command the arm through its normal
+        # joint drives and leave the gripper, contact record and workpieces alone.
+        env.cmd[:7] = env.trace[-2]["q"][:7] if len(env.trace) >= 2 else env.robot.get_joint_positions()[:7]
+        env.cmd_vel[:] = 0.0
+        remaining = int(round(settle / DT))
+        while remaining > 0:
+            count = min(LOG_EVERY, remaining)
+            step(count)
+            if st["jf"] >= JACK_WARNING_N:
+                env.cmd[:7] = env.robot.get_joint_positions()[:7]
+            remaining -= count
+        env._yaw, env._tilt = env.measured_yaw_tilt()
+        rest = round(float(np.linalg.norm(tcp_xyz - env.tcp())) * 1000, 2)
+        result = {"stopped_by": "jack_load", "contact_force_N": round(load, 3), "remaining_mm": rest}
+        env.event("guarded_stop", stopped_by="jack_load", force_N=result["contact_force_N"], trip_time_s=trip_time, remaining_mm=rest)
+        return {"reached": False, "stopped_on_contact": True, **result}
+
+    env.move_tcp = move_tcp
+
+
+def _jack_witness(env, st, force, out_mm):
+    # Use the same net pair load and precision as the recorded contact row. Amber
+    # remembers even a brief warning during a move. Red requires a sustained load.
+    window = st["jack_history"]
+    window.append(round(force, 3))
+    del window[:-3]
+    old = st["jack_lamp"]
+    state = old
+    held = sorted(window)[1] if len(window) == 3 else 0.0
+    if held > JACK_LIMIT_N + FORCE_MARGIN_N:
+        state = "Red"
+    elif old == "Clear" and force >= JACK_WARNING_N:
+        state = "Amber"
+    if state != old:
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(JACK_LAMP + old)).MakeInvisible()
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(JACK_LAMP + state)).MakeVisible()
+        st["jack_lamp"] = state
+        env.event("jack_overload" if state == "Red" else "jack_load_warning",
+                  force_N=window[-1], sustained_N=held, plug_out_mm=round(out_mm, 2),
+                  label="Jack floor load indicator: " + state)
+
+
 def _update_plug(env, st, sp):
     from robodiy_sim.env import LOG_EVERY
     ps = env.part_state("plug"); g = plug_geom(sp, ps); st["pose"] = (g["p"], g["R"])
     f = max(st["tick"], st["sum"]); st["tick"] = st["sum"] = 0.0; st["step"] = None
     v = env.contact_tick.get("jack floor|plug"); jf = float(np.linalg.norm(v["net"])) / LOG_EVERY if v else 0.0      # the push, as `N` in the trace
     st["jack_max"] = max(st["jack_max"], jf); st["f"], st["jf"] = f, jf
+    _jack_witness(env, st, jf, g["out"] * 1000)
     if not st["loose"]:
         want = f >= PRESS_N
         if want != st["pressed"]:
@@ -795,36 +1049,138 @@ def _update_plug(env, st, sp):
             env.event("plug_loose", label="the plug is loose in its jack")
     else:
         st["pressed"] = f >= PRESS_N
-        if not st["pressed"] and g["out"] <= CLICK_OUT and abs(g["side"]) < 0.001 and abs(g["up"]) < 0.0015 and g["tilt"] < 4.0:
+        if (not st["pressed"] and g["out"] <= CLICK_OUT + POSE_MARGIN_MM / 1000
+                and abs(g["side"]) <= 0.001 + POSE_MARGIN_MM / 1000 and abs(g["up"]) <= 0.0015 + POSE_MARGIN_MM / 1000
+                and g["tilt"] <= 4.0 + ANGLE_MARGIN_DEG):
             st["n_hold"] += 1; st["hold"] = f"{HOLD_J}_{st['n_hold']}"                    # pushed home with its latch free: it clicks
             _jack_hold(env.stage, st["hold"], g["p"], Gf.Quatf(*[float(v) for v in ps["quat_wxyz"]]))
             _change(env, st, st["hold"], "made (the plug pushed home, its latch free)")
             st["loose"] = False; st["latched"] = True
             env.event("plug_latched", out_mm=round(1000 * g["out"], 2), label="the plug's latch clicks")
-    if not st["out"] and g["out"] > CLEAR_OUT:
+    if not st["out"] and g["out"] >= CLEAR_OUT - POSE_MARGIN_MM / 1000:
         st["out"] = True; env.event("plug_out", label="the blue plug is out of its jack")
     return g
+
+
+def _fastener_flex(env, st, k):
+    shaft = st["prev"][k]
+    carrier = _yaw(st["flex"][k]["insert"].get_world_pose()[1])
+    bezel = _yaw(st["flex"][k]["bezel"].get_world_pose()[1])
+    angles = {"insert": (carrier-shaft+180) % 360-180, "bezel": (bezel-carrier+180) % 360-180}
+    # At the end of the thread the captive insert can wind up in its mount. Its spring
+    # acts only past the seated index; the backup hard stop is beyond the yield point.
+    sign = hand_sign(env.spec, k)
+    overtravel = min(0.0, sign * st["acc"][k])
+    angles["insert"] += sign * overtravel
+    loaded = sign * st["acc"][k] < (-0.02 if st["seat_loaded"][k] else -0.2)
+    friction = env.spec["screws"]["friction_torque_Nm"]
+    angle = st["acc"][k]
+    anchor = st["friction_anchor"][k]
+    slip = friction / THREAD_STIFFNESS
+    path = MECH + f"/Screw{k}/Thread"
+    if loaded != st["seat_loaded"][k]:
+        drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(path), "angular")
+        drive.GetStiffnessAttr().Set(SEAT_STIFFNESS if loaded else THREAD_STIFFNESS)
+        drive.GetDampingAttr().Set(THREAD_DAMPING)
+        drive.GetMaxForceAttr().Set(5.0 if loaded else friction)
+        drive.GetTargetPositionAttr().Set(0.0)
+        st["friction_anchor"][k] = 0.0
+        st["seat_loaded"][k] = loaded
+        _change(env, st, path, "seat spring loaded" if loaded else "running thread")
+    elif not loaded and abs(angle - anchor) > slip:
+        # Elastic preslip gives the thread a static grip even during a very slow turn.
+        # Once the friction torque is reached, the anchor slides with the spindle.
+        anchor = angle - math.copysign(slip, angle - anchor)
+        UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(path), "angular").GetTargetPositionAttr().Set(anchor)
+        st["friction_anchor"][k] = anchor
+
+    for kind, angle in angles.items():
+        old = st["witness"][k][kind]
+        if old == "Red":
+            continue
+        limit = FLEX[kind][1]
+        window = st["history"][k][kind]
+        window.append(abs(angle))
+        del window[:-3]
+        if len(window) == 3 and sorted(window)[1] > limit + YIELD_MARGIN_DEG:
+            state = "Red"
+            link = "Carrier" if kind == "insert" else "Bezel"
+            path = MECH + f"/Screw{k}/{link}Spring"
+            drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(path), "angular")
+            drive.GetStiffnessAttr().Set(0.0)
+            drive.GetDampingAttr().Set(0.0)
+            _change(env, st, path, f"{kind} torn free")
+            env.event("fastener_damaged", screw=k+1, element=kind, twist_deg=round(angle, 4),
+                      sustained_deg=round(sorted(window)[1], 4), label=f"Screw {k+1}: {kind} torn free")
+        else:
+            state = "Amber" if abs(angle) >= round(ALERT_FRACTION * limit, 2) else "Clear"
+        if state != old:
+            root = MECH + f"/Screw{k}/" + kind
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(root + old)).MakeInvisible()
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(root + state)).MakeVisible()
+            st["witness"][k][kind] = state
+    return angles
 
 
 def _update_cover(env, st, sp, plug_out):
     for k, h in enumerate(st["heads"]):
         y = _yaw(h.get_world_pose()[1]); st["acc"][k] += (y - st["prev"][k] + 180.0) % 360.0 - 180.0; st["prev"][k] = y
         st["max"][k] = max(st["max"][k], hand_sign(sp, k) * st["acc"][k])
+    st["twist"] = [_fastener_flex(env, st, k) for k in range(2)]
     a = [hand_sign(sp, k) * st["acc"][k] for k in range(2)]; c = env.part_state("cover"); g = cover_geom(sp, c)
-    if st["clamped"] and plug_out > CLEAR_OUT and all(v >= LOOSE_DEG for v in a):
+    if st["clamped"] and plug_out >= CLEAR_OUT - POSE_MARGIN_MM / 1000 and all(v >= LOOSE_DEG - ANGLE_MARGIN_DEG for v in a):
         _enable(env, st, st["clamp"], False, "plug out, both screws loosened a full turn"); st["clamped"] = False; st["opened"] = True
         env.event("cover_released", screws_deg=[round(v, 1) for v in a], label="declared: the plug is out and both screws are loose: the cover is free")
-    elif not st["clamped"] and all(v <= TIGHT_DEG for v in a) and cover_seated(g):
+    elif not st["clamped"] and all(w["insert"] != "Red" for w in st["witness"]) and all(abs(v) <= TIGHT_DEG + ANGLE_MARGIN_DEG for v in a) and cover_seated(g):
         st["n_clamp"] += 1; st["clamp"] = f"{CLAMP_J}_{st['n_clamp']}"; st["clamped"] = True
         _fixed(env.stage, st["clamp"], PARTS["cover"], c["pos"], c["quat_wxyz"]); _change(env, st, st["clamp"], "made (cover seated, both screws tight)")
         env.event("cover_held", label="declared: the cover is seated and both screws are tight")
     return a, g
 
 
-def _update_memory(env, st, sp):
+def _memory_strain(env, st, sp, angles, pushes):
+    from robodiy_sim.env import LOG_EVERY
+    pair = env.contact_tick.get("index web|new_stick")
+    loads = {"key": round(float(np.linalg.norm(pair["net"])) / LOG_EVERY, 3) if pair else 0.0}
+    for side, angle in zip(("a", "b"), angles):
+        loads["stop_" + side] = pushes["lever_" + side] if round(angle, 2) >= STOP_BEARING_DEG else 0.0
+    for name, load in loads.items():
+        window = st["memory_window"][name]
+        window.append(load)
+        del window[:-3]
+        held = sorted(window)[1] if len(window) == 3 else 0.0
+        old = st["memory_witness"][name]
+        if old == "Red":
+            continue
+        limit = MEMORY_LIMITS[name]
+        state = "Red" if held > limit + FORCE_MARGIN_N else "Amber" if load >= limit * ALERT_FRACTION else "Clear"
+        if old != state:
+            root = ROOT + f"/Slots/S{sp['slots']['failed']}/{name}"
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(root + old)).MakeInvisible()
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(root + state)).MakeVisible()
+            st["memory_witness"][name] = state
+            if state == "Red":
+                if name == "key":
+                    slot = ROOT + f"/Slots/S{sp['slots']['failed']}/IndexWeb"
+                    UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(slot + "Col")).GetCollisionEnabledAttr().Set(False)
+                    UsdGeom.Imageable(env.stage.GetPrimAtPath(slot)).MakeInvisible()
+                else:
+                    hinge = LEVER_J[name[-1]]
+                    prim = env.stage.GetPrimAtPath(hinge)
+                    UsdPhysics.RevoluteJoint(prim).GetUpperLimitAttr().Set(60.0)
+                    UsdPhysics.DriveAPI(prim, "angular").GetStiffnessAttr().Set(0.0)
+                    _change(env, st, hinge, "open stop fractured; over-centre return lost")
+                env.event("memory_damaged", element=name, sustained_N=held,
+                          label="Ejector stop fractured" if name.startswith("stop") else "Socket indexing web crushed")
+    return loads
+
+
+def _update_memory(env, st, sp, pushes):
     a, b = lever_deg(env, "a"), lever_deg(env, "b"); rel = sp["levers"]["release_deg"]
     old, new = (stick_geom(sp, env.part_state(k)) for k in ("old_stick", "new_stick"))
-    if not st["released"] and a >= rel and b >= rel:
+    loads = _memory_strain(env, st, sp, (a,b), pushes)
+    intact = all(st["memory_witness"]["stop_" + side] != "Red" for side in ("a", "b"))
+    if intact and not st["released"] and a >= rel and b >= rel:
         st["released"] = True; why = "both levers open"
         _enable(env, st, LOCK_J, False, why); _enable(env, st, EJECT_J, True, why); _levers_to(env, st, LEV_OPEN, why)
         env.event("old_stick_released", levers_deg=[round(a, 1), round(b, 1)], label="both levers open: the failed stick pops up")
@@ -837,12 +1193,13 @@ def _update_memory(env, st, sp):
         on = near and new["up"] < INSERT_UP + (0.0002 if st["insert"] else 0.0)      # however it leans: the contacts push back (a leaning stick dropped home by its own weight)
         if on != st["insert"]:
             st["insert"] = on; _enable(env, st, INSERT_J, on, "the new stick on the slot's contacts" if on else "off the slot's contacts")
-        if near and new["up"] * 1000 <= SNAP["up_mm"] and new["tilt"] <= SNAP["tilt_deg"] and new["yaw"] <= SNAP["yaw_deg"]:
+        key_fits = abs(new["along"] - sp["carrier_offset_m"]) <= (NOTCH_WIDTH - KEY_WIDTH) / 2 + POSE_MARGIN_MM / 1000
+        if intact and key_fits and near and new["up"] * 1000 <= SNAP["up_mm"] and new["tilt"] <= SNAP["tilt_deg"] and new["yaw"] <= SNAP["yaw_deg"]:
             st["home"] = True; st["insert"] = False; s = env.part_state("new_stick"); why = "the new stick pressed home"
             _enable(env, st, INSERT_J, False, why); _levers_to(env, st, 0.0, why)
             _fixed(env.stage, LATCH_J, PARTS["new_stick"], s["pos"], s["quat_wxyz"]); _change(env, st, LATCH_J, f"made ({why})")
             env.event("new_stick_latched", up_mm=round(1000 * new["up"], 2), label="the new stick is home: both levers snap shut")
-    return a, b, old, new
+    return a, b, old, new, loads
 
 
 def extra_state(env):
@@ -852,12 +1209,14 @@ def extra_state(env):
     old_mid_xyz, old_low_z, new_latched, new_up_mm, new_tilt_deg. Jumper: cap_off_pins (latched: 6.5 mm above the base),
     cap_target_mm, cap_up_mm, cap_turn_deg, cap_tilt_deg. The declared mechanisms are switched here."""
     st = _st(env); sp = env.spec
-    p = _update_plug(env, st, sp); sd, c = _update_cover(env, st, sp, p["out"]); a, b, old, new = _update_memory(env, st, sp)
+    p = _update_plug(env, st, sp); sd, c = _update_cover(env, st, sp, p["out"]); pushes = _lever_push(env, st)
+    a, b, old, new, loads = _update_memory(env, st, sp, pushes)
     j = cap_geom(sp, env.part_state("jumper"))
-    if not st["cap_off"] and j["up"] * 1000 > ON_TOL["off_mm"]:
+    if not st["cap_off"] and j["up"] * 1000 >= ON_TOL["off_mm"] - POSE_MARGIN_MM:
         st["cap_off"] = True; env.event("jumper_off_pins", label="the jumper cap is off the pins")
-    return {"plug_out_mm": round(1000 * p["out"], 2), "plug_latched": bool(st["latched"]), "latch_N": round(st["f"], 2), "jack_floor_N": round(st["jf"], 2),
-            "screw_deg": [round(v, 2) for v in sd], "cover_held": bool(st["clamped"]), "cover_opened": bool(st["opened"]), **{"cover_" + k: round(v, 3) for k, v in c.items()},
+    return {"memory_load_N": loads, "memory_witness": dict(st["memory_witness"]), "lever_push_N": pushes, "plug_out_mm": 1000 * p["out"], "plug_latched": bool(st["latched"]), "latch_N": round(st["f"], 2), "jack_floor_N": round(st["jf"], 3), "jack_lamp": st["jack_lamp"],
+            "fastener_twist_deg": [dict(a) for a in st["twist"]],
+            "fastener_witness": [dict(w) for w in st["witness"]], "screw_deg": sd, "cover_held": bool(st["clamped"]), "cover_opened": bool(st["opened"]), **{"cover_" + k: v for k, v in c.items()},
             "lever_a_deg": round(a, 2), "lever_b_deg": round(b, 2), "old_released": bool(st["released"]), "old_out": bool(st["old_out"]),
             "old_mid_xyz": np.round(old["mid"], 5).tolist(), "old_low_z": round(old["low"], 5), "new_latched": bool(st["home"]),
             "new_up_mm": round(1000 * new["up"], 3), "new_tilt_deg": round(new["tilt"], 2), "cap_off_pins": bool(st["cap_off"]),
@@ -894,8 +1253,8 @@ def privileged_observation(env):
     heads = []
     for k, h in enumerate(st["heads"]):
         p, q = h.get_world_pose()
-        heads.append({"head_top_center_xyz": r(p), "slot_yaw_deg": round(_yaw(q), 2), "head_diameter_m": 2 * HEAD_R, "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D,
-                      "turned_deg": round(st["acc"][k], 1), "note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg: head rotation since the start, counter-clockwise from above positive; the thread hand is not reported"})
+        heads.append({"head_top_center_xyz": r(p), "slot_yaw_deg": round(_yaw(st["flex"][k]["bezel"].get_world_pose()[1]), 2), "witness": dict(st["witness"][k]), "head_diameter_m": 2 * HEAD_R, "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D,
+                      "turned_deg": round(st["acc"][k], 1), "note": "the two mouths lie along slot_yaw_deg and its perpendicular; turned_deg: head rotation since the start, counter-clockwise from above positive; the thread hand is not reported"})
     x0, x1, hw, z0, z1 = LATCH; size = {"size_m": list(STICK), "mass_kg": STICK_MASS}
     objs = {"plug": {**pose("plug"), "yaw_deg": round(_yaw(env.part_state("plug")["quat_wxyz"]), 2), "out_m": round(g["out"], 5), "latched": bool(st["latched"]),
                      "plug_m": [PLUG[0], 2 * PLUG[1], 2 * PLUG[2]], "boot_m": {"long": BOOT[0], "at_jack": BOOT[1], "at_tail": BOOT[2]},
@@ -907,10 +1266,31 @@ def privileged_observation(env):
             "new_stick": {**pose("new_stick"), **size, "yaw_deg": round(_yaw(env.part_state("new_stick")["quat_wxyz"]), 2), "up_m": round(new["up"], 5), "note": "the new stick (green mark)"},
             "levers": tabs,
             "jumper": {**pose("jumper"), "size_m": list(JCAP), "mass_kg": JCAP_MASS, "bottom_above_base_m": round(j["up"], 6), "off_target_m": round(j["to_target"], 6), "note": "pos = its bottom's middle; its long side along y"}}
+    # Only the visible reference edges locate the carrier. An opaque cover
+    # intercepts a vertical sightline before it reaches the seated card or a tab.
+    cover = env.part_state("cover")
+    plane = np.asarray(cover["pos"])
+    rotation = _R(cover["quat_wxyz"])
+    normal = rotation[:, 2]
+    def screened(xyz):
+        if abs(normal[2]) < 1.e-6:
+            return False
+        target = np.asarray(xyz)
+        rise = np.dot(normal, plane - target) / normal[2]
+        local = rotation.T @ (target + np.array([0., 0., rise]) - plane)
+        return rise > 0 and all(abs(local[i]) < COVER[i]/2 for i in (0, 1))
+
+    old_top = np.asarray(objs["old_stick"]["pos"]) + _R(objs["old_stick"]["quat_wxyz"])[:, 2] * STICK[2]
+    if screened(old_top):
+        objs["old_stick"].update(pos=None, occluded_by_cover=True)
+    for tab in tabs.values():
+        if screened(tab["tab_top_xyz"]):
+            tab.update(tab_top_xyz=None, occluded_by_cover=True)
     n, pt, sl, h = sp["node"], sp["ports"], sp["slots"], sp["header"]
     fx = {"node": {**n, "wall_m": WALL, "cover_seat_xyz": sp["cover"]["seat_xyz"], "cover_play_m": PLAY, "recess_m": RECESS}, "cover_rest_area_xy": sp["cover"]["rest_xy"], "screws": heads,
-          "ports": {k: pt[k] for k in ("face_y", "xs", "z", "pitch", "blue")}, "plug_seat_xyz": sp["plug"]["seat_xyz"], "jack_floor_N": round(st["jf"], 2), "jack_floor_limit_N": JACK_LIMIT_N,
+          "ports": {k: pt[k] for k in ("face_y", "xs", "z", "pitch", "blue")}, "plug_seat_xyz": sp["plug"]["seat_xyz"], "jack_floor_N": round(st["jf"], 2), "jack_floor_limit_N": JACK_LIMIT_N, "jack_lamp": st["jack_lamp"],
           "cable_rest": sp["cable_rest"],
+          "memory_witness": dict(st["memory_witness"]),
           "slots": {**sl, "size_m": list(SLOT), "pitch_m": SLOT_PITCH, "note": "slots along y, all filled; the failed stick's slot is number 'failed'; seat_z = a seated stick's lower edge"},
           "stand": sp["stand"], "red_bin": sp["bin"], "header": h, "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "state": {"cover_held": bool(st["clamped"]), "old_released": bool(st["released"]), "old_free": bool(st["free"]), "new_latched": bool(st["home"])},
@@ -939,8 +1319,11 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "node_top": ((0.52, -0.02, BT + 0.62), (0.50, 0.00, BT + 0.02), 26.0),         # from above, into the node
+        "screw_near": ((.315, -.094, BT+.155), (.384, 0, BT+.067), 53.0),
+        "screw_far": ((.685, -.094, BT+.155), (.616, 0, BT+.067), 53.0),
         "ports": ((0.33, -0.40, BT + 0.16), (0.46, -0.19, BT + 0.02), 32.0),           # the network ports in the near side wall
         "bench": ((0.72, -0.62, BT + 0.45), (0.40, -0.32, BT + 0.01), 26.0),           # the cable rest and the new stick's stand
         "far_bench": ((0.72, 0.85, BT + 0.55), (0.30, 0.36, BT + 0.01), 22.0),         # the red bin and the cover's place
+        "memory": ((.46, .055, BT+.32), (.46, .060, BT+.014), 27.0),
         "header": ((0.47, -0.21, BT + 0.20), (0.555, -0.085, BT + 0.012), 45.0),       # the jumper header, over the near wall
     }

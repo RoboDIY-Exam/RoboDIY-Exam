@@ -2,8 +2,7 @@
 a new 6204 ball bearing into the housing bore, then put the cover back and screw it down.
 
 The housing (the press fixture of ball-bearing-press-fit, with a raised rim) is closed by a recessed steel cover (Ø 76 x
-8 mm, flush, no grip edge, a paper label at a hidden spot) held by two slotted cheese-head screws whose thread hands are
-hidden. The bearing lies flat in a close-fitting tray pocket, its top face just below the tray top.
+8 mm, flush, no grip edge, a paper label at a hidden spot) held by two hollow captive screws with recessed drive flanks. Their slot depths and thread hands vary. The bearing lies flat in a close-fitting tray pocket, its top face just below the tray top.
 Coordinates: metres, Z up, robot base on the assembly bench (top z = 0.86). The housing, the fixture and the tray are
 static colliders; the bearing and the cover are the dynamic parts.
 Declared mechanisms (true force limits via articulation drives):
@@ -32,8 +31,8 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 FOOTER = ("Tool change and 3D print = assumed black-box service · press fit = declared spring shoes · screws = declared joints "
-          "(friction torque, seat stop) · cover clamp = declared · carrier, tube, lip and inner-ring loads measured")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 4 prints). Hidden: each screw's thread hand, the label spot, the press force and the seat depth."
+          "(friction torque, seat stop) · cover clamp = declared · part damage measured from travel and contact loads")
+INTRO_LINE = "Service the covered bearing housing. The screw drives, threads and bearing fit vary between assemblies."
 BENCH_Z = 0.86
 
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -52,7 +51,7 @@ SCREW_R = 0.0315
 SLOT_HALF_DEG = 14.0
 HEAD_R, HEAD_H = 0.0050, 0.005
 SCREW_MASS, SCREW_INERTIA = 0.05, 5e-6
-SLOT_W, SLOT_D, SLOT_CH = 0.0020, 0.0025, 0.0003
+SLOT_W, SLOT_CH = 0.0020, 0.0003
 LABEL_SPOTS = {"centre": (0.0, 0.0), "east": (0.021, 0.0), "west": (-0.021, 0.0)}
 LABEL_SIZE = (0.012, 0.034)
 LOOSE_DEG, TIGHT_DEG = 720.0, 30.0
@@ -68,7 +67,7 @@ N_SHOE = 4
 
 def make_spec(seed, variant=None):
     """The scene of a seed. Varies: housing and tray positions, bearing yaw, cover yaw, screw slot angles; hidden: the
-    shoe preload (press force), the shoulder depth, the label spot, the screw torque and each screw's thread hand."""
+    shoe preload (press force), the shoulder depth, the label spot, screw torque, and each screw's slot depth and thread hand."""
     rng = np.random.default_rng(4000 + int(seed))
     j = lambda s: float(rng.uniform(-s, s))
     hc = [0.50 + j(0.012), 0.06 + j(0.012)]
@@ -94,13 +93,17 @@ def make_spec(seed, variant=None):
     lab = ["centre", "east", "west"][int(cr.integers(0, 3))]
     spec["cover"] = {"r": COVER_R, "t": COVER_T, "recess_r": RECESS_R, "seat_z": h_top, "top_z": h_top + COVER_T, "yaw_deg": float(cr.uniform(-15.0, 15.0)),
                      "slot_half_deg": SLOT_HALF_DEG, "mass": 0.30, "mu": 0.35, "label": {"spot": lab, "xy_local": list(LABEL_SPOTS[lab]), "size": list(LABEL_SIZE)}}
-    spec["screws"] = {"r": SCREW_R, "angles_deg": [90.0, 270.0], "head_r": HEAD_R, "head_h": HEAD_H, "slot_width": SLOT_W, "slot_depth": SLOT_D,
+    spec["screws"] = {"r": SCREW_R, "angles_deg": [90.0, 270.0], "head_r": HEAD_R, "head_h": HEAD_H, "slot_width": SLOT_W,
                       "slot_yaw_deg": [float(cr.uniform(-90, 90)), float(cr.uniform(-90, 90))], "friction_torque_Nm": float(cr.uniform(0.35, 0.60)),
                       "loosen_deg": LOOSE_DEG, "tight_deg": TIGHT_DEG,
                       "thread_hand": ["left" if cr.random() < 0.5 else "right" for _ in range(2)]}
     spec["housing"]["quill_deg"] = int(cr.choice([-90, -45, 0, 45]))
     spec["bearing"]["backing_deg"] = int(cr.choice([-90, -45, 0, 45]))
     spec["bearing"]["oil_relief_deg"] = int(cr.choice([-90, -45, 0, 45]))
+    # Individually recessed drives on hollow captive fasteners. The dust cap
+    # covers the wider opening above the parallel steel drive flanks.
+    spec["screws"]["floor_depths"] = cr.uniform(.0020, .00435, 2).tolist()
+    spec["hidden"].append("screws.floor_depths")
     spec["hidden"].extend(["housing.quill_deg", "bearing.backing_deg", "bearing.oil_relief_deg"])
     spec["clear_top_z"] = h_top + COVER_T + 0.05
     spec["hidden"] = spec["hidden"] + ["cover.label.spot", "screws.thread_hand", "screws.friction_torque_Nm"]
@@ -439,18 +442,21 @@ def add_screws(A, spec):
         PL = PM + "/Head"; hy = sc["slot_yaw_deg"][k]
         hp = S._rigid(A, PL, (sx, sy, z_top), hy, SCREW_MASS)
         UsdPhysics.MassAPI(hp).CreateDiagonalInertiaAttr(Gf.Vec3f(SCREW_INERTIA, SCREW_INERTIA, SCREW_INERTIA))
-        w2 = SLOT_W / 2
-        for side in (-1, 1):
-            arc = [[side * abs(HEAD_R * math.cos(a)), HEAD_R * math.sin(a)] for a in np.linspace(-math.pi / 2, math.pi / 2, 13)]
-            arc = [[x, y] for x, y in arc if abs(x) >= w2]
-            lo = [[side * w2, -math.sqrt(HEAD_R ** 2 - w2 ** 2)], [side * w2, math.sqrt(HEAD_R ** 2 - w2 ** 2)]] + arc
-            hi = [[side * (w2 + SLOT_CH), -math.sqrt(HEAD_R ** 2 - (w2 + SLOT_CH) ** 2)], [side * (w2 + SLOT_CH), math.sqrt(HEAD_R ** 2 - (w2 + SLOT_CH) ** 2)]] + [[x, y] for x, y in arc if abs(x) >= w2 + SLOT_CH]
-            pts = [[x, y, z] for x, y in lo for z in (-HEAD_H, -SLOT_CH)] + [[x, y, 0.0] for x, y in hi]
-            h = A.hull(PL + f"/Col/Half{'P' if side > 0 else 'M'}", pts, None); A.make_collider(h, pm, .0003); UsdGeom.Imageable(h).MakeInvisible()
-        fl = A.hull(PL + "/Col/Floor", [[x, y, z] for x, y in _poly(HEAD_R, 24) for z in (-HEAD_H, -SLOT_D)], None)
-        A.make_collider(fl, pm, .0003); UsdGeom.Imageable(fl).MakeInvisible()
-        A.prism(PL + "/Vis", (0, 0, -HEAD_H / 2), HEAD_R, HEAD_H, steel, 36)
-        A.box(PL + "/VisSlot", (0, 0, -SLOT_D / 2 + 0.0001), (SLOT_W, 2 * HEAD_R - 0.0002, SLOT_D), A.mat("SlotDark", (.02, .02, .02), .7), .00005)
+        depth = sc["floor_depths"][k]
+        cap_bottom = -depth + .0011
+        cap = A.mat("StampedCap", (.47, .49, .50), .38, .65)
+        seal = A.mat("SocketClosure", (.28, .23, .14), .44, .65)
+        for side, suffix in ((-1, "M"), (1, "P")):
+            def half_head(half_width):
+                end = math.acos(half_width / HEAD_R)
+                return [(side * HEAD_R * math.cos(a), HEAD_R * math.sin(a))
+                        for a in np.linspace(-end, end, 17)]
+            flank = half_head(SLOT_W / 2)
+            pts = [[x, y, z] for x, y in flank for z in (-depth, cap_bottom - SLOT_CH)]
+            pts += [[x, y, cap_bottom] for x, y in half_head(SLOT_W / 2 + SLOT_CH)]
+            A.make_collider(A.hull(PL + "/Col/Flank" + suffix, pts, steel), pm, .00015)
+            _polyprism(A, PL + "/Col/Cap" + suffix, half_head(.00205), cap_bottom, 0., cap, pm, .00015)
+        _polyprism(A, PL + "/Col/Floor", _poly(HEAD_R, 32), -HEAD_H, -depth, seal, pm, .00015)
         PhysxSchema.PhysxRigidBodyAPI.Apply(st.GetPrimAtPath(PL)).CreateEnableSpeculativeCCDAttr(True)
         jt = UsdPhysics.RevoluteJoint.Define(st, PM + "/Thread")
         jt.CreateBody0Rel().SetTargets([base]); jt.CreateBody1Rel().SetTargets([PL]); jt.CreateAxisAttr("Z")
@@ -571,6 +577,8 @@ def on_contact(env, n0, n1, points, friction=()):
         env._screw_pivots = [screw_xy(env.spec, k) for k in range(2)]
         env._screw_impulse = [0.0, 0.0]
         env._load_bodies = {}
+        env._cap_impulse = [0., 0.]
+        env._floor_impulse = [0., 0.]
     # The hook's names are sorted. Only the header tells which body receives
     # the reported impulse when different hulls of a pair appear in reverse order.
     from pxr import PhysicsSchemaTools
@@ -581,8 +589,9 @@ def on_contact(env, n0, n1, points, friction=()):
             continue
         for body in (h.collider0, h.collider1):
             if body not in names:
-                names[body] = env.name_of(str(PhysicsSchemaTools.intToSdfPath(body)))
-        first, second = names[h.collider0], names[h.collider1]
+                path = str(PhysicsSchemaTools.intToSdfPath(body))
+                names[body] = (env.name_of(path), path.rsplit("/", 1)[-1])
+        (first, shape0), (second, shape1) = names[h.collider0], names[h.collider1]
         if not on_contact_wants(first, second):
             continue
         if "bearing" in (first, second):
@@ -593,12 +602,18 @@ def on_contact(env, n0, n1, points, friction=()):
                 bearing_contact(env, *sorted((first, second)), points, friction)
             continue
         index, sign = (int(first[-1]), 1) if first.startswith("screw") else (int(second[-1]), -1)
+        shape = shape0 if sign == 1 else shape1
         x, y = env._screw_pivots[index]
         for data, start, count in ((normal, h.contact_data_offset, h.num_contact_data),
                                    (anchors, h.friction_anchors_offset, h.num_friction_anchors_data)):
             for i in range(start, start + count):
                 p, impulse = data[i].position, data[i].impulse
-                env._screw_impulse[index] += sign * ((p[0]-x)*impulse[1] - (p[1]-y)*impulse[0])
+                moment = sign * ((p[0]-x)*impulse[1] - (p[1]-y)*impulse[0])
+                env._screw_impulse[index] += moment
+                if shape.startswith("Cap"):
+                    env._cap_impulse[index] += moment
+                elif shape == "Floor":
+                    env._floor_impulse[index] -= sign * impulse[2]
 
 
 def bearing_contact(env, n0, n1, points, friction):
@@ -726,12 +741,17 @@ def service_damage(env, st, acc):
                for k, fz in net.items() if "thrust_shim" in k.split("|"))
     screw_torque = [abs(j) / (8 * PHYS_DT) for j in getattr(env, "_screw_impulse", (0., 0.))]
     env._screw_impulse = [0., 0.]
-    sample = (float(lead), float(quill), float(cocked), sleeve, shim, *screw_torque)
+    cap = [abs(j) / (8 * PHYS_DT) for j in getattr(env, "_cap_impulse", (0., 0.))]
+    floor = [max(0., j) / (8 * PHYS_DT) for j in getattr(env, "_floor_impulse", (0., 0.))]
+    env._cap_impulse = [0., 0.]
+    env._floor_impulse = [0., 0.]
+    sample = (float(lead), float(quill), float(cocked), sleeve, shim, *screw_torque, *cap, *floor)
     rows = st.setdefault("service_window", [])
     rows.append(sample)
     del rows[:-3]
-    limits = (360.0, 30.0, 3.0, 6.0, 75.0, 2.4, 2.4)
-    names = ("carrier", "oil_quill", "cover_lip", "bore_sleeve", "thrust_shim", "thread_0", "thread_1")
+    limits = (360.0, 30.0, 3.0, 6.0, 75.0, 2.4, 2.4, .30, .30, 22., 22.)
+    names = ("carrier", "oil_quill", "cover_lip", "bore_sleeve", "thrust_shim", "thread_0", "thread_1",
+             "drive_cap_0", "drive_cap_1", "slot_floor_0", "slot_floor_1")
     peaks = st.setdefault("service_peaks", [0.0] * len(names))
     broken = st.setdefault("damaged", [])
     if len(rows) == 3:
@@ -811,8 +831,9 @@ def _screw_obs(env):
         else:
             sx, sy = screw_xy(sp, k); p = np.array([sx, sy, sp["cover"]["top_z"] - 0.0005]); hy = sc["slot_yaw_deg"][k]
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
-                      "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
-                      "note": "slot_yaw_deg is the direction across the slot (its width): the slot runs along slot_yaw_deg + 90; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
+                      "slot_width_m": SLOT_W, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
+                      "note": "slot_width_m is the narrow steel drive width. The stamped mouth is wider. The floor depth varies. "
+                              "slot_yaw_deg is the direction across the slot (its width): the slot runs along slot_yaw_deg + 90; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
                               "(right: loosens counter-clockwise, left: clockwise) is not reported; turned the tightening way the screw is at its seat"})
     return heads
 

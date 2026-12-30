@@ -1,34 +1,19 @@
 # Beaker onto the hot plate
 
-| Field | Value |
-|---|---|
-| Setting and robot | Chemistry bench, one fixed-base Franka Panda |
-| Simulator | Isaac Sim 5.1, PhysX CPU dynamics at 240 Hz |
-| DIY | Five prints, six tool changes |
-| Author | Yunbei Zhang |
+Set up a heated stir on a chemistry bench with a fixed-base Franka Panda. The job starts with a covered hot plate, a filled steel beaker and a stir bar in storage. A keyed glass lid and a collared temperature probe complete the vessel. Heat comes on when the safety selector returns at the red mark with the intact assembly in place.
 
-## Scenario and design intent
+## Physical mechanisms
 
-Set up a heated stir and switch on the plate. The original smooth steel beaker, bench, ceramic hot plate and tool station remain. A metal cover and retaining rim shield the plate. A deep cylinder stores a PTFE stir bar. A separate rest holds the keyed glass lid, and a parking tube supports the collared temperature probe. The completed assembly is tall and leaves little clearance for the hand beside the selector.
+The six workpieces are dynamic under gravity. The lid rests in an open-ended carrier. Its side guides keep the rim beneath two overhanging spring toes during withdrawal. The raised index identifies its closed end by sight or touch. The toes use compliant static contact. The rack stripe responds to their combined upward load from the glass. The hollow beaker, stir bar, centring ring, lid opening, probe collar and selector track use colliding surfaces. The buffer contributes mass and inertia. Excess tilt counts as a spill.
 
-The cover has no exposed edge and its label leaks air. The storage bore admits slender fingers below the reach of the stock hand. The heavy hollow beaker requires an upright, rotation-resistant grasp. The lid must cover the opening without excessive pressure. The probe head offers a shoulder for extraction. The recessed slotted selector requires axial load and torque at the same time.
+Three declared guides model the cover film, storage magnet and probe clip. Their holding forces vary. The fourth declared joint supports the selector and supplies its spring, turning resistance and travel limits. The follower and ledge constrain each other by contact. The platform supplies the vacuum attachment.
 
-## Geometry and mechanisms
+Excess contact load can crack the ceramic or glass, dish the selector shelf, bend the pin or break the body. The bezel has a stripe for shelf pressure and a spot for pin strain. The probe stand band also responds to pressure across the thin glass envelope between opposed jaws. The shoulder carries axial load. These indicators activate at 55% of the corresponding rating. A guarded move responds to local part loads as well as the wrist sensor. At a selector load stop the arm relieves the contact. The dial indication persists briefly so it can be seen. Damage is permanent and visible. Rigid bodies retain their shape after damage.
 
-All workpieces are dynamic. The beaker bottom and segmented walls collide, with a gap in the rolled rim for the tongue. The fill is visual and contributes to the rigid body's mass and inertia. A shallow glass pilot registers the lid inside the mouth. The eccentric opening passes through the entire lid. The bar, probe, collar, bearing surfaces and centring ring have real contacts. The stock hand opens to 80 mm. The beaker diameter is 132 mm.
+## Verification and variation
 
-Three axial guides under `/World/Cell/Mech` model short-range retention. `Film`, `Magnet` and `ProbeClip` apply capped downward traction and disengage after 0.8 mm of upward travel. `Selector` is a spring-loaded D6 joint with a twist brake, a one-way pawl and a stop at the target. Its brake releases at 2 mm depression. Each mechanism appears in `DECLARED_JOINTS`. The platform models suction by a breakable joint after rim raycasts and measured contact. Label colliders reject a seal.
+The cover, bar, beaker, lid, probe and heat setting must be completed in order. The final assembly must stay still and released with the lamp lit. The public work order gives the loads and seating tolerances. Fixture positions, initial angles, fill mass, storage depth, retention, lid rack setting, selector spring, working direction and opening positions vary with the scene.
 
-The lamp and damage latches use measured poses and contact loads. At 30 Hz the scene measures each part's net contact forces and preserves separate jaw contributions for a pinch. Three consecutive samples define the sliding median. The simulation keeps a damaged body rigid so its final pose and the load that broke it can be inspected.
+## Credits
 
-## Ordered stages and verification
-
-Cover parked → bar inside → beaker seated and aligned → lid keyed → probe seated → heat set → done. The verifier reads the ordered stage count, current geometry, peak median loads and the gravity/joint audit. The final second must show the entire assembly released and still with the lamp lit. The instruction gives the tolerances and recovery procedure.
-
-## Variation and limits
-
-Seeded properties include the fixture positions, initial angles, target index, beaker mass, floor depth, three retention forces, spring strength and turning direction. The cameras show the marks, seating and travel. The wrist reports contact force and torque. Liquid motion, magnetic fields and material fracture are represented by rigid-body load, short-range traction and damage thresholds.
-
-## Assets
-
-Task geometry by Yunbei Zhang, CC-BY-4.0. Lab backdrop inherited from the original task, including the Poly Haven indoor HDRI (CC0). The robot and printer are platform assets.
+Task geometry by Yunbei Zhang, CC-BY-4.0. The lab backdrop includes a Poly Haven indoor HDRI, CC0. The robot and printer are platform assets. Isaac Sim 5.1 runs PhysX CPU dynamics at 240 Hz.

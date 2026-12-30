@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/valve-service-with-vent-plug-standard"
-description = "Open a recessed vent plug, replace the gasket under a flush, screwed-down valve cover, close the cover and the vent plug again; every fastener has a hidden thread hand, and the stock fingers can do none of it but carry the new gasket."
+description = "Service a vacuum-line valve with a recessed vent, a flush bonnet, two retaining catches and a keyed hollow gasket. The valve must finish sealed with its pressure-rated parts intact."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -18,11 +18,11 @@ mode = "standard"                         # standard (sensors only) | privileged
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
 diy = 4                                   # tools the reference solution prints
-tool_changes = 8                          # tool changes in the reference solution
-stages = ["vent plug opened", "screws loosened", "old gasket in the bin", "new gasket seated", "cover closed", "screws tight", "vent plug closed", "done"]
-hidden_property = ["vent plug thread hand (right or left)", "each screw's thread hand (right or left)", "label spot on the cover (centre, east or west)", "groove depth (2.6-3.0 mm)", "friction torques (screws 0.35-0.60 N m, vent plug 1.6-3.0 N m)"]
+tool_changes = 10                          # tool changes in the reference solution
+stages = ["vent plug opened", "bonnet released", "old gasket in the bin", "new gasket seated", "bonnet retained", "screws tight", "vent plug closed", "done"]
+hidden_property = ["installed thrust collar and insert ratings (orange pressure flags, vent rim light and wrist reaction)", "bonnet catch handing and trip strokes (slide resistance and motion of the bronze bolt), and two drive-leaf ratings (amber flags)", "spring retainer and flange ratings (visible or tactile before damage)", "full-depth seal keyway among blind outer shelves (visible or tactile with the cover off)", "seat insert notch bearing (visible or tactile after cover removal)", "bonnet backing strap endpoints (both visible or tactile)", "replacement seal tab clocking (visible or tactile)", "vent plug thread hand (right or left)", "each screw's thread hand (right or left)", "paper label position (visible)", "groove depth", "fastener friction torques"]
 public_seed = 13                          # the task's scene in this repository
-sim_budget_s = 1200                       # simulated seconds per episode (the reference uses about 950 s with its four prints)
+sim_budget_s = 1200                       # simulated seconds per episode (including the four prints)
 max_prints = 4                            # the reference needs a fourth printed tool (platform 0.3)
 workspace_bounds = { x = [-0.35, 0.95], y = [-0.80, 0.80], z = [0.80, 1.50] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]

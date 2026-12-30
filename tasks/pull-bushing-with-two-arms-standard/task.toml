@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/pull-bushing-with-two-arms-standard"
-description = "With two arms, pull a bronze bushing, pressed flush into the bore of a loose aluminium hub, out of it (nothing to grip outside, its 12 mm hole narrower than the closed fingertips; the press fit holds harder than the hub weighs, so one arm must hold the hub down; the pull-out force is hidden) and stand it upright in a parts tray."
+description = "Extract a flush bronze bushing from a loose hub and stand it upright in the inspection tray. Keep the hub on the bench and the jacket, sight band, rolled seal, gallery cover, liners, groove lips and tray intact while reading their strain films and locating the backed shoulder."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -17,12 +17,12 @@ setting = "industrial"
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, two arms, fixed bases"
-diy = 1                                   # tools the reference solution prints (the expander, on the right arm)
+diy = 1                                   # tools the reference solution prints
 tool_changes = 1                          # tool changes in the reference solution
 stages = ["bushing out of the hub", "bushing in the tray", "done"]
-hidden_property = ["how hard the press fit holds the bushing (pull-out force 30-45 N; the hub weighs 4.4 N)"]
+hidden_property = ["jacket and porous liner strengths", "axial level of the backed shoulder", "axial release force of the press fit", "depth of the pickup groove inside the bushing", "angular positions of the opposed groove backing lands and straight oil drains"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 900                        # simulated seconds per episode
+sim_budget_s = 245                        # simulated seconds per episode
 workspace_bounds = { x = [-0.40, 0.95], y = [-1.10, 1.10], z = [0.795, 1.55] }   # as the scene's workspace(spec)
 arms = 2                                  # two arms: the scene sets BIMANUAL
 authors = ["Yunbei Zhang"]
