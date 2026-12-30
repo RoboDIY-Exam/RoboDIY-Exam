@@ -1,0 +1,85 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "union_a": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "union_b": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": [
+    {
+     "path": "/World/Cell/UnionA/ThreadJoint",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/UnionB/ThreadJoint",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    }
+   ]
+  },
+  "record": {
+   "ok": true,
+   "samples": 7630
+  },
+  "union_a": {
+   "ok": true,
+   "net_loosened_deg": 382.359
+  },
+  "union_b": {
+   "ok": false,
+   "net_loosened_deg": 14.882
+  },
+  "manifold": {
+   "ok": false,
+   "peak_median_N": 535.623
+  },
+  "released_and_still": {
+   "ok": true,
+   "duration_s": 36.6667
+  }
+ },
+ "stages": [
+  {
+   "name": "one union turns 90 degrees",
+   "ok": true,
+   "t": 35.73334
+  },
+  {
+   "name": "one full turn",
+   "ok": true,
+   "t": 111.80001
+  },
+  {
+   "name": "both unions loosened",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "tolerances": {
+  "first_deg": 90.0,
+  "rotation_deg": 360.0,
+  "sustained_N": 150.0,
+  "samples": 3,
+  "hold_s": 1.0,
+  "linear_m_s": 0.01,
+  "angular_rad_s": 0.1
+ }
+}

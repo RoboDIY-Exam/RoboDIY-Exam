@@ -1,0 +1,208 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_union_socket"
+ },
+ {
+  "t": 7.825,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_union_socket",
+  "name": "union_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/union_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_union_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_union_socket"
+ },
+ {
+  "t": 13.65833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 132398.5,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [],
+  "remaining_mm": 763.91
+ },
+ {
+  "t": 19.60833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.211,
+  "duration_s": 1.51
+ },
+ {
+  "t": 21.85833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_union_socket",
+  "to_tool": "D_compact_socket"
+ },
+ {
+  "t": 21.85833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.329,
+  "duration_s": 1.66
+ },
+ {
+  "t": 27.89167,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0548,
+   0.6412,
+   1.0355
+  ]
+ },
+ {
+  "t": 35.175,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.941,
+  "duration_s": 2.43
+ },
+ {
+  "t": 37.90834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.151,
+  "duration_s": 2.69
+ },
+ {
+  "t": 40.75834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.279,
+  "duration_s": 1.6
+ },
+ {
+  "t": 45.64167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_union_socket",
+  "to_tool": "T00"
+ },
+ {
+  "t": 50.775,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.1043,
+   0.642,
+   1.0526
+  ]
+ },
+ {
+  "t": 81.975,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.089,
+  "duration_s": 1.36
+ },
+ {
+  "t": 88.325,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.09929516724502281,
+   0.7325478997380636,
+   1.0861170150326804
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.891
+    ],
+    [
+     true,
+     2.891
+    ],
+    [
+     true,
+     2.716
+    ],
+    [
+     true,
+     2.716
+    ]
+   ],
+   "target": [
+    0.0993,
+    0.7325,
+    1.0861
+   ],
+   "quat": [
+    0.1625,
+    0.69,
+    0.6861,
+    -0.1634
+   ],
+   "cmd": [
+    -1.434,
+    -1.313,
+    1.886,
+    -0.448,
+    1.032,
+    1.031,
+    0.454
+   ]
+  }
+ },
+ {
+  "t": 88.325,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.281,
+  "duration_s": 0.5
+ }
+]

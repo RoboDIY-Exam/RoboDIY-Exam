@@ -1,0 +1,53 @@
+{
+ "offset_jaw": {
+  "id": "D:offset_jaw",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 19.072,
+   "mass_kg": 0.0231,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     86.0,
+     16.0,
+     88.0
+    ]
+   ],
+   "com_mm": [
+    43.876,
+    4.664,
+    18.148
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.0714e-05,
+     1.23e-06,
+     -8.46e-06
+    ],
+    [
+     1.23e-06,
+     3.4703e-05,
+     4.9e-07
+    ],
+    [
+     -8.46e-06,
+     4.9e-07,
+     2.4563e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 96.3,
+   "grip_force_limit_N_per_jaw": 49.4,
+   "reach_below_carriage_mm": 88.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

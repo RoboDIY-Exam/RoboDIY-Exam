@@ -1,0 +1,134 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket26"
+ },
+ {
+  "t": 7.825,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket26",
+  "name": "socket26",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket26/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket26",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.425,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket26"
+ },
+ {
+  "t": 23.375,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 102.9,
+  "stopped_by": "force",
+  "lag_mm": 0.65,
+  "held": [],
+  "remaining_mm": 4.55
+ },
+ {
+  "t": 63.00834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1441.72,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [],
+  "remaining_mm": 0.79
+ },
+ {
+  "t": 84.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 133.71,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [],
+  "remaining_mm": 0.74
+ },
+ {
+  "t": 102.90834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket26",
+  "to_tool": "D_socket30"
+ },
+ {
+  "t": 108.99167,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0912,
+   0.5823,
+   1.2057
+  ]
+ },
+ {
+  "t": 113.74167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket26",
+  "to_tool": "D_socket30"
+ },
+ {
+  "t": 118.67501,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0947,
+   0.5821,
+   1.2055
+  ]
+ },
+ {
+  "t": 129.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 51.77,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 1.96
+ }
+]
