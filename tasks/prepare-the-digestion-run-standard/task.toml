@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/prepare-the-digestion-run-standard"
-description = "Open a screwed digestion vessel, swap its stir bar, take a sample tube out of a full rack, uncap it and hang it in the vessel, then close and screw the lid down; the stock fingers can turn no screw, grip no flush lid and reach into neither the bore, the rack's pockets nor the counterbore."
+description = "Balance the spring shoes on a ceramic vessel seal, exchange a used stir bar for a glass-jacketed bar, release a capped sample tube from its spring transport retainer, read its handed pressure cap and bleed it and secure its collar in a handed bayonet keeper, then close and screw the lid down; the stock fingers can turn no screw, grip no flush lid and reach into neither the bore, the rack's pockets nor the counterbore."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 8                          # tool changes in the reference solution
 stages = ["lid screws loosened", "used stir bar out of the vessel", "used stir bar in the wash tray", "clean stir bar in the vessel", "sample tube out of the rack", "cap unscrewed", "cap in the green tray", "open tube in the holder ring", "lid closed", "screws tight", "done"]
-hidden_property = ["each screw's thread hand (right or left)", "label spot on the lid (centre, east or west; not reported, but visible)", "depth of the holder ring (22-30 mm below the lid's seat; not reported, but visible once the lid is off)", "screw friction torque (0.35-0.60 N m)", "cap friction torque (0.40-0.60 N m)"]
+hidden_property = ["strain ratings of the seal, glass jacket, rack retainer and cap lip", "cap thread hand", "hand of the keeper ramp", "exit angle, window width and free lift of the rack retainer", "both slopes and transition of each seal cam", "registration and flow of the cap bleed port", "upper guide and lower keeper window angles in the sample holder", "each screw's thread hand (right or left)", "paper label position on the lid (visible)", "depth of the holder ring (visible once the lid is off)", "screw friction torque", "cap friction torque"]
 public_seed = 13                          # the task's scene in this repository
 sim_budget_s = 2000                       # simulated seconds per episode
 max_prints = 5                            # the reference needs five printed tools
