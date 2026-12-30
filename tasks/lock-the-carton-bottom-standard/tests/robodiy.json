@@ -1,0 +1,29 @@
+{
+ "task": "robodiy-exam/lock-the-carton-bottom-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 840.0,
+ "max_prints": 2,
+ "stages": [
+  "flaps folded in order",
+  "tongue tucked",
+  "both corners proved",
+  "done"
+ ],
+ "arms": 2,
+ "workspace_bounds": {
+  "x": [
+   -0.4,
+   0.95
+  ],
+  "y": [
+   -1.1,
+   1.1
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.5.0"
+}

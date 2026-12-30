@@ -1,0 +1,60 @@
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/unwind-the-clock-mainspring-privileged"
+description = "Let down a guarded clock mainspring with two arms, feeling for the winding shoulder and transferring load to a backed ratchet tooth."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Unwind the mainspring of a clock"
+setting = "industrial"
+mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Two Franka Panda arms, fixed bases"
+diy = 2
+tool_changes = 2
+stages = ["load taken", "restrained let-down", "seated transfer", "done"]
+hidden_property = ["Initial mainspring wind and its free rest angle", "Depth of the repaired winding shoulder"]
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 720
+max_prints = 2
+arms = 2
+workspace_bounds = { x = [-0.40, 0.95], y = [-1.10, 1.10], z = [0.795, 1.55] }
+authors = ["Yunbei Zhang"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 2.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000
