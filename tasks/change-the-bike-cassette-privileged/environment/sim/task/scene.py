@@ -18,17 +18,17 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * lock ring: a floating articulation: a thread link without colliders (the root) and the ring on a revolute joint with a
     Coulomb friction torque (hidden), a stop at the seat and no way past it. A fixed joint world -> thread link stands for the
     engaged thread: the hook disables it when the ring has been loosened 540 deg, and makes it again when the ring, lifted off
-    in between, lies at its seat height again, either face up. The ring does not climb as it turns;
+    in between, finds the lead on its pilot, either face up. Chips on the two loaded flanks cause local rise and extra drag;
   * tight fits (each sprocket on the splines, either face up, the cap on the axle): a D6 joint world -> part, all axes free, with a
     velocity-0 drive along the axle capped at the hidden force, small ones against turning and rocking; it exists only while the
     part is within a millimetre or so of its seat (the cap: 4 mm), either way. The cap cannot tilt more than 2 deg in it;
-  * the old grease under the spacer: a breakable D6 joint world -> spacer that resists only lifting (hidden force).
-Measured, not simulated: the robot's force on a sprocket's teeth (outside its root circle) and on the spacer.
+  * the old grease under the spacer: a D6 axial hold disabled only by sustained upward tool traction above the hidden grease adhesion.
+Contact impulses measure load on the teeth, spacer, cap head and seal. Damage persists after unloading.
 """
 import math
 
 import numpy as np
-from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
+from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema, PhysicsSchemaTools
 
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
@@ -85,6 +85,12 @@ THREAD_LAT, THREAD_UP, THREAD_UP_FALLING = 0.0012, 0.00033, 0.00025       # the 
 THREAD_SLACK_DEG = 20.0                       # turned back this far from where the thread took it, the ring is off again
 LOOSE_DEG, LIMIT_DEG = 540.0, 1080.0
 TOOTH_LIMIT_N, SPACER_LIMIT_N = 40.0, 15.0
+BURR_RISE = 0.0008
+BURR_BACK, BURR_STRIP = 8.0, 6.0
+LEAD_RISE, LEAD_HALF_DEG, CROSS_DEG = 0.0009, 4.0, 12.0
+PEEL_NM = 0.045
+CAP_PRESS_N, CAP_COCK_DEG, CAP_COCK_N = 55.0, 5.0, 8.0
+CAP_HEAD_SIDE_N = 45.0
 MAX_CONTACT_N = 150.0                         # the most one contact point on a part carries (a solver bound against spikes)
 # ---- beside the hub
 MAT = (0.150, 0.230, 0.002)
@@ -122,19 +128,22 @@ def make_spec(seed, variant=None):
         "heights": {"second": Z_SECOND, "spacer": Z_SPACER, "small": Z_SMALL, "lock_ring": Z_RING, "cap": Z_CAP},
         "sizes": {"sprocket_t": SPR_T, "small_tip_r": SMALL["tip"], "small_root_r": SMALL["root"], "second_tip_r": SECOND["tip"],
                   "second_root_r": SECOND["root"], "spacer_t": SPACER_T, "lock_ring_h": RING_H, "cap_h": CAP_H},
-        "lock_ring": {"notch_deg": round(notch, 3), "friction_torque_Nm": round(torque, 4), "loose_deg": LOOSE_DEG},
+        "lock_ring": {"notch_deg": round(notch, 3), "friction_torque_Nm": round(torque, 4), "loose_deg": LOOSE_DEG, "burr_deg": round(float(rng.uniform(45, 400)), 2),
+                      "lead_deg": round(float(rng.uniform(-180, 180)), 2),
+                      "refit_burr_deg": round(LOOSE_DEG - float(rng.uniform(40, 360)), 2)},
         "fits": {"cap": {"off_N": round(cap_off, 3), "on_N": round(cap_on, 3)}, "old_small": {"off_N": round(off1, 3), "on_N": round(off1, 3)},
                  "old_second": {"off_N": round(off2, 3), "on_N": round(off2, 3)}, "new_second": {"off_N": round(on2, 3), "on_N": round(on2, 3)},
                  "new_small": {"off_N": round(on1, 3), "on_N": round(on1, 3)}},
         "spacer": {"grease_N": round(grease, 3)},
-        "limits": {"teeth_N": TOOTH_LIMIT_N, "spacer_N": SPACER_LIMIT_N},
+        "limits": {"teeth_N": TOOTH_LIMIT_N, "spacer_N": SPACER_LIMIT_N, "cap_head_side_N": CAP_HEAD_SIDE_N},
         "tray": {"center_xy": r5([tx, ty]), "stub_top_z": round(BT + TRAY[2] + STUB_H, 5), "second_xy": r5([tx, ty - 0.034]), "small_xy": r5([tx, ty + 0.034]),
                  "second_yaw_deg": round(yaw2, 3), "small_yaw_deg": round(yaw1, 3)},
         "mat": {"center_xy": r5([mx, my]), "size": list(MAT), "top_z": round(BT + MAT[2], 5), "post_xy": r5([mx, my + 0.075]), "post_top_z": round(BT + MAT[2] + POST_H, 5)},
         "bin": {"center_xy": r5([bx, by]), "inner": list(BIN_IN), "floor_z": round(BT + BIN_FLOOR, 5), "rim_z": round(BT + BIN_H, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["fits.cap (pull off, push on)", "lock_ring.friction_torque_Nm", "fits.old_small.off_N", "fits.old_second.off_N",
-                   "fits.new_second.on_N", "fits.new_small.on_N", "spacer.grease_N"],
+                   "fits.new_second.on_N", "fits.new_small.on_N", "spacer.grease_N", "lock_ring.burr_deg", "lock_ring.lead_deg",
+                   "lock_ring.refit_burr_deg"],
     }
 
 
@@ -391,6 +400,10 @@ def add_lock_ring(A, spec):
     look = A.mat("LockRingSteel", (.52, .54, .57), .3, .95); pm = A.pmat("ring_oiled", .20, .18, "min")
     _sectors(A, P + "/Col", RING_RN, RING_RO, 0.0, RING_H, 12, pm)
     _tube(A, P + "/Outer", RING_RO, RING_RN, 0.0, RING_H, look, 60)
+    # A paint line on each face lets either camera follow the real ring through wrench backlash.
+    paint = A.mat("RingWitness", (.95, .70, .12), .5)
+    for face, z in (("Top", RING_H + 0.00002), ("Bottom", -0.00002)):
+        A.box(P + "/Witness" + face, (0.0134, 0, z), (0.0035, 0.0012, 0.00004), paint, 0.0)
     half = math.pi / 6 - math.asin(NOTCH_W / 2 / RING_RI)                          # notches at 0, 60, ... deg, lands between them
     for k in range(6):
         a = math.radians(30 + 60 * k); d = NOTCH_W / 2
@@ -433,15 +446,13 @@ def add_beside(A, spec):
 
 
 # ----------------------------------------------------------------------------------------------------------- the declared joints
-def _world_joint(stage, kind, path, part, pos, quat, brk=None, own=Gf.Quatf(1.0, 0.0, 0.0, 0.0)):
+def _world_joint(stage, kind, path, part, pos, quat, own=Gf.Quatf(1.0, 0.0, 0.0, 0.0)):
     """A joint world -> part at the pose pos, quat (Gf.Quatf); own: the joint's frame in the part."""
     k = kind.Define(stage, path)
     k.CreateBody1Rel().SetTargets([Sdf.Path(PARTS[part])])
     k.CreateLocalPos0Attr(Gf.Vec3f(*map(float, pos))); k.CreateLocalRot0Attr(quat)
     k.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0)); k.CreateLocalRot1Attr(own)
     PhysxSchema.PhysxJointAPI.Apply(k.GetPrim())
-    if brk is not None:
-        k.CreateBreakForceAttr(float(brk)); k.CreateBreakTorqueAttr(1e4)
     k.CreateExcludeFromArticulationAttr(part == "ring_thread"); k.CreateCollisionEnabledAttr(True); k.CreateJointEnabledAttr(True)
     return k
 
@@ -469,7 +480,7 @@ SEATS = {"cap": Z_CAP, "old_small": Z_SMALL, "old_second": Z_SECOND, "new_second
 def post_build(H, spec):
     st = H["stage"]; h = spec["hub"]; xy = h["center_xy"]; q = _q(h["yaw_deg"])
     _world_joint(st, UsdPhysics.FixedJoint, THREAD_J + "_0", "ring_thread", (*xy, SEAT_Z + Z_RING + 0.00008), Gf.Quatf(1, 0, 0, 0))
-    k = _world_joint(st, UsdPhysics.Joint, GREASE_J, "spacer", (*xy, SEAT_Z + Z_SPACER), q, spec["spacer"]["grease_N"])
+    k = _world_joint(st, UsdPhysics.Joint, GREASE_J, "spacer", (*xy, SEAT_Z + Z_SPACER), q)
     la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ"); la.CreateLowAttr(-0.001); la.CreateHighAttr(0.0002)
     for name in ("cap", "old_small", "old_second"):
         _tight_fit(st, f"{FIT_J}_{name}_0", name, (*xy, SEAT_Z + SEATS[name]), q, spec["fits"][name]["off_N"])
@@ -502,25 +513,74 @@ def _yaw(R):
 def on_contact_wants(n0, n1):
     if "hub" in (n0, n1):
         return n0 in SEATS or n1 in SEATS
-    return any(n == "spacer" or n in SPROCKETS for n in (n0, n1)) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    return any(n in ("cap", "spacer") or n in SPROCKETS for n in (n0, n1)) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+
+
+def _patches(env):
+    # Reuse the platform's checked bulk reader when available. A patch is
+    # (collider0, collider1, points), with the impulse acting on collider0.
+    report = env._contact_arrays() if getattr(env, "_arrays", None) is not None else None
+    if report is not None:
+        pairs, points, _ = report
+        for a, b, first, count in pairs[:, :4].tolist():
+            if count:
+                yield a, b, points[first:first + count]
+        return
+    headers, data = env.sim_if.get_contact_report()
+    for h in headers:
+        if h.num_contact_data:
+            indices = range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data)
+            yield h.collider0, h.collider1, np.array([(*data[i].position, *data[i].impulse) for i in indices])
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """The robot's force on a sprocket's teeth (contact points outside its root circle) and on the spacer: the sizes of the contact
-    impulses, summed between two trace rows. A part on the hub: does it enter its tight fit (every physics step: a dropped part
-    would be through it between two rows)."""
     if "hub" in (n0, n1):
-        enter_fit(env, n0 if n1 == "hub" else n1); return
-    name = n0 if n0 in PARTS else n1; acc = env.__dict__.setdefault("_load", {"teeth": 0.0, "spacer": 0.0})
-    size = lambda i: math.sqrt(float(i[0]) ** 2 + float(i[1]) ** 2 + float(i[2]) ** 2)   # noqa: E731
-    if name == "spacer":
-        acc["spacer"] += sum(size(i) for _, i in points); return
-    s = env.part_state(name); p = np.asarray(s["pos"], float); n = _R(s["quat_wxyz"])[:, 2]
-    root = (SMALL if name.endswith("small") else SECOND)["root"]
-    for pos, imp in points:
-        d = np.asarray(pos, float) - p
-        if np.linalg.norm(d - (d @ n) * n) > root:
-            acc["teeth"] += size(imp)
+        enter_fit(env, n0 if n1 == "hub" else n1)
+        return
+    # The platform combines both fingers under one tool name. Read the original
+    # collider order once per step to retain the jaw and the direction on the part.
+    st = _state(env)
+    step = env.world.current_time_step_index
+    if st.get("load_step") == step:
+        return
+    st["load_step"] = step
+    cache = st.setdefault("colliders", {})
+    poses = {}
+    for first, second, contacts in _patches(env):
+        pair = []
+        for collider in (first, second):
+            if collider not in cache:
+                path = str(PhysicsSchemaTools.intToSdfPath(collider))
+                name = env.name_of(path)
+                jaw = "left" if "/panda_leftfinger/" in path else "right" if "/panda_rightfinger/" in path else name
+                cache[collider] = name, jaw, path == PARTS["cap"] + "/HeadCol"
+            pair.append(cache[collider])
+        for side in (0, 1):
+            name, _, cap_head = pair[side]
+            body, jaw, _ = pair[1-side]
+            if (name in SPROCKETS or name == "spacer" or cap_head) and body.startswith(("robot:", "tool:")):
+                break
+        else:
+            continue
+        if name not in poses:
+            state = env.part_state(name)
+            poses[name] = np.asarray(state["pos"]), _R(state["quat_wxyz"])[:, 2]
+        origin, axis = poses[name]
+        root = (SMALL if name.endswith("small") else SECOND)["root"]
+        arms = contacts[:, :3] - origin
+        impulses = contacts[:, 3:] if side == 0 else -contacts[:, 3:]
+        if name in SPROCKETS:
+            radial = arms - (arms @ axis)[:, None] * axis
+            impulses = impulses[(radial * radial).sum(axis=1) > root * root]
+        elif name == "cap":
+            # The thin head takes side load in its own plane, even on the mat.
+            impulses = impulses - (impulses @ axis)[:, None] * axis
+        else:
+            st["peel_xy"] += arms[:, :2].T @ impulses[:, 2]
+        key = (name, jaw)
+        if key not in st["impulses"]:
+            st["impulses"][key] = np.zeros(3)
+        st["impulses"][key] += impulses.sum(axis=0)
 
 
 TWO_FACED = {"lock_ring": RING_H, **{k: SPR_T for k in SPROCKETS}}          # the same both ways up: their thickness
@@ -543,7 +603,9 @@ def on_hub(env, name):
 def _state(env):
     st = getattr(env, "_bk", None)
     if st is None:
-        st = env._bk = {"turn": 0.0, "prev": env.spec["lock_ring"]["notch_deg"], "thread": THREAD_J + "_0", "free_at": LOOSE_DEG, "lifted": False, "up": 0.0, "n": 1, "changes": [], "seen": {},
+        st = env._bk = {"impulses": {}, "peel_xy": np.zeros(2), "grease": True, "damaged": set(),
+                        "windows": {}, "return_pass": False, "cleared": False, "burr_peak": None, "rise": 0.0,
+                        "turn": 0.0, "prev": env.spec["lock_ring"]["notch_deg"], "thread": THREAD_J + "_0", "free_at": LOOSE_DEG, "lifted": False, "up": 0.0, "n": 1, "changes": [], "seen": {},
                         "fit": {k: (f"{FIT_J}_{k}_0" if k in ("cap", "old_small", "old_second") else None) for k in SEATS}}
     return st
 
@@ -560,14 +622,38 @@ def ring_deg(env):
     return LIMIT_DEG - st["turn"] if upside_down(env, "lock_ring") else st["turn"]
 
 
-def ring_on_thread(env):
+def ring_on_thread(env, pilot=False):
     """The fixed joint world -> thread link where the ring lies: flat, at most a hair inside the verifier's 1.2 mm."""
     s = env.part_state("ring_thread"); p = np.asarray(s["pos"], float); c = np.asarray(env.spec["hub"]["center_xy"], float); R = _R(s["quat_wxyz"])
     d = p[:2] - c; p[:2] = c + d * min(1.0, 0.0011 / max(float(np.hypot(*d)), 1e-9)); q = _q(_yaw(R))
     if R[2, 2] < 0.0:
         q = q * Gf.Quatf(0.0, 1.0, 0.0, 0.0)                                       # the other face up: half a turn about its x axis
     path = f"{THREAD_J}_{env._bk['n']}"; env._bk["n"] += 1
-    _world_joint(env.stage, UsdPhysics.FixedJoint, path, "ring_thread", p, q)
+    if pilot:
+        # The blunt leading crest supports the ring but leaves it free to
+        # rotate around the axle or lift straight off. Carry the working
+        # revolute with the pilot so that searching does not tighten the ring.
+        st = _state(env)
+        st["entry_z"] = float(p[2])
+        # The link frame is on the original underside even when that face is up.
+        st["crest_under_z"] = float(p[2]) + LEAD_RISE - (RING_H if R[2, 2] < 0 else 0.0)
+        p[2] += LEAD_RISE
+        frame = _q(_yaw(R))
+        own = Gf.Quatf(1, 0, 0, 0) if R[2, 2] >= 0 else Gf.Quatf(0, 1, 0, 0)
+        guide = _world_joint(env.stage, UsdPhysics.Joint, path, "ring_thread", p, frame, own)
+        for axis in ("transX", "transY", "rotX", "rotY"):
+            limit = UsdPhysics.LimitAPI.Apply(guide.GetPrim(), axis)
+            limit.CreateLowAttr(1.0)
+            limit.CreateHighAttr(-1.0)
+        axial = UsdPhysics.LimitAPI.Apply(guide.GetPrim(), "transZ")
+        axial.CreateLowAttr(0.0)
+        axial.CreateHighAttr(1.0)
+        drag = UsdPhysics.DriveAPI.Apply(guide.GetPrim(), "rotZ")
+        drag.CreateDampingAttr(20.0)
+        drag.CreateMaxForceAttr(0.08)
+    else:
+        p[2] = _state(env)["entry_z"]
+        _world_joint(env.stage, UsdPhysics.FixedJoint, path, "ring_thread", p, q)
     return path
 
 
@@ -584,12 +670,139 @@ def enter_fit(env, name):
         st["fit"][name] = path; _change(env, path, "created (on its fit)", "fit_entered", part=name, up_mm=round(1000 * up, 2), label=name + " is on its tight fit")
 
 
+def _damage(env, part):
+    st = _state(env)
+    if part not in st["damaged"]:
+        st["damaged"].add(part)
+        env.event("permanent_damage", part=part, label=part + " damaged")
+
+
+def _median(st, key, value):
+    window = st["windows"].setdefault(key, [0.0, 0.0, 0.0])
+    window[:] = [window[1], window[2], float(value)]
+    return sorted(window)[1]
+
+
+def thread_burr(env, d):
+    """A trapped metal chip wedges the loaded thread flanks apart. Backing
+    out of the wedge frees the chip. The fixed joint carries the axial runout."""
+    st = _state(env)
+    if st["cleared"] or not st["thread"]:
+        return 0.0
+    start = env.spec["lock_ring"]["refit_burr_deg" if st["return_pass"] else "burr_deg"]
+    advance = (start - d) if st["return_pass"] else (d - start)
+    # Landing on the far side of the chip (e.g. a loose ring which turned
+    # in the air) is not a stroke through it. Arm at the approach flank.
+    if st.get("await_flank"):
+        if advance > 0:
+            return 0.0
+        st["await_flank"] = False
+    travel = max(0.0, advance)
+    if travel > 0:
+        st["burr_peak"] = max(st["burr_peak"] or travel, travel)
+    if st["burr_peak"] is not None and st["burr_peak"] - advance >= BURR_BACK:
+        st["cleared"] = True
+        env.event("chip_freed", label="the chip leaves the thread")
+    rise = 0.0 if st["cleared"] else BURR_RISE * min(1.0, travel / 6.0)
+    if rise != st["rise"]:
+        j = UsdPhysics.FixedJoint(env.stage.GetPrimAtPath(st["thread"]))
+        anchor = j.GetLocalPos0Attr()
+        if "unloaded_anchor" not in st:
+            st["unloaded_anchor"] = anchor.Get()
+        anchor.Set(st["unloaded_anchor"] + Gf.Vec3f(0, 0, rise))
+        drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(TURN_J), "angular")
+        drive.GetMaxForceAttr().Set(env.spec["lock_ring"]["friction_torque_Nm"] + 0.45 * rise / BURR_RISE)
+        st["rise"] = rise
+    if _median(st, "overrun", travel) >= BURR_STRIP:
+        _damage(env, "freehub_thread")
+    return travel
+
+
+def measured_loads(env):
+    st = _state(env)
+    loads = st["impulses"]
+    head_side = 30 * sum(np.linalg.norm(v) for (n, _), v in loads.items() if n == "cap")
+    if _median(st, "head_side", head_side) > CAP_HEAD_SIDE_N:
+        _damage(env, "cap_head")
+    teeth = sum(np.linalg.norm(v) for (n, _), v in loads.items() if n in SPROCKETS)
+    spacer = sum(np.linalg.norm(v) for (n, _), v in loads.items() if n == "spacer")
+    pull = sum(v[2] for (n, _), v in loads.items() if n == "spacer") * 30
+    moment = np.linalg.norm(st["peel_xy"]) * 30 if st["grease"] and pull > 0 else 0.0
+    if _median(st, "peel", moment) > PEEL_NM:
+        _damage(env, "spacer")
+    if st["grease"] and _median(st, "tension", pull) > env.spec["spacer"]["grease_N"]:
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(GREASE_J)).GetJointEnabledAttr().Set(False)
+        st["grease"] = False
+        _change(env, GREASE_J, "disabled by upward pull", "grease_released", label="the grease releases")
+    push = cocked = 0.0
+    if st.get("cap_removed"):
+        # The tick stores the sum of eight signed per-step forces on the
+        # alphabetically first body. "cap" precedes all robot and tool names.
+        push = max(0.0, -sum(v["net"][2] for pair, v in env.contact_tick.items()
+                             if pair.startswith(("cap|tool:", "cap|robot:"))) / 8)
+        if push:
+            h, lat, tilt, _ = on_hub(env, "cap")
+            if h > AXLE_TOP or lat > AXLE_R:
+                push = 0.0
+            cocked = tilt if push > CAP_COCK_N else 0.0
+    if _median(st, "press", push) > CAP_PRESS_N or _median(st, "cocked", cocked) > CAP_COCK_DEG:
+        _damage(env, "cap_seal")
+    loads.clear()
+    st["peel_xy"][:] = 0.0
+    return {"teeth_impulse_Ns": round(float(teeth), 6), "spacer_impulse_Ns": round(float(spacer), 6),
+            "spacer_pull_N": round(float(pull), 4), "spacer_peel_Nm": float(moment),
+            "grease_held": st["grease"], "cap_head_side_N": float(head_side), "cap_press_N": float(push), "loaded_cap_tilt_deg": float(cocked)}
+
+
+def follow_lead(env, st, up, yaw):
+    """Track signed world rotation on the crest. Only actual ring motion
+    under support loads the first thread. Unloading resets the excursion."""
+    delta = (yaw - st["pilot_yaw"] + 180) % 360 - 180
+    st["pilot_yaw"] = yaw
+    gap = SEAT_Z + up - st["crest_under_z"]
+    contact = any(k.startswith(("lock_ring|tool:", "lock_ring|robot:")) for k in env.contact_tick)
+    if gap > 0.003:
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(st["pilot"])).GetJointEnabledAttr().Set(False)
+        st["pilot"] = None
+        st["lifted"] = True
+    if abs(gap) > 0.00025:
+        st["cross"] = 0.0
+        _median(st, "cross", 0)
+        return 0.0
+    if not contact:
+        _median(st, "cross", 0)
+        return 0.0
+    error = (yaw - env.spec["lock_ring"]["lead_deg"] + 180) % 360 - 180
+    # A back-turn drops into the open start, including a crossing between ticks.
+    if delta >= 0 and (abs(error) <= LEAD_HALF_DEG or 0 <= error < delta):
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(st["pilot"])).GetJointEnabledAttr().Set(False)
+        st["pilot"] = None
+        st["thread"] = ring_on_thread(env)
+        st["free_at"] = max(LOOSE_DEG, ring_deg(env) + THREAD_SLACK_DEG)
+        st.pop("unloaded_anchor", None)
+        if not st["return_pass"]:
+            st.update(return_pass=True, cleared=False, burr_peak=None, rise=0.0)
+        st["await_flank"] = ring_deg(env) < env.spec["lock_ring"]["refit_burr_deg"]
+        _change(env, st["thread"], "created at open lead", "ring_threaded",
+                turned_deg=round(ring_deg(env), 1), label="the ring drops onto its thread")
+        return 0.0
+    st["cross"] = max(0.0, st["cross"] - delta)
+    if _median(st, "cross", st["cross"]) >= CROSS_DEG:
+        _damage(env, "thread_start")
+    return st["cross"]
+
+
 def extra_state(env):
     """30 Hz: ring_deg, ring_threaded, which tight fits act, the impulses on teeth and spacer (see on_contact). It makes the declared
     joints' changes and logs an event for each."""
     st = _state(env); d = ring_deg(env); off = lambda p: UsdPhysics.Joint(env.stage.GetPrimAtPath(p)).GetJointEnabledAttr().Set(False)   # noqa: E731
+    burr_travel = thread_burr(env, d)
     up, lat, tilt, _ = on_hub(env, "lock_ring")
-    if st["thread"] and d >= st["free_at"]:
+    cross = 0.0
+    yaw = _yaw(_R(env.part_state("lock_ring")["quat_wxyz"]))
+    if st.get("pilot"):
+        cross = follow_lead(env, st, up, yaw)
+    elif st["thread"] and d >= st["free_at"]:
         off(st["thread"]); _change(env, st["thread"], "disabled (ring unscrewed)", "ring_free", turned_deg=round(d, 1), label="the lock ring is off its thread")
         st["thread"], st["lifted"] = None, False
     elif st["thread"] and d < LOOSE_DEG - THREAD_SLACK_DEG:                        # turned in: from now on it comes off at 540 again
@@ -597,18 +810,20 @@ def extra_state(env):
     elif not st["thread"]:
         st["lifted"] = st["lifted"] or up > Z_RING + 0.003; h = abs(up - Z_RING)
         if st["lifted"] and (h < THREAD_UP_FALLING or h < THREAD_UP and abs(up - st["up"]) < 0.00002) and lat < THREAD_LAT and tilt < 1.5:
-            st["thread"], st["free_at"] = ring_on_thread(env), max(LOOSE_DEG, d + THREAD_SLACK_DEG)
-            _change(env, st["thread"], "created (ring back on its thread)", "ring_threaded", up_mm=round(1000 * up, 2), turned_deg=round(d, 1), label="the lock ring is on its thread")
+            st.update(pilot=ring_on_thread(env, pilot=True), pilot_yaw=yaw, cross=0.0)
+            _change(env, st["pilot"], "created on crest", "ring_on_crest", label="the ring rests on the leading crest")
     st["up"] = up
     for name, z in SEATS.items():
         up, lat, tilt, dy = on_hub(env, name); up -= z; fit = st["fit"][name]; L = CAP_FIT_LEN if name == "cap" else FIT_LEN
-        if fit and (up > L + 0.0003 or lat > 0.002):
+        if fit and up > L + 0.0003:
+            if name == "cap":
+                st["cap_removed"] = True
             off(fit); st["fit"][name] = None; _change(env, fit, "disabled (off its fit)", "fit_left", part=name, label=name + " is off its tight fit")
         elif not fit:
             enter_fit(env, name)
-    load = env.__dict__.setdefault("_load", {"teeth": 0.0, "spacer": 0.0}); out = dict(load); load.update(teeth=0.0, spacer=0.0)
+    loads = measured_loads(env)
     return {"ring_deg": round(d, 2), "ring_threaded": bool(st["thread"]), "fits": [k for k, v in st["fit"].items() if v],
-            "teeth_impulse_Ns": round(out["teeth"], 5), "spacer_impulse_Ns": round(out["spacer"], 5)}
+            "crest_clockwise_deg": float(cross), "burr_travel_deg": float(burr_travel), "damage": sorted(st["damaged"]), **loads}
 
 
 def hud(env):

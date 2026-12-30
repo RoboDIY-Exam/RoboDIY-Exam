@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/change-the-bike-cassette-standard"
-description = "Change the two worn sprockets of a bicycle hub (axle cap, lock ring, sprocket, spacer, sprocket off; new ones on, pressed flat, ring and cap back); the stock fingers fit neither the cap's slot, the 4 mm between axle and lock ring, the bore of a sprocket nor the edge of the spacer."
+description = "Change two worn sprockets on a bicycle hub. Refit the original spacer, lock ring and axle cap while protecting the aluminium thread, spacer, cap head and seal."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,9 +20,9 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 11                         # tool changes in the reference solution
 stages = ["axle cap off", "lock ring off", "worn smallest sprocket in the bin", "spacer off", "worn second sprocket in the bin", "new second sprocket seated", "spacer on", "new smallest sprocket seated", "lock ring tight", "axle cap home", "done"]
-hidden_property = ["how hard the axle cap pulls off and goes on", "how hard the lock ring turns", "how hard each worn sprocket sits and each new one goes on", "how hard the grease holds the spacer"]
+hidden_property = ["how hard the axle cap pulls off and goes on", "how hard the lock ring turns", "how hard each worn sprocket sits and each new one goes on", "how hard the grease holds the spacer", "independent positions of chips on the removal and tightening flanks of the lock ring thread", "clock position of the usable lead on the rolled first thread"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 2000                       # simulated seconds per episode
+sim_budget_s = 1500                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)

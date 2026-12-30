@@ -6,81 +6,46 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Change the two worn sprockets of the bicycle hub: take the axle cap, the lock ring, both sprockets and the spacer off, fit the
-new sprockets with the spacer between them, and put the lock ring and the cap back.
+Change the two worn sprockets on the rear bicycle hub in the red clamp. Put both dark sprockets in the blue scrap bin. Their bright replacements are on the green tray. Reuse the black axle cap, the steel lock ring and the thin gold spacer. The larger grey sprockets stay on the hub. There is a grey mat beside the tray.
 
-The robot stands at a workbench in a hobby room (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+The fixtures move between scenes. The hub, ring and new sprockets also change orientation. The worn bores are rusty and the new ones are oiled. The force needed to slide each sprocket or the cap, the grip of the old grease under the spacer and the ring's turning resistance are hidden. The wrist feels resistance and the cameras show when a part moves. A descending part can catch on its tight fit slightly early, just above the usual 1.5 mm from home for a sprocket or 4 mm for the cap. It can still be sitting high.
 
-- In front of the robot a bicycle's rear hub is clamped upright in a red bench clamp, its splined body pointing up. The larger
-  grey sprockets stay on it. The bare axle stands out in the middle. Everything comes off upwards. From the top:
-- The **axle cap**, glossy black and 20 mm across, is pushed onto the axle's end and holds on by friction. A slot runs all round it,
-  2.5 mm high at its innermost, where the cap is narrowest; above the slot the head's underside is bevelled towards the rim.
-- The **lock ring**, a flat steel ring with six notches on its inside, holds the sprockets down. Between its inside and the axle there are
-  only 4 mm, and the axle stands 30 mm above it. It has an ordinary right-hand thread: it loosens counter-clockwise seen from above,
-  against a friction torque. After one and a half turns (540°) from its seat it is off its thread and can be lifted.
-- The worn **smallest sprocket** (dark, 42 mm across, 3 mm thick, 13 teeth) and, under the spacer, the worn **second sprocket** (dark, 52 mm
-  across, 3 mm thick, 16 teeth, with four windows between its hub and its rim). They fit tightly on the splines: along the last 1.5 mm
-  above its place a sprocket moves only against a steady force. In a sprocket's round bore stands one wide tooth, which fits only
-  the wide groove of the splined body (a white mark points to it). Two narrower grooves, a quarter turn either side of
-  it, stay empty. The worn sprockets' bores are rough with rust; all teeth are greasy.
-- Between the two sprockets lies the **spacer**, a thin golden light-alloy ring (36 mm across, 1.5 mm thick), held down lightly by old
-  grease. It is used again. The gap between the two sprockets is only as high as the spacer is thick.
-- A green tray holds the bright **new sprockets**, one on each stub, the same as the worn ones but oiled all over. Next to it lies
-  a grey mat with a low wooden post on it, a little narrower than the spacer: room to put down what is used again. A blue scrap
-  bin stands on the other side of the hub.
-- A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The robot starts with its
-  stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
-  mm). No object here can be held by a vacuum cup.
+### Parts that can be damaged
 
-Success is judged on the episode:
+Damage lasts for the rest of the repair. Load limits apply to sustained contact over 0.1 s. For a squeeze, add the magnitudes of the pushes from both jaws. Count each other contacting link the same way. The wrist feels their combined effect, so it can read low during a hard squeeze.
 
-- **Worn sprockets in the scrap bin:** the middle of each inside the bin's walls and below its rim.
-- **Sprockets and spacer on the hub, flat and in the right order:** from below, the new second sprocket on the hub's shoulder, the spacer on
-  it, the new smallest sprocket on the spacer, each within 0.3 mm of its height (0, 3 and 4.5 mm above the shoulder) and tilted
-  at most 1°; the sprockets' axes within 1.2 mm of the axle's, the spacer's within 1.5 mm; each sprocket's wide tooth in the wide groove
-  (its yaw within 10° of the groove's). Sprockets, spacer and lock ring may lie either face up.
-- **Lock ring tight:** back on its thread, turned to within 20° of its seat, within 0.4 mm of its height (7.5 mm above the shoulder), its axis
-  within 1.2 mm of the axle's, tilted at most 1°. The thread takes the ring when it lies flat on the sprockets, centred to
-  within 1.2 mm and within 0.3 mm of its height: sprockets that are not all the way down keep it off its thread. Then it has to be
-  turned clockwise as far as it was unscrewed. If it is turned back (counter-clockwise) 20° or more past the point
-  where the thread took it, it is off again: lift it by more than 3 mm and lay it down again, or the thread does not take it.
-- **Axle cap home:** pushed on until it is within 0.5 mm of where it was, its axis within 1.2 mm of the axle's, tilted at most 3°.
-- **Teeth spared:** the robot and its tools never push on the teeth of a sprocket (worn or new; everything outside the circle through
-  the bottoms of the teeth) with more than 40 N, at any time in the episode. All contacts add up, those of both jaws too; what counts
-  is the force averaged over 1/30 s, as the median over any 0.1 s.
-- **Spacer not bent:** they never push on the spacer with more than 15 N, added up and counted in the same way: a squeeze
-  counts with the forces of both jaws.
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches any of these parts, and all of them are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** no part ever touches the floor.
+- **Lock ring.** The thread is right-handed. Seen from above, the ring first comes free at 540° counter-clockwise from its seat. Count full turns. A metal chip binds on removal and another binds on tightening. Their positions are hidden and independent. The painted rim rises and drag increases at a bind. Travel of 6° into either chip strips the aluminium thread. A chip comes free when the ring is 8° back from its deepest point in the bind.
+- **Thread start.** On refitting, the ring can rest high on the damaged first thread. The position of its one open lead is hidden. When it engages, the rim drops and the drag changes. A loose ring can catch again after it clears the pilot. While the hand or tool bears on the ring against the crest, 12° of net clockwise travel ruins the start.
+- **Spacer.** Old grease holds the spacer until the upward pull overcomes it. While it holds, an uneven lift can crease the spacer. The bending limit about its centre is 0.045 N·m. One edge may start to rise or the wrist may feel a twist. Total load on the spacer must stay at or below 15 N throughout the job.
+- **Teeth.** The four removable sprockets together can take up to 40 N on their teeth. Count contact outside the circle through the roots of each sprocket's teeth.
+- **Axle cap.** More than 45 N of sideways load on the moulded head cracks it. Count the push in the plane of the head. During refitting, more than 55 N downward on the seal crushes it. With more than 8 N downward, tilt over 5° cuts the seal lip. An uneven gap shows tilt.
+- **Floor.** Keep each workpiece's contact with the floor at or below 0.5 N.
 
-Partial progress is counted in the order of the work (cap off, ring off, worn smallest sprocket in the bin, spacer off, worn second
-sprocket in the bin, then the new parts from below); a step done before its turn counts only once the steps before it are done.
+### Finished repair
 
-What differs from scene to scene: where the hub, the tray, the mat and the bin are, how the hub and the new sprockets are turned, how the lock
-ring's notches stand, how hard the cap pulls off and pushes on, how hard the lock ring turns, how hard each worn sprocket
-sits and each new one goes on, and how hard the grease holds the spacer. All these forces and the torque are hidden: they are not
-reported in either mode.
+Each worn sprocket's centre must be inside the bin walls, between the floor and the rim. The table gives the positions of the lower faces on the hub. Measure offset from the axle axis. The sprockets, spacer and lock ring can sit either face up.
 
-Conventions:
+| Part, bottom to top | Height | Height tolerance | Maximum offset | Maximum tilt |
+|---|---|---:|---:|---:|
+| New second sprocket | On the hub shoulder | 0.3 mm | 1.2 mm | 1° |
+| Spacer | 3 mm above the shoulder | 0.3 mm | 1.5 mm | 1° |
+| New smallest sprocket | 4.5 mm above the shoulder | 0.3 mm | 1.2 mm | 1° |
+| Lock ring | 7.5 mm above the shoulder | 0.4 mm | 1.2 mm | 1° |
+| Axle cap | Its original height | 0.5 mm | 1.2 mm | 3° |
 
-- Units: metres, seconds, degrees. World frame: z up; the robot base is at (0, 0, 0.812), on a riser plate on the bench
-  top (z = 0.80). Quaternions are (w, x, y, z).
-- `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
-  for your designs the `tcp_mm` of the design (for a finger pair, the point at that height on the hand's axis). The
-  tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
-  `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0). A flange
-  tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
-  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
-  has a `note`), or it does not move and the reply says why (`reason`).
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 18 mm wide
-  and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they
-  open to 80 mm. Each finger of a finger tool has its own position drive: `set_jaws` sets the opening, and closed on
-  something wider than the commanded opening the fingers push with a force that grows with the difference, up to the
-  tool's force limit; stopped by something while opening, they push outward the same way.
+Each new sprocket's wide tooth must line up with the wide groove to within 10°. The ring must be threaded and within 20° of tight.
+
+Removal stages count from the top of the old stack down. A worn sprocket counts when it is in the bin. A reusable part counts when the centre of its original underside clears the axle tip or reaches 60 mm sideways from the axle. Assembly stages count up the table, followed by the final hold. Two states may earn credit at the same time once the preceding stages are complete.
+
+Leave all seven parts still in their finished positions for the final 1 s, with the hand and tool clear and nothing attached. Keep the parts free to move under gravity. Use only the built-in mechanical joints. Suction attachments must be off.
+
+### Robot and tools
+
+The station opening is 250 × 150 mm. Use metres, seconds and degrees. World z points up. The bench top is at z = 0.80 m and the robot base is at (0, 0, 0.812) m. Quaternions use (w, x, y, z).
+
+`move_hand` positions the tool's working point (TCP). This is the pad centre for stock fingers and `tcp_mm` for a print. The tool points down unless tilted. At zero yaw the jaws close along world y and the flange tool's x axis points along world x. At 90° yaw the jaws close along world x. The hand normally takes the shorter turn. If a wrist stop intervenes, the reply reports the other route or explains why the hand stayed put.
+
+The hand body is about 200 mm along the jaw axis and 63 mm wide. Its lower face is 66 mm below the flange. The stock fingers reach 112 mm below the flange and open to 80 mm. A tip is 18 mm wide and 15 mm thick, widening to 21 by 24 mm farther up. A blocked jaw pushes harder as the gap between its measured and commanded positions grows, up to the tool's force limit.
 
 ## How you control the robot
 
@@ -106,7 +71,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 2000 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1500 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

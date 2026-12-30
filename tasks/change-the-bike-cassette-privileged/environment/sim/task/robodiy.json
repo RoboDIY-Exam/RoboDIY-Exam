@@ -2,7 +2,7 @@
  "task": "robodiy-exam/change-the-bike-cassette-privileged",
  "mode": "privileged",
  "public_seed": 11,
- "sim_budget_s": 2000.0,
+ "sim_budget_s": 1500.0,
  "max_prints": 5,
  "stages": [
   "axle cap off",
