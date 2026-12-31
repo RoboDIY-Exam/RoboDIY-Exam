@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 55 tasks
+## 56 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [replace-the-weak-terminal](replace-the-weak-terminal-standard/README.md) | Replace the weak terminal | electronics | ×3 | Weak cavity and preload of the opposed contact leaves; Unloaded spring-lance height inside the service slit; Formed width of each lead’s insulation crimp; Setback of each stamped blade stop | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque; depth of the porous glass insert below the tube shoulder; angular position of the interrupted thread lead on the neck; return angle of the spring-indexed lead collar; first contact of the recovered face liner on reclosure; bedding travel of the liner backing under pressure | Yunbei Zhang |
+| [secure-the-wheelchair-cable-adjuster](secure-the-wheelchair-cable-adjuster-standard/README.md) | Secure the wheelchair cable adjuster | hospital | ×1 | Which side carries the holder release handle | DwanZhang |
 | [service-the-coffee-grinder](service-the-coffee-grinder-standard/README.md) | Coffee grinder service: hopper, adjusting ring and burr | kitchen | ×5 | unlocking direction of the bayonet; thread hand of the adjuster; pull-out force of the dirty burr; burr contact angle on the replacement; release pin spring force | Yunbei Zhang |
 | [service-the-control-panel](service-the-control-panel-standard/README.md) | Control panel service: fuse, battery, switches, plug and reset | electronics | ×7 | each screw's thread hand and the friction torque (0.35-0.60 N m); the blown fuse's pull-out force (15-35 N); the cell clip's force (8-14 N); the switch knobs' depth (2.0-3.0 mm) and detent force (1.5-3.5 N); the side of the socket's key rib; the working reset well (one of three) and its depth (28-36 mm) | Yunbei Zhang |
 | [service-the-pump-unit](service-the-pump-unit-standard/README.md) | Pump unit service: vent plug, gasket, circlip, pulley and key | industrial | ×8 | captive stop angle of each cover screw, identified by a drop in running torque as its shoe clears; thread hands of the vent plug, of each cover screw and of the guard cap's nut; label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); friction torques (vent plug, screws, nut); how hard the circlip springs back; how hard the old pulley pulls off and the new one presses on; how hard the old key sits; signed angle of the worn pulley extraction webs from its keyway stripe, measurable beneath the flange; replacement keyway index from the proud casting register and the matched worn pulley web angle; diameter of the guard cap backed by lifting lands, visible or measurable by touch | Yunbei Zhang |
@@ -74,5 +75,6 @@ Tasks authored, counting each author of a task with several.
 |---|---|
 | Yunbei Zhang | 52 |
 | Cheng Wan | 1 |
+| DwanZhang | 1 |
 | Han0726-coder | 1 |
 | Yuan Liu | 1 |
