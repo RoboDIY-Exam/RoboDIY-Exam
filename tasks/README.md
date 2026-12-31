@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 56 tasks
+## 57 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -53,6 +53,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [service-the-robot-vacuum](service-the-robot-vacuum-standard/README.md) | Robot vacuum service: brush guard, roller, hair ring and front wheel | home | ×5 | the two guard release strokes, their sides and spring stiffness; hair ring grip; wheel snap holding force; wheel and guard seating forces; fixed drive angle and change of square angle when the hair clears | Yunbei Zhang |
 | [service-the-wheelchair-caster](service-the-wheelchair-caster-standard/README.md) | Wheelchair front wheel: dust cap, lock nut and bearing | hospital | ×5 | Thread hand, static breakaway and running torque; Snap and adhesion forces; Bearing fit and shoulder depth | Yunbei Zhang |
 | [set-out-the-birthday-table](set-out-the-birthday-table-standard/README.md) | Birthday table: cake, candle, wine and muffins | kitchen | ×5 | handedness, end play and release position of the cover slide; adhesion of the ring and cork seats; cap on grease drag; orientation of the cork flats and ring shoes; tray carrier slot, fold depths, steel level and lateral position; independent orientations of the candle foot and sugar socket; individual strengths of the ring, wax, sugar lips and foil crimp | Yunbei Zhang |
+| [set-the-dip-switches](set-the-dip-switches-standard/README.md) | Set and prove the guarded DIP switches | electronics | ×2 | how deep the knobs' tops sit below the top face (2-3 mm); how hard each knob snaps over (detent 1.5-3.5 N); which switch has the worn index pawl; push-latch hand and click travel, guide strain limit; working plunger in each row, cap spring rates, leaf backing clearances and post-contact bend limit; working plungers’ individual electrical make depths | Yunbei Zhang |
 | [set-up-the-infusion-stand](set-up-the-infusion-stand-standard/README.md) | Infusion set-up: bottle cap, spike, vent and clamp | hospital | ×5 | split direction beneath the opaque stopper face; angle of the opposed retaining slots; cap seal strength; sleeve pull-off force; stopper drag on the barrel and shank; sheathed spike length; vent latch force; roller resistance; tube pinch point | Yunbei Zhang |
 | [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×6 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (0.6-1.3 N); thread hand and friction; bayonet travel, hand and button force; test depth, click force and stem clocking; one-time paint adhesion (30-45 N) | Yunbei Zhang |
 | [stockpot-into-the-sink](stockpot-into-the-sink-standard/README.md) | Stockpot into the sink | kitchen | ×1 | the full pot's mass (5.8-6.6 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
@@ -73,7 +74,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 52 |
+| Yunbei Zhang | 53 |
 | Cheng Wan | 1 |
 | DwanZhang | 1 |
 | Han0726-coder | 1 |
