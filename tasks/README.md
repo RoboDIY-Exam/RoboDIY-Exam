@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 54 tasks
+## 55 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -43,6 +43,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [release-five-pipe-couplings](release-five-pipe-couplings-standard/README.md) | Release five pipe couplings | industrial | ×2 | spring_N_m | Han0726-coder |
 | [repair-the-failed-server-node](repair-the-failed-server-node-standard/README.md) | Server node repair: cable, cover, memory and jumper | electronics | ×5 | the opposed pair that reaches each screw’s steel drive beneath its crossed bezel; each cover screw's thread hand (right or left) and their friction torque; the paper label's spot on the cover; how hard the jack grips the plug once its latch is pressed; the contact carrier registration along the socket rails; how far both memory levers must open; how hard the memory slot pushes back; how hard the jumper cap grips the pins | Yunbei Zhang |
 | [replace-the-phone-battery](replace-the-phone-battery-standard/README.md) | Phone battery change: back cover, connector and battery | electronics | ×6 | each screw's thread hand and friction torque (0.30-0.50 N m); the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close); which end of each battery its label covers; each strip's resistance (5-9 N) and release travel (45-70 mm); each connector's independent snap: 4-10 N to lift off, 8-14 N to press on | Yunbei Zhang |
+| [replace-the-weak-terminal](replace-the-weak-terminal-standard/README.md) | Replace the weak terminal | electronics | ×3 | Weak cavity and preload of the opposed contact leaves; Unloaded spring-lance height inside the service slit; Formed width of each lead’s insulation crimp; Setback of each stamped blade stop | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque; depth of the porous glass insert below the tube shoulder; angular position of the interrupted thread lead on the neck; return angle of the spring-indexed lead collar; first contact of the recovered face liner on reclosure; bedding travel of the liner backing under pressure | Yunbei Zhang |
 | [service-the-coffee-grinder](service-the-coffee-grinder-standard/README.md) | Coffee grinder service: hopper, adjusting ring and burr | kitchen | ×5 | unlocking direction of the bayonet; thread hand of the adjuster; pull-out force of the dirty burr; burr contact angle on the replacement; release pin spring force | Yunbei Zhang |
@@ -71,7 +72,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 51 |
+| Yunbei Zhang | 52 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |
 | Yuan Liu | 1 |
