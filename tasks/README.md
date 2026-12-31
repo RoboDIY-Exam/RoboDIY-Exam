@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 57 tasks
+## 58 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Run a spectrometer measurement | lab | ×4 | holder floor depth; blank spring release; stopper seating load; filter detent torque and individual window elevations; working pole locations, individual make heights and spring rates in the shrouded start block; overflow vent corner | Yunbei Zhang |
 | [fix-the-leaking-tap](fix-the-leaking-tap-standard/README.md) | Leaking tap: handle, headgear and washer | home | ×6 | headgear thread hand (right or left); headgear nut torque (0.8-1.6 N m); handle screw torque (0.08-0.18 N m); force that pulls the handle off (25-50 N) and presses it on (25-45 N); cap snap forces (6-12 N out, 8-16 N in); how hard the worn washer sticks (2-4 N); cartridge O-ring engagement travel (6-10 mm), rolling load (6-10 N), binding load (25-35 N) | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | longitudinal floor-key setting (located from its witness); clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
+| [form-the-resistor-leads](form-the-resistor-leads-standard/README.md) | Form the leads of a resistor | electronics | ×2 | elastic recovery of each tin-plated lead | Yunbei Zhang |
 | [get-the-ring-from-storage](get-the-ring-from-storage-standard/README.md) | The ring in the cash box: pot, key, lock and lid | home | ×5 | the band diameters and which bead supports each pot; independent hand and over-centre travel of each tray bolt; which herb pot the key is under; the cam release stroke and opening direction; the lock's friction torque; the backed lid pocket and the depths of the folded returns; the lid's magnetic catch; how hard the velvet holds the ring; the pot weights | Yunbei Zhang |
 | [inspect-grooves-and-seat-plate](inspect-grooves-and-seat-plate-standard/README.md) | Inspect grooves and seat plate | industrial | ×1 | height of each of the twelve contact steps beneath the opaque couplant | Cheng Wan |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Service the camera mount | electronics | ×4 | original bayonet resistance and release-button spring; bail return force; keeper cam entrance, hand and throw; replacement bayonet resistance; first and second shutter pressures and first-point travel | Yunbei Zhang |
@@ -74,7 +75,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 53 |
+| Yunbei Zhang | 54 |
 | Cheng Wan | 1 |
 | DwanZhang | 1 |
 | Han0726-coder | 1 |
