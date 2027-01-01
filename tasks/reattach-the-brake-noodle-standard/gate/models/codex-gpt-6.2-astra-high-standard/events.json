@@ -1,0 +1,266 @@
+[
+ {
+  "t": 30.54167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bearing_lifter"
+ },
+ {
+  "t": 37.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 38.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bearing_lifter",
+  "name": "bearing_lifter",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/bearing_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 38.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bearing_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 42.625,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bearing_lifter"
+ },
+ {
+  "t": 85.075,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_bearing_lifter",
+  "to_tool": "D_holder_cradle"
+ },
+ {
+  "t": 93.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 94.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_holder_cradle",
+  "name": "holder_cradle",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/holder_cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 94.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_bearing_lifter",
+  "to_tool": "D_holder_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 98.94167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_holder_cradle"
+ },
+ {
+  "t": 99.74167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 5.87
+ },
+ {
+  "t": 123.40834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_holder_cradle",
+  "to_tool": "D_guide_press"
+ },
+ {
+  "t": 131.07501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 132.07501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_guide_press",
+  "name": "guide_press",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/guide_press/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 132.07501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_holder_cradle",
+  "to_tool": "D_guide_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 136.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide_press"
+ },
+ {
+  "t": 150.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.57,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [
+   "wire"
+  ],
+  "remaining_mm": 9.79
+ },
+ {
+  "t": 212.85834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.27
+ },
+ {
+  "t": 247.52501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 4.67
+ },
+ {
+  "t": 261.95835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guide_press",
+  "to_tool": "D_bearing_lifter"
+ },
+ {
+  "t": 270.87501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 271.87501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guide_press",
+  "to_tool": "D_bearing_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 276.02501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bearing_lifter"
+ },
+ {
+  "t": 288.12502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.5
+ },
+ {
+  "t": 289.29168,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.4
+ },
+ {
+  "t": 293.10835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.47
+ },
+ {
+  "t": 294.19168,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.43
+ },
+ {
+  "t": 328.37502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.5
+ },
+ {
+  "t": 357.80835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.83
+ }
+]

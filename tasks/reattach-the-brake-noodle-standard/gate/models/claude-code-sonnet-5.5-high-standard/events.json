@@ -1,0 +1,88 @@
+[
+ {
+  "t": 8.075,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 4.4
+ },
+ {
+  "t": 112.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.44,
+  "stopped_by": "force",
+  "lag_mm": 1.0,
+  "held": [
+   "holder"
+  ],
+  "remaining_mm": 7.42
+ },
+ {
+  "t": 121.02501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 47.2,
+  "stopped_by": "force",
+  "lag_mm": 0.39,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 4.62
+ },
+ {
+  "t": 123.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.47,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 2.46
+ },
+ {
+  "t": 123.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.45,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 10.54
+ },
+ {
+  "t": 125.52501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.61,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 16.49
+ },
+ {
+  "t": 130.15834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.99,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 25.0
+ }
+]

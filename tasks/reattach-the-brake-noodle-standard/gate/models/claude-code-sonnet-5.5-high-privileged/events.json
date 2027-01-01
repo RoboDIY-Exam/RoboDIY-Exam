@@ -1,0 +1,18 @@
+[
+ {
+  "t": 9.55833,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.688,
+  "limit": "out of reach"
+ },
+ {
+  "t": 12.475,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "out of reach"
+ }
+]

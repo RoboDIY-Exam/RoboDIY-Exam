@@ -1,0 +1,23 @@
+{
+ "config": "claude-code-sonnet-5.5-high.yaml",
+ "platform": "0.5.0",
+ "agent": {
+  "name": "claude-code",
+  "version": "2.1.337",
+  "model": "anthropic/claude-sonnet-5-5",
+  "kwargs": {
+   "version": "2.1.337",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 14352933,
+  "cache": 14172310,
+  "output": 107989
+ },
+ "cost_usd": 4.665676799999998,
+ "harbor_exception": null,
+ "stands": "Rejudged the original 0.5.0 live record with grade_live.py. Only the rotation check for the round cable changed. The agent saw the same instructions, scene and controls. Original reward 0, revised reward 0. Live trace SHA-256 39d4b66711838356a0acb2685d7a972328551813215ef3d81aa5c32e6016621d."
+}

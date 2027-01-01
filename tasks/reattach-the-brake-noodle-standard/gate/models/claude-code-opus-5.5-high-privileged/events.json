@@ -1,0 +1,146 @@
+[
+ {
+  "t": 34.19167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 41.45834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 42.45834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip",
+  "name": "vgrip",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/vgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 42.45834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 46.20834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ },
+ {
+  "t": 72.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_vgrip2"
+ },
+ {
+  "t": 79.14167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 80.14167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip2",
+  "name": "vgrip2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/vgrip2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 80.14167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_vgrip2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 83.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip2"
+ },
+ {
+  "t": 121.50834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip2",
+  "to_tool": "D_fork"
+ },
+ {
+  "t": 128.60834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 129.60834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_fork",
+  "name": "fork",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/fork/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 129.60834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip2",
+  "to_tool": "D_fork",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 133.92501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fork"
+ }
+]

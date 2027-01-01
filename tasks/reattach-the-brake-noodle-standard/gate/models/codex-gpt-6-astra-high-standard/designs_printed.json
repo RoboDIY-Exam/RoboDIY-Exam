@@ -1,0 +1,155 @@
+{
+ "cradle": {
+  "id": "D:cradle",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 10.576,
+   "mass_kg": 0.0128,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    9.436,
+    28.324
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.388e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.374e-06,
+     1.36e-07
+    ],
+    [
+     0.0,
+     1.36e-07,
+     4.61e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 62.3,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 65.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "elbow_cradle": {
+  "id": "D:elbow_cradle",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 13.684,
+   "mass_kg": 0.0166,
+   "bbox_mm": [
+    [
+     -11.5,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     83.89
+    ]
+   ],
+   "com_mm": [
+    -0.396,
+    8.724,
+    37.781
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.0717e-05,
+     -2.3e-08,
+     2.65e-07
+    ],
+    [
+     -2.3e-08,
+     1.0688e-05,
+     5.34e-07
+    ],
+    [
+     2.65e-07,
+     5.34e-07,
+     6.35e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 74.7,
+   "grip_force_limit_N_per_jaw": 65.7,
+   "reach_below_carriage_mm": 83.89
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "stem_lock": {
+  "id": "D:stem_lock",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.318,
+   "mass_kg": 0.0137,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     71.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    9.24,
+    30.979
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.691e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     6.656e-06,
+     2.51e-07
+    ],
+    [
+     0.0,
+     2.51e-07,
+     4.97e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 65.3,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 71.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

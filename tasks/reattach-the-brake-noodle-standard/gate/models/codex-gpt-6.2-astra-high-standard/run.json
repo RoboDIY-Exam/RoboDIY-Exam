@@ -1,0 +1,23 @@
+{
+ "config": "codex-gpt-6.2-astra-high.yaml",
+ "platform": "0.5.0",
+ "agent": {
+  "name": "codex",
+  "version": "0.174.0",
+  "model": "openai/gpt-6.2-astra",
+  "kwargs": {
+   "version": "0.174.0",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 37043711,
+  "cache": 36699677,
+  "output": 151333
+ },
+ "cost_usd": 23.485462799999997,
+ "harbor_exception": null,
+ "stands": "Rejudged the original 0.5.0 live record with grade_live.py. Only the rotation check for the round cable changed. The agent saw the same instructions, scene and controls. Original reward 1, revised reward 1. Live trace SHA-256 bfde96fb74ea80d6da48e1222ca79bee37d1a52ee6597cc60fc3dd51ef233100."
+}

@@ -1,0 +1,663 @@
+[
+ {
+  "t": 17.15833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cradle"
+ },
+ {
+  "t": 23.89167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 24.89167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cradle",
+  "name": "cradle",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 24.89167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 28.80833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cradle"
+ },
+ {
+  "t": 42.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.77,
+  "stopped_by": "force",
+  "lag_mm": 0.81,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 1.1
+ },
+ {
+  "t": 50.725,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cradle",
+  "to_tool": "D_elbow_cradle"
+ },
+ {
+  "t": 57.74167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 58.74167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_elbow_cradle",
+  "name": "elbow_cradle",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/elbow_cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 58.74167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cradle",
+  "to_tool": "D_elbow_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 62.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_elbow_cradle"
+ },
+ {
+  "t": 77.35834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.4,
+  "stopped_by": "force",
+  "lag_mm": 0.93,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 1.14
+ },
+ {
+  "t": 81.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock"
+ },
+ {
+  "t": 89.075,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 90.075,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_stem_lock",
+  "name": "stem_lock",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/stem_lock/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 90.075,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 94.05834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stem_lock"
+ },
+ {
+  "t": 148.90834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.0
+ },
+ {
+  "t": 177.89168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.1,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 17.14
+ },
+ {
+  "t": 181.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.71,
+  "stopped_by": "force",
+  "lag_mm": 0.5,
+  "held": [],
+  "remaining_mm": 8.45
+ },
+ {
+  "t": 184.09168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.03,
+  "stopped_by": "force",
+  "lag_mm": 1.75,
+  "held": [
+   "left"
+  ],
+  "remaining_mm": 3.84
+ },
+ {
+  "t": 186.50834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.85,
+  "stopped_by": "force",
+  "lag_mm": 1.22,
+  "held": [
+   "holder",
+   "left"
+  ],
+  "remaining_mm": 2.6
+ },
+ {
+  "t": 189.39168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.92,
+  "stopped_by": "force",
+  "lag_mm": 0.68,
+  "held": [
+   "left",
+   "right"
+  ],
+  "remaining_mm": 4.46
+ },
+ {
+  "t": 190.17501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.03,
+  "stopped_by": "force",
+  "lag_mm": 1.09,
+  "held": [
+   "left",
+   "right"
+  ],
+  "remaining_mm": 6.97
+ },
+ {
+  "t": 198.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.87,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [],
+  "remaining_mm": 21.45
+ },
+ {
+  "t": 201.52501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.56,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [],
+  "remaining_mm": 1.13
+ },
+ {
+  "t": 213.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.28,
+  "stopped_by": "force",
+  "lag_mm": 0.29,
+  "held": [],
+  "remaining_mm": 7.85
+ },
+ {
+  "t": 222.77501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.38,
+  "stopped_by": "force",
+  "lag_mm": 0.47,
+  "held": [],
+  "remaining_mm": 4.41
+ },
+ {
+  "t": 224.35835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.25,
+  "stopped_by": "force",
+  "lag_mm": 1.54,
+  "held": [],
+  "remaining_mm": 4.52
+ },
+ {
+  "t": 232.29168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.26,
+  "stopped_by": "force",
+  "lag_mm": 0.43,
+  "held": [],
+  "remaining_mm": 1.3
+ },
+ {
+  "t": 233.50835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.94,
+  "stopped_by": "force",
+  "lag_mm": 1.69,
+  "held": [
+   "right"
+  ],
+  "remaining_mm": 6.21
+ },
+ {
+  "t": 237.39168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 45.84,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "right"
+  ],
+  "remaining_mm": 2.69
+ },
+ {
+  "t": 237.39168,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.4
+ },
+ {
+  "t": 240.14168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 44.35,
+  "stopped_by": "force",
+  "lag_mm": 1.93,
+  "held": [
+   "holder",
+   "right"
+  ],
+  "remaining_mm": 6.07
+ },
+ {
+  "t": 241.79168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 63.09,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "holder"
+  ],
+  "remaining_mm": 2.16
+ },
+ {
+  "t": 298.00835,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "the elbow has no way on"
+ },
+ {
+  "t": 298.85835,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "the elbow has no way on"
+ },
+ {
+  "t": 310.72502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 5.73
+ },
+ {
+  "t": 324.02502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.25,
+  "stopped_by": "force",
+  "lag_mm": 0.46,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 6.95
+ },
+ {
+  "t": 326.84168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.71,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 2.57
+ },
+ {
+  "t": 381.19169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_stem_lock",
+  "to_tool": "D_elbow_cradle"
+ },
+ {
+  "t": 392.17502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 393.17502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_stem_lock",
+  "to_tool": "D_elbow_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 397.32502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_elbow_cradle"
+ },
+ {
+  "t": 471.60836,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock"
+ },
+ {
+  "t": 481.54169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 482.54169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 486.52503,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stem_lock"
+ },
+ {
+  "t": 509.35836,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_stem_lock",
+  "to_tool": "D_elbow_cradle"
+ },
+ {
+  "t": 516.45836,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 517.45836,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_stem_lock",
+  "to_tool": "D_elbow_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 521.60836,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_elbow_cradle"
+ },
+ {
+  "t": 535.47503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.87,
+  "stopped_by": "force",
+  "lag_mm": 0.39,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 8.12
+ },
+ {
+  "t": 538.65836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 61.32,
+  "stopped_by": "force",
+  "lag_mm": 0.16,
+  "held": [
+   "guide"
+  ],
+  "remaining_mm": 0.96
+ },
+ {
+  "t": 542.20836,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock"
+ },
+ {
+  "t": 549.37503,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 550.37503,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_elbow_cradle",
+  "to_tool": "D_stem_lock",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 554.35836,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stem_lock"
+ },
+ {
+  "t": 570.65836,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.3
+ },
+ {
+  "t": 596.97503,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "joint 2 reaches its limit"
+ },
+ {
+  "t": 640.1417,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.03
+ },
+ {
+  "t": 664.32503,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.57
+ },
+ {
+  "t": 673.42504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 124.0,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "guide",
+   "holder",
+   "right"
+  ],
+  "remaining_mm": 3.65
+ },
+ {
+  "t": 683.65837,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.0
+ },
+ {
+  "t": 709.3417,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.97
+ }
+]

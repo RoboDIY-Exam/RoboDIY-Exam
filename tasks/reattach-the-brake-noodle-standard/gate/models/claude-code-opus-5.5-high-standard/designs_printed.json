@@ -1,0 +1,53 @@
+{
+ "hook": {
+  "id": "D:hook",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 13.7,
+   "mass_kg": 0.0138,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     20.0,
+     63.0
+    ]
+   ],
+   "com_mm": [
+    0.622,
+    8.377,
+    25.571
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.303e-06,
+     -2e-08,
+     -1.99e-07
+    ],
+    [
+     -2e-08,
+     4.373e-06,
+     -1.37e-07
+    ],
+    [
+     -1.99e-07,
+     -1.37e-07,
+     7.4e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 74.8,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 63.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "config": "codex-gpt-6-luna-high.yaml",
+ "platform": "0.5.0",
+ "agent": {
+  "name": "codex",
+  "version": "0.174.0",
+  "model": "openai/gpt-6-luna",
+  "kwargs": {
+   "version": "0.174.0",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 1160883,
+  "cache": 1114866,
+  "output": 12882
+ },
+ "cost_usd": 0.022191359999999997,
+ "harbor_exception": null,
+ "stands": "Rejudged the original 0.5.0 live record with grade_live.py. Only the rotation check for the round cable changed. The agent saw the same instructions, scene and controls. Original reward 0, revised reward 0. Live trace SHA-256 cb93a4f73ac3b873379faf62931b831ff402fb526f4c57097d43134b45798c4d."
+}

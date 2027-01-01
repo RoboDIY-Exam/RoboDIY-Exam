@@ -1,0 +1,104 @@
+{
+ "brake_pliers": {
+  "id": "D:brake_pliers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 6.264,
+   "mass_kg": 0.0076,
+   "bbox_mm": [
+    [
+     -10.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     60.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    10.536,
+    20.582
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.901e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.878e-06,
+     -1.04e-07
+    ],
+    [
+     -0.0,
+     -1.04e-07,
+     2.88e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 45.1,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 60.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "brake_cradle": {
+  "id": "D:brake_cradle",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 16.48,
+   "mass_kg": 0.0166,
+   "bbox_mm": [
+    [
+     -34.0,
+     0.0,
+     0.0
+    ],
+    [
+     22.0,
+     46.0,
+     76.0
+    ]
+   ],
+   "com_mm": [
+    6.889,
+    19.986,
+    39.884
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.3703e-05,
+     7.08e-07,
+     6.47e-07
+    ],
+    [
+     7.08e-07,
+     1.3897e-05,
+     -4.136e-06
+    ],
+    [
+     6.47e-07,
+     -4.136e-06,
+     5.575e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 85.9,
+   "grip_force_limit_N_per_jaw": 67.7,
+   "reach_below_carriage_mm": 76.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}
