@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 74 tasks
+## 75 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -71,6 +71,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [set-the-dip-switches](set-the-dip-switches-standard/README.md) | Set and prove the guarded DIP switches | electronics | ×2 | how deep the knobs' tops sit below the top face (2-3 mm); how hard each knob snaps over (detent 1.5-3.5 N); which switch has the worn index pawl; push-latch hand and click travel, guide strain limit; working plunger in each row, cap spring rates, leaf backing clearances and post-contact bend limit; working plungers’ individual electrical make depths | Yunbei Zhang |
 | [set-the-knee-brace](set-the-knee-brace-standard/README.md) | Set the stops of a knee brace | hospital | ×2 | jig spring sense and torque curve; independent pointer backlash and take-up direction on lifting; independent keeper and clip heights with matching guide ridges on each cartridge | Yunbei Zhang |
 | [set-up-the-infusion-stand](set-up-the-infusion-stand-standard/README.md) | Infusion set-up: bottle cap, spike, vent and clamp | hospital | ×5 | split direction beneath the opaque stopper face; angle of the opposed retaining slots; cap seal strength; sleeve pull-off force; stopper drag on the barrel and shank; sheathed spike length; vent latch force; roller resistance; tube pinch point | Yunbei Zhang |
+| [shell-and-sort-the-almonds](shell-and-sort-the-almonds-standard/README.md) | Shell and sort almonds | kitchen | ×2 | which end parts first under load; which shell lip is stiffened by the skin; springback from wood grain; wheel drag; feed plunger position and flexure stiffness about both axes; cracking load and peel resistance of each shell; the next almond inside the hopper | Yunbei Zhang |
 | [smoke-detector-battery-swap](smoke-detector-battery-swap-standard/README.md) | Smoke detector battery swap | home | ×6 | which end of the battery bay holds the spring latch (+x or -x); the latch spring's preload (0.6-1.3 N); thread hand and friction; bayonet travel, hand and button force; test depth, click force and stem clocking; one-time paint adhesion (30-45 N) | Yunbei Zhang |
 | [stockpot-into-the-sink](stockpot-into-the-sink-standard/README.md) | Stockpot into the sink | kitchen | ×1 | the full pot's mass (5.8-6.6 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [swap-the-drone-motor](swap-the-drone-motor-standard/README.md) | Drone motor swap: propeller, plug, screws and new motor | electronics | ×5 | propeller nut's thread hand (right or left); each screw's thread hand (at most one is left-hand); friction torques (nut 0.60-0.90 N m, screws 0.35-0.60 N m); force that holds the propeller on its shaft (20-35 N); force of the lid's clip (5-10 N); the plug's grip once its tab is pressed (6-12 N) and the force to push it home (4-8 N); pull of the motor's magnets (12-25 N) | Yunbei Zhang |
@@ -91,7 +92,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 70 |
+| Yunbei Zhang | 71 |
 | DwanZhang | 2 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |
