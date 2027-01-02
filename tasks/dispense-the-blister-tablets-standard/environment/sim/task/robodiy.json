@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/dispense-the-blister-tablets-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 720.0,
+ "max_prints": 2,
+ "stages": [
+  "first pocket and cup registered",
+  "first tablet collected",
+  "second tablet collected with first parked",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.86,
+   1.56
+  ]
+ },
+ "platform": "0.5.0"
+}

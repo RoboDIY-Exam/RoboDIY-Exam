@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 73 tasks
+## 74 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [cleave-the-witness-coupon](cleave-the-witness-coupon-standard/README.md) | Cleave a silicon coupon | lab | ×3 | Blister under the shipping rail; Position of solid load strip along the streets; Point spring rate and position of the cam along the slide; Opening strength after scribing; Independent carrier seat heights and signed slopes; Keeper lip and cover clearance; Specimen cutting and flaking loads; Lateral setting of breaker rib | Yunbei Zhang |
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Run a spectrometer measurement | lab | ×4 | holder floor depth; blank spring release; stopper seating load; filter detent torque and individual window elevations; working pole locations, individual make heights and spring rates in the shrouded start block; overflow vent corner | Yunbei Zhang |
 | [debone-the-salmon-fillet](debone-the-salmon-fillet-standard/README.md) | Debone a salmon fillet | kitchen | ×2 | Neck inclination and rake, buried root bend, drag and length of each pin bone | Yunbei Zhang |
+| [dispense-the-blister-tablets](dispense-the-blister-tablets-standard/README.md) | Dispense tablets from a blister pack | hospital | ×2 | tablet seating and packing rib slip; dome collapse travel; backing draw before and after permanent creasing; crease load; foil rupture load | Yunbei Zhang |
 | [fit-the-cylinder-barrel](fit-the-cylinder-barrel-standard/README.md) | Fit the cylinder barrel | industrial | ×3 | clocking of each covered pin; spring load in each groove; proof indicator take-up height | Yunbei Zhang |
 | [fix-the-leaking-tap](fix-the-leaking-tap-standard/README.md) | Leaking tap: handle, headgear and washer | home | ×6 | headgear thread hand (right or left); headgear nut torque (0.8-1.6 N m); handle screw torque (0.08-0.18 N m); force that pulls the handle off (25-50 N) and presses it on (25-45 N); cap snap forces (6-12 N out, 8-16 N in); how hard the worn washer sticks (2-4 N); cartridge O-ring engagement travel (6-10 mm), rolling load (6-10 N), binding load (25-35 N) | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | longitudinal floor-key setting (located from its witness); clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
@@ -90,7 +91,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 69 |
+| Yunbei Zhang | 70 |
 | DwanZhang | 2 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |
