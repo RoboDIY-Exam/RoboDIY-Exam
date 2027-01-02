@@ -6,12 +6,13 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 70 tasks
+## 73 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
 | [adjust-the-door-closer](adjust-the-door-closer-standard/README.md) | Adjust a door closer | home | ×2 | spring torque and tongue preload; position of the latch shoe; valve assignment and initial openings; pilot and working heights and radial station behind the pull ear; backup pin and diaphragm strengths | Yunbei Zhang |
 | [adjust-the-flat-beater](adjust-the-flat-beater-standard/README.md) | Adjust the flat beater of a stand mixer | kitchen | ×3 | bowl mounting height; direction and magnitude of bowl inclination; bayonet entry depth; internal bayonet cam profile; initial clocking of the stop crown | Yunbei Zhang |
+| [adjust-the-wheelchair-brake](adjust-the-wheelchair-brake-standard/README.md) | Adjust a wheelchair brake | hospital | ×2 | tyre runout and phase; washer slope and take-up; toggle crest and thread drag; directional spring take-up, stiffness and rubber recovery | Yunbei Zhang |
 | [align-the-light-beam](align-the-light-beam-standard/README.md) | Align a light beam with two mirrors | lab | ×2 | source offset and direction inside the hood; clamp shoe take-up; adjuster lead and drag; positions of each clamp’s thrust and return bearings; independent flag striker lengths and bottom stops; flag cap bearing positions and pin strengths; ground bevel and keeper ear strengths; independent screw-head elevations and stem support strengths | Yunbei Zhang |
 | [balance-the-surgical-microscope](balance-the-surgical-microscope-standard/README.md) | Balance a surgical microscope | hospital | ×2 | Camera adapter centre of mass in the tilt plane; Free position of the spring guide on the return stroke; Direction of each enclosed slide transmission; Depth of the drive land above each socket floor | Yunbei Zhang |
 | [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×5 | fill mass; film adhesion; bore depth and magnetic hold; probe parking retention; lid rack keeper setting; selector spring, turning direction and cam windows | Yunbei Zhang |
@@ -25,6 +26,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [change-the-milling-collet](change-the-milling-collet-standard/README.md) | Milling spindle: broken cutter, collet and new cutter at a set height | industrial | ×6 | click force of the lock button (8-16 N); break-away torque of the collet nut (1.2-2.2 N m); pull-out force of the stub (10-20 N); pull-out force of the old collet (20-35 N); press force of the new collet (15-30 N); friction of the cutter in the collet (3-6 N) | Yunbei Zhang |
 | [change-the-pressure-cooker-seal](change-the-pressure-cooker-seal-standard/README.md) | Pressure cooker lid: sieve cap, blocked vent and sealing ring | kitchen | ×5 | opening side of the one-way vent flap; orientation of the eccentric vent bore beneath the sieve cap; how hard the sieve cap clips on and off; the nut's friction torque and engaged travel; how hard the worn ring sticks; how hard the new ring presses in; how deep the pea sits and how hard it is wedged | Yunbei Zhang |
 | [clear-the-ice-dispenser](clear-the-ice-dispenser-standard/README.md) | Clear a jammed ice dispenser | kitchen | ×2 | jam flank and tail profile; starting preload and lost motion; slide detent force; entry and inner fork registration; two waist profiles and fracture strength; handle web position and strength; chute cutback and matching stop | Yunbei Zhang |
+| [cleave-the-witness-coupon](cleave-the-witness-coupon-standard/README.md) | Cleave a silicon coupon | lab | ×3 | Blister under the shipping rail; Position of solid load strip along the streets; Point spring rate and position of the cam along the slide; Opening strength after scribing; Independent carrier seat heights and signed slopes; Keeper lip and cover clearance; Specimen cutting and flaking loads; Lateral setting of breaker rib | Yunbei Zhang |
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Run a spectrometer measurement | lab | ×4 | holder floor depth; blank spring release; stopper seating load; filter detent torque and individual window elevations; working pole locations, individual make heights and spring rates in the shrouded start block; overflow vent corner | Yunbei Zhang |
 | [debone-the-salmon-fillet](debone-the-salmon-fillet-standard/README.md) | Debone a salmon fillet | kitchen | ×2 | Neck inclination and rake, buried root bend, drag and length of each pin bone | Yunbei Zhang |
 | [fit-the-cylinder-barrel](fit-the-cylinder-barrel-standard/README.md) | Fit the cylinder barrel | industrial | ×3 | clocking of each covered pin; spring load in each groove; proof indicator take-up height | Yunbei Zhang |
@@ -52,6 +54,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [rehang-the-window-sash](rehang-the-window-sash-standard/README.md) | Rehang a window sash | home | ×2 | empty shoe seat heights; cam breakaway torque; individual keeper opening heights | Yunbei Zhang |
 | [release-five-pipe-couplings](release-five-pipe-couplings-standard/README.md) | Release five pipe couplings | industrial | ×2 | spring_N_m | Han0726-coder |
 | [repair-the-failed-server-node](repair-the-failed-server-node-standard/README.md) | Server node repair: cable, cover, memory and jumper | electronics | ×5 | the opposed pair that reaches each screw’s steel drive beneath its crossed bezel; each cover screw's thread hand (right or left) and their friction torque; the paper label's spot on the cover; how hard the jack grips the plug once its latch is pressed; the contact carrier registration along the socket rails; how far both memory levers must open; how hard the memory slot pushes back; how hard the jumper cap grips the pins | Yunbei Zhang |
+| [repair-the-space-bar](repair-the-space-bar-standard/README.md) | Repair a keyboard space bar | electronics | ×2 | individual rib preload; unequal replacement pilot heights under the cap; independent concealed service-pad backing in each insert; window registration, escaped side and extent of axial slip under the cap | Yunbei Zhang |
 | [replace-the-phone-battery](replace-the-phone-battery-standard/README.md) | Phone battery change: back cover, connector and battery | electronics | ×6 | each screw's thread hand and friction torque (0.30-0.50 N m); the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close); which end of each battery its label covers; each strip's resistance (5-9 N) and release travel (45-70 mm); each connector's independent snap: 4-10 N to lift off, 8-14 N to press on | Yunbei Zhang |
 | [replace-the-weak-terminal](replace-the-weak-terminal-standard/README.md) | Replace the weak terminal | electronics | ×3 | Weak cavity and preload of the opposed contact leaves; Unloaded spring-lance height inside the service slit; Formed width of each lead’s insulation crimp; Setback of each stamped blade stop | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
@@ -87,7 +90,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 66 |
+| Yunbei Zhang | 69 |
 | DwanZhang | 2 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |
