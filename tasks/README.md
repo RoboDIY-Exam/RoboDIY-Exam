@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 76 tasks
+## 77 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -44,6 +44,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [measure-forceps-unloading-curves](measure-forceps-unloading-curves-standard/README.md) | Measure forceps unloading curves | lab | ×1 | Lateral spring stiffness of the handles | Yuan Liu |
 | [mount-the-slide-for-viewing](mount-the-slide-for-viewing-standard/README.md) | Microscope preparation: vial, coverslip, slide and stage | lab | ×5 | how hard the lid sticks on the dish (27-30 N); how hard the vial's cap holds (30-45 N); how hard the stage clips press | Yunbei Zhang |
 | [mount-the-tensile-coupon](mount-the-tensile-coupon-standard/README.md) | Mount a tensile test coupon | lab | ×2 | which wedge leads and by how much; tab friction; signed offset of the spring-backed pad above 10 N; backup rocker ratio magnitude and output link orientation | Yunbei Zhang |
+| [muffin-tray-from-the-oven](muffin-tray-from-the-oven-standard/README.md) | Muffin tray from the oven | kitchen | ×2 | Rack keeper direction, stroke and elastic limit; Grease drag and backed end of the handle lip; Angular play, binding and peeling hands, peel travel and reverse-fold strength of each paper liner; Dent load beneath each baked crown; Direction and twist strength of each damp bottom overlap after base peel | Yunbei Zhang |
 | [open-and-plate-an-oyster](open-and-plate-an-oyster-standard/README.md) | Open and plate an oyster | kitchen | ×3 | independent upper and lower adductor sites inside the shell; shear resistance at each scar; buried length of the lower insertion | Yunbei Zhang |
 | [open-the-food-tin](open-the-food-tin-standard/README.md) | Open the food tin | kitchen | ×3 | piercing load; seam profile and phase; rim runout; bearing drag; keeper position and toe overlap; clearance to opposing edge guide; tray balance point in two axes; tray blade clocking and compliance; pan foot inclination; edge and pan elastic limits | Yunbei Zhang |
 | [overhaul-the-coolant-pump](overhaul-the-coolant-pump-standard/README.md) | Coolant pump overhaul: bearing, gasket and drain plug | industrial | ×6 | drain plug thread hand (right or left); each screw's thread hand (right or left); label spot on the cover (centre, east or west); worn bearing's pull-out force (20-35 N); press force of the new bearing (spring-shoe preload 48-64 N each); shoulder depth (12.6-13.8 mm); groove depth (2.6-3.0 mm); friction torques (screws 0.35-0.60 N m, drain plug 1.6-3.0 N m) | Yunbei Zhang |
@@ -93,7 +94,7 @@ Tasks authored, counting each author of a task with several.
 
 | Contributor | Tasks |
 |---|---|
-| Yunbei Zhang | 72 |
+| Yunbei Zhang | 73 |
 | DwanZhang | 2 |
 | Cheng Wan | 1 |
 | Han0726-coder | 1 |

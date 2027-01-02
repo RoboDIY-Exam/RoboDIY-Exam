@@ -45,8 +45,8 @@ The full rules are in [docs/protocol.md](docs/protocol.md).
 
 ## Tasks
 
-76 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
-[the videos](https://robodiy-exam.github.io/#catalog). 7 of them need one printed tool, 40 need two to four, and
+77 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
+[the videos](https://robodiy-exam.github.io/#catalog). 7 of them need one printed tool, 41 need two to four, and
 29 long ones need five to eight. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse
 puller, a cell pick, a stylus, slim fingers and a long pin.
 
